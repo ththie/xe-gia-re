@@ -17,6 +17,12 @@
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen">
     <div class="max-w-4xl mx-auto p-4 sm:p-6">
+<!-- Nút mở nhanh công cụ QR -->
+    <div style="margin: 15px 0; text-align: right;">
+        <a href="QR.html" target="_blank" style="background: #28a745; color: white; padding: 10px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">
+            🖨️ Mở Công Cụ Tạo QR Nhanh
+        </a>
+    </div>
         <!-- Header -->
         <header class="flex flex-wrap justify-between items-center mb-6 bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-700">
             <div class="flex items-center space-x-3 mb-3 sm:mb-0">
@@ -30,14 +36,9 @@
             </nav>
         </header>
 
-        <!-- Tab: Tạo Bài Viết (Mặc định mở đầu tiên) -->
+        <!-- Tab: Tạo Bài Viết -->
         <section id="tab-create" class="space-y-4 bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-                <h2 id="form-heading" class="text-lg font-semibold text-blue-400">✍️ Soạn và Đăng Bài Viết Mới</h2>
-                <a href="QR.html" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-semibold text-sm no-underline transition">
-                    💳 Tạo Mã QR Nhanh
-                </a>
-            </div>
+            <h2 id="form-heading" class="text-lg font-semibold text-blue-400">✍️ Soạn và Đăng Bài Viết Mới</h2>
             <input type="hidden" id="edit-filename" value="">
             <div>
                 <label class="block text-sm font-medium mb-1">Tiêu Đề Bài Viết (Title)</label>
@@ -270,7 +271,6 @@
             document.getElementById('cfg-repo').value = localStorage.getItem('gh_repo') || 'xe-gia-re';
             document.getElementById('cfg-branch').value = localStorage.getItem('gh_branch') || 'main';
             document.getElementById('cfg-folder').value = localStorage.getItem('gh_folder') || 'content';
-            switchTab('create');
         };
 
         function saveSettings() {
@@ -541,5 +541,307 @@ ${htmlContent}`;
             }
         }
     </script>
+</body>
+</html>
+```[cite: 7]
+
+---
+
+### 2. Code `QR.html` (Có nút Lưu & Chia Sẻ gọn ngay bên trong)
+
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XENOW.VN - Tạo Khung QR Thanh Toán</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body {
+            margin: 0;
+            padding: 14px;
+            background: #eef2f6;
+            color: #1f2937;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 410px;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 18px 16px 20px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+        }
+        .brand-header {
+            text-align: center;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1.5px dashed #cbd5e1;
+        }
+        .brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0b5ed7;
+            margin: 0 0 4px 0;
+        }
+        .brand-sub {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4b5563;
+            letter-spacing: 0.3px;
+        }
+        .field { margin-bottom: 12px; }
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+        .field input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 15px;
+            color: #111827;
+            background: #f8fafc;
+            outline: none;
+        }
+        .field input:focus {
+            border-color: #0b5ed7;
+            background: #ffffff;
+        }
+        .btn-main {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #0b5ed7;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .btn-share {
+            flex: 1;
+            padding: 11px 10px;
+            border: none;
+            border-radius: 10px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-download {
+            flex: 1;
+            padding: 11px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Khung thẻ QR xuất ảnh gửi khách */
+        .qr-card {
+            background: #ffffff;
+            border: 2px solid #2b6cb0;
+            border-radius: 16px;
+            padding: 20px 16px 16px;
+            text-align: center;
+        }
+        .qr-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0 0 14px 0;
+        }
+        .qr-box {
+            display: inline-block;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            padding: 8px;
+            margin-bottom: 14px;
+        }
+        .qr-box img {
+            width: 220px;
+            max-width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 6px;
+        }
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 13.5px;
+            line-height: 1.65;
+        }
+        .info-label { color: #1f2937; font-weight: 700; }
+        .info-amount { color: #e11d48; font-weight: 700; }
+        .info-val { color: #111827; font-weight: 600; }
+        .thank-note {
+            margin-top: 14px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="brand-header">
+        <div class="brand-title">XENOW.VN</div>
+        <div class="brand-sub">XE GIA ĐÌNH 7 CHỖ - AN TOÀN, TIẾT KIỆM</div>
+    </div>
+
+    <div class="field">
+        <label>Số tiền (VNĐ):</label>
+        <input type="number" id="amountInput" value="491000" placeholder="Nhập số tiền..." oninput="generateQR()">
+    </div>
+
+    <div class="field">
+        <label>Tên khách hàng / Nội dung:</label>
+        <input type="text" id="memoInput" value="Gui anh Luu" placeholder="Nhập nội dung chuyển khoản..." oninput="generateQR()">
+    </div>
+
+    <button type="button" class="btn-main" onclick="generateQR()">Tạo Khung QR Thương Hiệu</button>
+
+    <div class="btn-row">
+        <button type="button" id="btnShare" class="btn-share" onclick="exportCard(true)">📤 Gửi Zalo / Chia Sẻ</button>
+        <button type="button" id="btnSave" class="btn-download" onclick="exportCard(false)">💾 Lưu Ảnh Về Máy</button>
+    </div>
+
+    <div id="qrCard" class="qr-card">
+        <h1 class="qr-heading">THANH TOÁN / ĐẶT CỌC</h1>
+
+        <div class="qr-box">
+            <img id="qrImage" src="" alt="VietQR BIDV">
+        </div>
+
+        <div class="info-box">
+            <div><span class="info-label">Chủ TK:</span> <span class="info-val">TRAN HUNG THIEN (BIDV)</span></div>
+            <div><span class="info-label">Số tiền:</span> <span class="info-amount" id="cardAmount">491.000 VNĐ</span></div>
+            <div><span class="info-label">Nội dung:</span> <span class="info-val" id="cardMemo">Gui anh Luu</span></div>
+        </div>
+
+        <div class="thank-note">Cảm ơn quý khách đã đồng hành cùng XENOW.VN!</div>
+    </div>
+</div>
+
+<script>
+    const BANK_CODE = "BIDV";
+    const ACCOUNT_NUMBER = "8823708680";
+    const ACCOUNT_HOLDER = "TRAN HUNG THIEN";
+    let currentQrUrl = "";
+
+    function removeDiacritics(str) {
+        return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d").replace(/Đ/g, "D")
+            .replace(/[^a-zA-Z0-9\s\-]/g, "").trim();
+    }
+
+    function generateQR() {
+        const amount = parseInt(document.getElementById("amountInput").value) || 0;
+        const memo = document.getElementById("memoInput").value.trim() || "Thanh toan XENOW";
+
+        document.getElementById("cardAmount").innerText = amount > 0
+            ? amount.toLocaleString("vi-VN") + " VNĐ"
+            : "Theo thỏa thuận";
+        document.getElementById("cardMemo").innerText = memo;
+
+        const cleanMemo = encodeURIComponent(removeDiacritics(memo));
+        const amountQuery = amount > 0 ? `&amount=${amount}` : "";
+        currentQrUrl = `https://img.vietqr.io/image/${BANK_CODE}-${ACCOUNT_NUMBER}-compact2.png?addInfo=${cleanMemo}&accountName=${encodeURIComponent(ACCOUNT_HOLDER)}${amountQuery}`;
+
+        const imgEl = document.getElementById("qrImage");
+        imgEl.src = currentQrUrl;
+    }
+
+    async function inlineQrImage() {
+        const imgEl = document.getElementById("qrImage");
+        if (!currentQrUrl) return;
+        try {
+            const res = await fetch(currentQrUrl, { mode: "cors" });
+            const blob = await res.blob();
+            const dataUrl = await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.readAsDataURL(blob);
+            });
+            imgEl.src = dataUrl;
+            await new Promise((r) => setTimeout(r, 100));
+        } catch (e) {
+            // Giữ nguyên src hiện tại nếu trình duyệt chặn fetch
+        }
+    }
+
+    async function exportCard(isShare) {
+        const btn = isShare ? document.getElementById("btnShare") : document.getElementById("btnSave");
+        const oldText = btn.innerText;
+        btn.innerText = "Đang tạo ảnh...";
+        btn.disabled = true;
+
+        try {
+            await inlineQrImage();
+            const canvas = await html2canvas(document.getElementById("qrCard"), {
+                useCORS: true,
+                scale: 2,
+                backgroundColor: "#ffffff"
+            });
+
+            const slug = removeDiacritics(document.getElementById("memoInput").value || "XENOW").replace(/\s+/g, "_");
+            const fileName = `XENOW_QR_${slug}.png`;
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const file = new File([blob], fileName, { type: "image/png" });
+
+                if (isShare && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            title: "QR Thanh Toán XENOW.VN",
+                            files: [file]
+                        });
+                        return;
+                    } catch (err) {
+                        if (err && err.name === "AbortError") return;
+                    }
+                }
+
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.download = fileName;
+                link.href = url;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+            }, "image/png");
+        } catch (err) {
+            alert("Anh nhấn giữ trực tiếp vào khung ảnh QR bên dưới để Lưu hoặc Chia sẻ nhé.");
+        } finally {
+            btn.innerText = oldText;
+            btn.disabled = false;
+        }
+    }
+
+    window.onload = generateQR;
+</script>
+
 </body>
 </html>
