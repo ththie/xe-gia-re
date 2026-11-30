@@ -44,6 +44,7 @@
         .qr-field input:focus, .qr-field select:focus { border-color: #3b82f6; }
         .qr-btn-group {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             margin-top: 12px;
         }
@@ -60,11 +61,23 @@
             transition: background 0.2s;
         }
         .qr-btn-save:hover { background: #1d4ed8; }
-        .qr-btn-clear {
-            padding: 10px 14px;
+        .qr-btn-reload {
+            padding: 10px 12px;
             border: none;
             border-radius: 8px;
-            font-size: 13.5px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #0f766e;
+            color: #ffffff;
+            transition: background 0.2s;
+        }
+        .qr-btn-reload:hover { background: #115e59; }
+        .qr-btn-clear {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             background: #334155;
@@ -94,6 +107,8 @@
         }
         .qr-box {
             display: inline-block;
+            min-width: 180px;
+            min-height: 180px;
             background: #ffffff;
             border-radius: 12px;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
@@ -106,6 +121,13 @@
             height: auto;
             display: block;
             border-radius: 6px;
+            margin: 0 auto;
+        }
+        .qr-err-msg {
+            font-size: 12px;
+            color: #dc2626;
+            margin-top: 6px;
+            display: none;
         }
         .info-box {
             background: #f8fafc;
@@ -235,7 +257,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 <div class="qr-panel">
                     <div class="qr-field">
-                        <label>Tiêu đề thẻ</label>
+                        <label for="cardMode">Tiêu đề thẻ</label>
                         <select id="cardMode" onchange="updateCard()">
                             <option value="THANH TOÁN / ĐẶT CỌC">THANH TOÁN / ĐẶT CỌC</option>
                             <option value="ĐẶT CỌC GIỮ XE">ĐẶT CỌC GIỮ XE</option>
@@ -243,15 +265,16 @@
                         </select>
                     </div>
                     <div class="qr-field">
-                        <label>Số tiền (VNĐ)</label>
+                        <label for="amountInput">Số tiền (VNĐ)</label>
                         <input type="number" id="amountInput" value="2100000" oninput="updateCard()">
                     </div>
                     <div class="qr-field">
-                        <label>Nội dung chuyển khoản</label>
+                        <label for="memoInput">Nội dung chuyển khoản</label>
                         <input type="text" id="memoInput" value="Gửi em nhé" oninput="updateCard()">
                     </div>
                     <div class="qr-btn-group">
                         <button type="button" class="qr-btn-save" onclick="saveCardImage()">Lưu ảnh thẻ QR</button>
+                        <button type="button" class="qr-btn-reload" onclick="updateCard(true)">Tải lại QR</button>
                         <button type="button" class="qr-btn-clear" onclick="resetInputs()">Xóa nhanh</button>
                     </div>
                 </div>
@@ -261,7 +284,8 @@
                         <h1 class="qr-heading" id="cardHeading">THANH TOÁN / ĐẶT CỌC</h1>
 
                         <div class="qr-box">
-                            <img id="qrImage" crossorigin="anonymous" src="" alt="VietQR BIDV">
+                            <img id="qrImage" crossorigin="anonymous" src="" alt="Mã VietQR BIDV" onload="onQrLoad()" onerror="onQrError()">
+                            <div id="qrErrMsg" class="qr-err-msg">Không tải được ảnh VietQR. Bấm "Tải lại QR" hoặc kiểm tra mạng.</div>
                         </div>
 
                         <div class="info-box">
@@ -725,7 +749,21 @@ ${htmlContent}`;
                 .replace(/[^a-zA-Z0-9\s\-]/g, "").trim();
         }
 
-        function updateCard() {
+        function onQrLoad() {
+            const imgEl = document.getElementById("qrImage");
+            const errEl = document.getElementById("qrErrMsg");
+            if (imgEl) imgEl.style.display = "block";
+            if (errEl) errEl.style.display = "none";
+        }
+
+        function onQrError() {
+            const imgEl = document.getElementById("qrImage");
+            const errEl = document.getElementById("qrErrMsg");
+            if (imgEl) imgEl.style.display = "none";
+            if (errEl) errEl.style.display = "block";
+        }
+
+        function updateCard(forceReload = false) {
             const headingEl = document.getElementById("cardHeading");
             if (!headingEl) return;
 
@@ -741,17 +779,29 @@ ${htmlContent}`;
 
             const cleanMemo = encodeURIComponent(removeDiacritics(memo));
             const amountQuery = amount > 0 ? `&amount=${amount}` : "";
-            document.getElementById("qrImage").src =
-                `https://img.vietqr.io/image/${BANK_CODE}-${ACCOUNT_NUMBER}-compact2.png?addInfo=${cleanMemo}&accountName=${encodeURIComponent(ACCOUNT_HOLDER)}${amountQuery}`;
+            const cacheBust = forceReload ? `&_t=${Date.now()}` : "";
+
+            const imgEl = document.getElementById("qrImage");
+            const errEl = document.getElementById("qrErrMsg");
+            if (errEl) errEl.style.display = "none";
+            if (imgEl) {
+                imgEl.style.display = "block";
+                imgEl.src = `https://img.vietqr.io/image/${BANK_CODE}-${ACCOUNT_NUMBER}-compact2.png?addInfo=${cleanMemo}&accountName=${encodeURIComponent(ACCOUNT_HOLDER)}${amountQuery}${cacheBust}`;
+            }
         }
 
         function resetInputs() {
             document.getElementById("amountInput").value = "";
             document.getElementById("memoInput").value = "";
-            updateCard();
+            updateCard(true);
         }
 
         function saveCardImage() {
+            const imgEl = document.getElementById("qrImage");
+            if (!imgEl || !imgEl.complete || imgEl.naturalWidth === 0) {
+                alert("Mã VietQR chưa tải xong hoặc đang lỗi mạng, anh bấm 'Tải lại QR' trước nhé.");
+                return;
+            }
             html2canvas(document.getElementById("qrCard"), {
                 useCORS: true,
                 scale: 2,
