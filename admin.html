@@ -547,7 +547,7 @@ ${htmlContent}`;
 
 ---
 
-### 2. Code `QR.html` (Có nút Lưu & Chia Sẻ gọn ngay bên trong)
+### 2. Code sạch cho `QR.html`
 
 ```html
 <!DOCTYPE html>
@@ -654,8 +654,6 @@ ${htmlContent}`;
             font-weight: 700;
             cursor: pointer;
         }
-
-        /* Khung thẻ QR xuất ảnh gửi khách */
         .qr-card {
             background: #ffffff;
             border: 2px solid #2b6cb0;
@@ -788,7 +786,6 @@ ${htmlContent}`;
             imgEl.src = dataUrl;
             await new Promise((r) => setTimeout(r, 100));
         } catch (e) {
-            // Giữ nguyên src hiện tại nếu trình duyệt chặn fetch
         }
     }
 
