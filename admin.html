@@ -222,4 +222,550 @@
         <section id="tab-edit-list" class="hidden space-y-4 bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
             <div class="flex justify-between items-center">
                 <h2 class="text-lg font-semibold text-blue-400">📝 Danh Sách Bài Viết Đã Đăng</h2>
-                <button onclick="loadArticlesList()" class="bg
+                <button onclick="loadArticlesList()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded-lg transition">🔄 Tải Lại Danh Sách</button>
+            </div>
+            <div id="articles-container" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
+                <p class="text-sm text-slate-500">Chưa tải danh sách. Vui lòng bấm "Tải Lại Danh Sách".</p>
+            </div>
+        </section>
+
+        <!-- Tab: QR Thanh Toán -->
+        <section id="tab-qr" class="hidden space-y-5 bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
+            <h2 class="text-lg font-semibold text-blue-400">💳 Tạo Thẻ QR Thanh Toán Nhanh</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div class="qr-panel">
+                    <div class="qr-field">
+                        <label>Tiêu đề thẻ</label>
+                        <select id="cardMode" onchange="updateCard()">
+                            <option value="THANH TOÁN / ĐẶT CỌC">THANH TOÁN / ĐẶT CỌC</option>
+                            <option value="ĐẶT CỌC GIỮ XE">ĐẶT CỌC GIỮ XE</option>
+                            <option value="THANH TOÁN CHUYẾN ĐI">THANH TOÁN CHUYẾN ĐI</option>
+                        </select>
+                    </div>
+                    <div class="qr-field">
+                        <label>Số tiền (VNĐ)</label>
+                        <input type="number" id="amountInput" value="2100000" oninput="updateCard()">
+                    </div>
+                    <div class="qr-field">
+                        <label>Nội dung chuyển khoản</label>
+                        <input type="text" id="memoInput" value="Gửi em nhé" oninput="updateCard()">
+                    </div>
+                    <div class="qr-btn-group">
+                        <button type="button" class="qr-btn-save" onclick="saveCardImage()">Lưu ảnh thẻ QR</button>
+                        <button type="button" class="qr-btn-clear" onclick="resetInputs()">Xóa nhanh</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div id="qrCard" class="qr-card">
+                        <h1 class="qr-heading" id="cardHeading">THANH TOÁN / ĐẶT CỌC</h1>
+
+                        <div class="qr-box">
+                            <img id="qrImage" crossorigin="anonymous" src="" alt="VietQR BIDV">
+                        </div>
+
+                        <div class="info-box">
+                            <div class="info-line">
+                                <span class="info-label">Chủ TK:</span>
+                                <span class="info-val">TRAN HUNG THIEN (BIDV)</span>
+                            </div>
+                            <div class="info-line">
+                                <span class="info-label">Số tiền:</span>
+                                <span class="info-amount" id="cardAmount">2.100.000 VNĐ</span>
+                            </div>
+                            <div class="info-line">
+                                <span class="info-label">Nội dung:</span>
+                                <span class="info-val" id="cardMemo">Gửi em nhé</span>
+                            </div>
+                        </div>
+
+                        <div class="thank-note">Cảm ơn quý khách đã đồng hành cùng XENOW.VN!</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab: Cấu Hình -->
+        <section id="tab-settings" class="hidden space-y-4 bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
+            <h2 class="text-lg font-semibold text-blue-400">⚙️ Cấu Hình GitHub</h2>
+            <div>
+                <label class="block text-sm font-medium mb-1">GITHUB PERSONAL ACCESS TOKEN (PAT)</label>
+                <input type="password" id="cfg-token" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="ghp_...">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">CHỦ SỞ HỮU (OWNER)</label>
+                    <input type="text" id="cfg-owner" value="ththie" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">TÊN KHO (REPO)</label>
+                    <input type="text" id="cfg-repo" value="xe-gia-re" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">NHÁNH (BRANCH)</label>
+                    <input type="text" id="cfg-branch" value="main" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">THƯ MỤC (FOLDER)</label>
+                    <input type="text" id="cfg-folder" value="content" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="saveSettings()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-lg shadow transition">Lưu Cấu Hình</button>
+                <button onclick="testConnection()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium px-5 py-2.5 rounded-lg shadow transition">Kiểm Tra Kết Nối</button>
+            </div>
+            <div id="settings-status" class="text-sm font-medium"></div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    <script>
+        const quill = new Quill('#editor-container', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    [{ header: [1, 2, 3, false] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    ['link', 'image'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    [{ align: [] }],
+                    ['clean']
+                ]
+            }
+        });
+
+        function cleanImageUrl(input) {
+            let val = input.value;
+            if (!val) return;
+            if (val.includes('<img') || val.includes('src=')) {
+                let match = val.match(/src=["']([^"']+)["']/);
+                if (match && match[1]) input.value = match[1];
+                else input.value = '';
+            } else if (val.includes('http')) {
+                let matchHttp = val.match(/https?:\/\/[^\s"'<>]+/);
+                if (matchHttp) input.value = matchHttp[0];
+            }
+        }
+
+        function insertImageByLink() {
+            let url = prompt("Dán đường dẫn URL của ảnh vào đây:");
+            if (!url) return;
+            if (url.includes('<img') || url.includes('src=')) {
+                let match = url.match(/src=["']([^"']+)["']/);
+                if (match && match[1]) url = match[1];
+            } else {
+                let matchHttp = url.match(/https?:\/\/[^\s"'<>]+/);
+                if (matchHttp) url = matchHttp[0];
+            }
+            let range = quill.getSelection(true);
+            let index = range ? range.index : quill.getLength();
+            quill.insertEmbed(index, 'image', url.trim());
+            quill.setSelection(index + 1);
+        }
+
+        async function uploadContentImage(input) {
+            if (!input.files || !input.files[0]) return;
+            let file = input.files[0];
+            let token = localStorage.getItem('gh_token');
+            let owner = localStorage.getItem('gh_owner');
+            let repo = localStorage.getItem('gh_repo');
+            let branch = localStorage.getItem('gh_branch');
+            let statusEl = document.getElementById('create-status');
+
+            if (!token) { switchTab('settings'); alert("Vui lòng nhập Token GitHub trước!"); return; }
+
+            statusEl.className = "text-sm font-medium text-yellow-400";
+            statusEl.innerText = "Đang tải ảnh vào nội dung lên GitHub...";
+
+            let reader = new FileReader();
+            reader.onload = async function(e) {
+                let base64Content = e.target.result.split(',')[1];
+                let timestamp = Date.now();
+                let cleanFileName = file.name.toLowerCase().replace(/[^a-z0-9.]/g, '-');
+                let path = `public/images/uploads/${timestamp}-${cleanFileName}`;
+
+                try {
+                    let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+                        method: 'PUT',
+                        headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: `Admin: Upload content image ${cleanFileName}`, content: base64Content, branch: branch })
+                    });
+
+                    if (res.ok) {
+                        let imagePath = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}`;
+                        let range = quill.getSelection(true);
+                        let index = range ? range.index : quill.getLength();
+                        quill.insertEmbed(index, 'image', imagePath);
+                        quill.setSelection(index + 1);
+                        statusEl.className = "text-sm font-medium text-green-400";
+                        statusEl.innerText = "🎉 Chèn ảnh vào nội dung thành công!";
+                    } else {
+                        let errJson = await res.json();
+                        statusEl.className = "text-sm font-medium text-red-400";
+                        statusEl.innerText = "Lỗi tải ảnh: " + (errJson.message || '');
+                    }
+                } catch (err) {
+                    statusEl.className = "text-sm font-medium text-red-400";
+                    statusEl.innerText = "Lỗi kết nối khi tải ảnh.";
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('post-title').addEventListener('input', function() {
+            if (document.getElementById('edit-filename').value) return; 
+            let title = this.value;
+            let slug = title.toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[đĐ]/g, 'd')
+                .replace(/([^0-9a-z-\s])/g, '')
+                .replace(/(\s+)/g, '-')
+                .replace(/-+/g, '-');
+            document.getElementById('post-slug').value = slug;
+        });
+
+        function switchTab(tabName) {
+            ['create', 'edit-list', 'qr', 'settings'].forEach(t => {
+                document.getElementById('tab-' + t).classList.add('hidden');
+                document.getElementById('tab-btn-' + t).className = "px-3.5 py-2 rounded-lg font-medium bg-slate-700 text-slate-300 hover:bg-slate-600 transition";
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            document.getElementById('tab-btn-' + tabName).className = "px-3.5 py-2 rounded-lg font-medium bg-blue-600 text-white transition";
+            if (tabName === 'edit-list') loadArticlesList();
+            if (tabName === 'qr') updateCard();
+        }
+
+        window.onload = function() {
+            document.getElementById('cfg-token').value = localStorage.getItem('gh_token') || '';
+            document.getElementById('cfg-owner').value = localStorage.getItem('gh_owner') || 'ththie';
+            document.getElementById('cfg-repo').value = localStorage.getItem('gh_repo') || 'xe-gia-re';
+            document.getElementById('cfg-branch').value = localStorage.getItem('gh_branch') || 'main';
+            document.getElementById('cfg-folder').value = localStorage.getItem('gh_folder') || 'content';
+            updateCard();
+        };
+
+        function saveSettings() {
+            localStorage.setItem('gh_token', document.getElementById('cfg-token').value.trim());
+            localStorage.setItem('gh_owner', document.getElementById('cfg-owner').value.trim());
+            localStorage.setItem('gh_repo', document.getElementById('cfg-repo').value.trim());
+            localStorage.setItem('gh_branch', document.getElementById('cfg-branch').value.trim());
+            localStorage.setItem('gh_folder', document.getElementById('cfg-folder').value.trim());
+        }
+
+        async function testConnection() {
+            saveSettings();
+            let token = localStorage.getItem('gh_token');
+            let owner = localStorage.getItem('gh_owner');
+            let repo = localStorage.getItem('gh_repo');
+            let status = document.getElementById('settings-status');
+            if (!token) { status.className = "text-sm font-medium text-red-400"; status.innerText = "Vui lòng nhập Token!"; return; }
+
+            status.className = "text-sm font-medium text-yellow-400";
+            status.innerText = "Đang kiểm tra kết nối...";
+
+            try {
+                let res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: { 'Authorization': `token ${token}` } });
+                if (res.ok) {
+                    status.className = "text-sm font-medium text-green-400";
+                    status.innerText = "Kết nối GitHub thành công!";
+                } else {
+                    status.className = "text-sm font-medium text-red-400";
+                    status.innerText = "Lỗi kết nối: Sai Token hoặc sai tên kho!";
+                }
+            } catch (err) {
+                status.className = "text-sm font-medium text-red-400";
+                status.innerText = "Lỗi mạng!";
+            }
+        }
+
+        async function loadArticlesList() {
+            saveSettings();
+            let token = localStorage.getItem('gh_token');
+            let owner = localStorage.getItem('gh_owner');
+            let repo = localStorage.getItem('gh_repo');
+            let branch = localStorage.getItem('gh_branch');
+            let folder = localStorage.getItem('gh_folder') || 'content';
+            let container = document.getElementById('articles-container');
+
+            if (!token) { container.innerHTML = "<p class='text-sm text-red-400'>Vui lòng nhập Token ở phần Cấu Hình trước!</p>"; return; }
+            container.innerHTML = "<p class='text-sm text-yellow-400'>Đang tải danh sách bài viết...</p>";
+
+            try {
+                let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${folder}?ref=${branch}`, { headers: { 'Authorization': `token ${token}` } });
+                if (!res.ok) throw new Error("Không thể đọc thư mục bài viết");
+
+                let files = await res.json();
+                let mdFiles = files.filter(f => f.name.endsWith('.md')).sort().reverse();
+                if (mdFiles.length === 0) { container.innerHTML = "<p class='text-sm text-slate-400'>Chưa có bài viết nào.</p>"; return; }
+
+                let html = '';
+                for (let file of mdFiles) {
+                    html += `
+                        <div class="flex justify-between items-center bg-slate-900 p-3 rounded-lg border border-slate-700 hover:border-blue-500 transition">
+                            <div class="truncate mr-3"><p class="text-sm font-semibold text-slate-200 truncate">${file.name}</p></div>
+                            <button onclick="editArticle('${file.path}', '${file.name}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded font-medium shrink-0 transition">✏️ Chỉnh Sửa</button>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+            } catch (err) {
+                container.innerHTML = `<p class='text-sm text-red-400'>Lỗi tải danh sách: ${err.message}</p>`;
+            }
+        }
+
+        async function editArticle(path, filename) {
+            let token = localStorage.getItem('gh_token');
+            let owner = localStorage.getItem('gh_owner');
+            let repo = localStorage.getItem('gh_repo');
+            let branch = localStorage.getItem('gh_branch');
+            let statusEl = document.getElementById('create-status');
+
+            statusEl.className = "text-sm font-medium text-yellow-400";
+            statusEl.innerText = `Đang tải nội dung file ${filename}...`;
+
+            try {
+                let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}`, { headers: { 'Authorization': `token ${token}` } });
+                if (!res.ok) throw new Error("Không tải được nội dung file");
+
+                let fileData = await res.json();
+                let content = decodeURIComponent(escape(atob(fileData.content)));
+
+                let parts = content.split('---');
+                if (parts.length >= 3) {
+                    let frontmatter = parts[1];
+                    let bodyHtml = parts.slice(2).join('---').trim();
+
+                    let titleMatch = frontmatter.match(/title:\s*"([^"]*)"/);
+                    let imageMatch = frontmatter.match(/image:\s*"([^"]*)"/);
+                    let featuredMatch = frontmatter.match(/featured:\s*(true|false)/i);
+                    let descMatch = frontmatter.match(/description:\s*"([^"]*)"/);
+                    let kwMatch = frontmatter.match(/keywords:\s*"([^"]*)"/);
+                    let videoMatch = frontmatter.match(/video:\s*"([^"]*)"/);
+
+                    document.getElementById('post-title').value = titleMatch ? titleMatch[1] : '';
+                    document.getElementById('post-slug').value = filename.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
+                    
+                    let imgField = document.getElementById('post-image');
+                    imgField.value = imageMatch ? imageMatch[1] : '';
+                    cleanImageUrl(imgField);
+                    
+                    document.getElementById('post-video').value = videoMatch ? videoMatch[1] : '';
+                    document.getElementById('post-featured').checked = featuredMatch ? (featuredMatch[1].toLowerCase() === 'true') : false;
+                    document.getElementById('post-excerpt').value = descMatch ? descMatch[1] : '';
+                    document.getElementById('post-keywords').value = kwMatch ? kwMatch[1] : '';
+                    quill.root.innerHTML = bodyHtml;
+
+                    document.getElementById('edit-filename').value = filename;
+                    document.getElementById('form-heading').innerText = "✏️ Đang Chỉnh Sửa Bài Viết: " + filename;
+                    document.getElementById('btn-submit').innerText = "💾 Lưu Lại Thay Đổi";
+                    document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+                    statusEl.innerText = "";
+                    switchTab('create');
+                } else {
+                    throw new Error("Cấu trúc file Markdown không hợp lệ");
+                }
+            } catch (err) {
+                statusEl.className = "text-sm font-medium text-red-400";
+                statusEl.innerText = "Lỗi tải bài viết: " + err.message;
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('edit-filename').value = '';
+            document.getElementById('post-title').value = '';
+            document.getElementById('post-slug').value = '';
+            document.getElementById('post-image').value = '';
+            document.getElementById('post-video').value = '';
+            document.getElementById('post-featured').checked = false;
+            document.getElementById('post-excerpt').value = '';
+            document.getElementById('post-keywords').value = '';
+            quill.root.innerHTML = '';
+
+            document.getElementById('form-heading').innerText = "✍️ Soạn và Đăng Bài Viết Mới";
+            document.getElementById('btn-submit').innerText = "🚀 Đăng Bài Lên GitHub";
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('create-status').innerText = "";
+        }
+
+        async function uploadThumbnail(input) {
+            if (!input.files || !input.files[0]) return;
+            let file = input.files[0];
+            let token = localStorage.getItem('gh_token');
+            let owner = localStorage.getItem('gh_owner');
+            let repo = localStorage.getItem('gh_repo');
+            let branch = localStorage.getItem('gh_branch');
+            let statusEl = document.getElementById('create-status');
+
+            if (!token) { switchTab('settings'); alert("Vui lòng nhập Token GitHub trước!"); return; }
+
+            statusEl.className = "text-sm font-medium text-yellow-400";
+            statusEl.innerText = "Đang tải ảnh đại diện lên GitHub...";
+
+            let reader = new FileReader();
+            reader.onload = async function(e) {
+                let base64Content = e.target.result.split(',')[1];
+                let timestamp = Date.now();
+                let cleanFileName = file.name.toLowerCase().replace(/[^a-z0-9.]/g, '-');
+                let path = `public/images/uploads/${timestamp}-${cleanFileName}`;
+
+                try {
+                    let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+                        method: 'PUT',
+                        headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: `Admin: Upload thumbnail ${cleanFileName}`, content: base64Content, branch: branch })
+                    });
+
+                    if (res.ok) {
+                        let imagePath = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}`;
+                        document.getElementById('post-image').value = imagePath;
+                        statusEl.className = "text-sm font-medium text-green-400";
+                        statusEl.innerText = "🎉 Tải ảnh đại diện thành công!";
+                    } else {
+                        let errJson = await res.json();
+                        statusEl.className = "text-sm font-medium text-red-400";
+                        statusEl.innerText = "Lỗi tải ảnh: " + (errJson.message || '');
+                    }
+                } catch (err) {
+                    statusEl.className = "text-sm font-medium text-red-400";
+                    statusEl.innerText = "Lỗi kết nối khi tải ảnh.";
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function publishPost() {
+            saveSettings();
+            let token = localStorage.getItem('gh_token');
+            let owner = localStorage.getItem('gh_owner');
+            let repo = localStorage.getItem('gh_repo');
+            let branch = localStorage.getItem('gh_branch');
+            let folder = localStorage.getItem('gh_folder').trim();
+            
+            let title = document.getElementById('post-title').value.trim();
+            let slug = document.getElementById('post-slug').value.trim();
+            let imageField = document.getElementById('post-image');
+            cleanImageUrl(imageField);
+            let image = imageField.value.trim();
+            let video = document.getElementById('post-video').value.trim();
+
+            let featured = document.getElementById('post-featured').checked;
+            let excerpt = document.getElementById('post-excerpt').value.trim();
+            let keywords = document.getElementById('post-keywords').value.trim();
+            let htmlContent = quill.root.innerHTML;
+            let editingFile = document.getElementById('edit-filename').value;
+            let statusEl = document.getElementById('create-status');
+
+            if (!token) { switchTab('settings'); alert("Vui lòng nhập Token GitHub!"); return; }
+            if (!title || !slug) { statusEl.className = "text-sm font-medium text-red-400"; statusEl.innerText = "Vui lòng điền tiêu đề và slug!"; return; }
+
+            statusEl.className = "text-sm font-medium text-yellow-400";
+            statusEl.innerText = "Đang lưu bài viết lên GitHub...";
+
+            let dateStr = new Date().toISOString().split('T')[0];
+            let filename = editingFile ? editingFile : `${dateStr}-${slug}.md`;
+            let path = `${folder}/${filename}`;
+
+            let fileContent = `---
+title: "${title}"
+date: "${dateStr}"
+image: "${image}"
+video: "${video}"
+featured: ${featured}
+description: "${excerpt}"
+keywords: "${keywords}"
+---
+
+${htmlContent}`;
+
+            let contentEncoded = btoa(unescape(encodeURIComponent(fileContent)));
+
+            try {
+                let sha = '';
+                let checkRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}`, { headers: { 'Authorization': `token ${token}` } });
+                if (checkRes.ok) {
+                    let fileData = await checkRes.json();
+                    sha = fileData.sha;
+                }
+
+                let bodyData = { message: `Admin: Update/Create post ${filename}`, content: contentEncoded, branch: branch };
+                if (sha) bodyData.sha = sha;
+
+                let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyData)
+                });
+
+                if (res.ok) {
+                    statusEl.className = "text-sm font-medium text-green-400";
+                    statusEl.innerText = "🎉 Cập nhật bài viết thành công!";
+                    if (!editingFile) resetForm();
+                } else {
+                    let errJson = await res.json();
+                    statusEl.className = "text-sm font-medium text-red-400";
+                    statusEl.innerText = "Lỗi từ GitHub: " + (errJson.message || '');
+                }
+            } catch (err) {
+                statusEl.className = "text-sm font-medium text-red-400";
+                statusEl.innerText = "Lỗi kết nối mạng: " + err.message;
+            }
+        }
+
+        /* --- Chức năng tạo & lưu ảnh thẻ VietQR BIDV --- */
+        const BANK_CODE = "BIDV";
+        const ACCOUNT_NUMBER = "8823708680";
+        const ACCOUNT_HOLDER = "TRAN HUNG THIEN";
+
+        function removeDiacritics(str) {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d").replace(/Đ/g, "D")
+                .replace(/[^a-zA-Z0-9\s\-]/g, "").trim();
+        }
+
+        function updateCard() {
+            const headingEl = document.getElementById("cardHeading");
+            if (!headingEl) return;
+
+            const heading = document.getElementById("cardMode").value;
+            const amount = parseInt(document.getElementById("amountInput").value) || 0;
+            const memo = document.getElementById("memoInput").value.trim() || "Thanh toan XENOW";
+
+            headingEl.innerText = heading;
+            document.getElementById("cardAmount").innerText = amount > 0
+                ? amount.toLocaleString("vi-VN") + " VNĐ"
+                : "Theo thỏa thuận";
+            document.getElementById("cardMemo").innerText = memo;
+
+            const cleanMemo = encodeURIComponent(removeDiacritics(memo));
+            const amountQuery = amount > 0 ? `&amount=${amount}` : "";
+            document.getElementById("qrImage").src =
+                `https://img.vietqr.io/image/${BANK_CODE}-${ACCOUNT_NUMBER}-compact2.png?addInfo=${cleanMemo}&accountName=${encodeURIComponent(ACCOUNT_HOLDER)}${amountQuery}`;
+        }
+
+        function resetInputs() {
+            document.getElementById("amountInput").value = "";
+            document.getElementById("memoInput").value = "";
+            updateCard();
+        }
+
+        function saveCardImage() {
+            html2canvas(document.getElementById("qrCard"), {
+                useCORS: true,
+                scale: 2,
+                backgroundColor: "#ffffff"
+            }).then(canvas => {
+                const link = document.createElement("a");
+                const slug = removeDiacritics(document.getElementById("memoInput").value || "XENOW").replace(/\s+/g, "_");
+                link.download = `XENOW_QR_${slug}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            }).catch(() => {
+                alert("Anh chụp màn hình phần khung thẻ bên dưới để gửi Zalo nhé.");
+            });
+        }
+    </script>
+</body>
+</html>
