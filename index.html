@@ -606,7 +606,6 @@
             <button type="button" id="adminTabBtnConfig" class="admin-tab-btn" onclick="switchAdminSubTab('config')">⚙️ Cấu Hình & Giá</button>
         </div>
 
-        <!-- TAB TẠO BÀI VIẾT -->
         <div id="adminSubTabPost" class="cms-box-in-admin">
             <div id="cmsAdminStatus" class="cms-status-line">Đang chuẩn bị danh sách bài viết...</div>
 
@@ -656,7 +655,6 @@
             <div id="cmsAdminPostsList" style="max-height:160px; overflow-y:auto;"></div>
         </div>
 
-        <!-- TAB CẤU HÌNH WEB & GIÁ CƯỚC -->
         <div id="adminSubTabConfig" style="display:none;">
             <h4>🎨 Giao diện & Màu nền</h4>
             <div class="theme-buttons">
@@ -1411,58 +1409,6 @@
         }).join('');
     }
 
-    async function migrateFromGitHubInAdmin() {
-        const statusEl = document.getElementById('cmsAdminStatus');
-        if (statusEl) statusEl.innerText = "Đang kéo bài & video cũ từ GitHub (ththie/xe-gia-re/content)...";
-        try {
-            const res = await fetch("https://api.github.com/repos/ththie/xe-gia-re/contents/content?ref=main");
-            if (!res.ok) throw new Error("Lỗi tải danh sách file (HTTP " + res.status + ")");
-            const files = await res.json();
-            const mdFiles = Array.isArray(files) ? files.filter(f => f.name && f.name.endsWith('.md')) : [];
-            const nextList = [...rawPostsStore];
-
-            for (const f of mdFiles) {
-                const r = await fetch(f.download_url);
-                if (!r.ok) continue;
-                const txt = await r.text();
-                const parsed = parseMarkdownPost(txt, f.name);
-                if (!parsed) continue;
-                const item = {
-                    id: parsed.slug,
-                    slug: parsed.slug,
-                    rawSlug: parsed.rawSlug,
-                    title: parsed.title,
-                    date: parsed.date,
-                    image: cleanUrlTypo(parsed.image),
-                    video: parsed.video,
-                    description: parsed.description,
-                    status: parsed.status || 'published',
-                    featured: parsed.isFeatured,
-                    content: parsed.rawBody
-                };
-                const existIdx = nextList.findIndex(x => slugify(x.slug || x.id || "") === parsed.slug);
-                if (existIdx > -1) nextList[existIdx] = { ...nextList[existIdx], ...item };
-                else nextList.push(item);
-            }
-
-            localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(nextList));
-            applyRawPostsList(nextList);
-            if (statusEl) statusEl.innerText = `Đã kéo ${nextList.length} bài. Bấm 'Tải posts.json' rồi đưa lên GitHub.`;
-        } catch (err) {
-            if (statusEl) statusEl.innerText = "Lỗi kéo bài: " + err.message;
-        }
-    }
-
-    function exportPostsJsonInAdmin() {
-        const blob = new Blob([JSON.stringify(rawPostsStore, null, 2)], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = "posts.json";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
     function renderPostsPage(page) {
         currentPage = page;
         const container = document.getElementById('postsContainer');
@@ -1533,15 +1479,27 @@
         return videoId ? `https://www.youtube.com/embed/${videoId}` : "";
     }
 
+    function getCleanPostPath(slug) {
+        const cleanSlug = slugify(slug);
+        return cleanSlug ? `/bai-viet/${cleanSlug}/` : "/";
+    }
+
     function viewSinglePost(slug) {
         const post = allPosts.find(p => p.slug === slug || p.rawSlug === slug || encodeURIComponent(p.rawSlug) === slug);
         if (!post) return;
 
-        const cleanBase = window.location.protocol + "//" + window.location.host + window.location.pathname;
-        window.history.pushState({slug: post.slug}, "", cleanBase + "?p=" + post.slug);
+        const cleanPath = getCleanPostPath(post.slug);
+        const fullCleanUrl = "https://xenow.vn" + cleanPath;
+        try {
+            window.history.pushState({ postSlug: post.slug }, "", cleanPath);
+        } catch (e) {}
 
         document.title = post.title + " - XENOW.VN";
         document.getElementById('ogTitle').setAttribute('content', post.title);
+        document.getElementById('ogUrl').setAttribute('content', fullCleanUrl);
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute('href', fullCleanUrl);
+        if (post.image) document.getElementById('ogImage').setAttribute('content', post.image);
         if (post.description) {
             document.getElementById('ogDesc').setAttribute('content', post.description);
             document.getElementById('metaDesc').setAttribute('content', post.description);
@@ -1566,16 +1524,12 @@
     }
 
     function openIntroUrl() {
-        const cleanBase = window.location.protocol + "//" + window.location.host + window.location.pathname;
-        window.history.pushState({slug: "gioi-thieu"}, "", cleanBase + "?p=gioi-thieu");
         document.title = "Giới Thiệu Dịch Vụ - XENOW.VN";
         document.getElementById('seoInfoModal').style.display = 'flex';
         switchToIntro();
     }
 
     function openSeoModalAndList() {
-        const cleanBase = window.location.protocol + "//" + window.location.host + window.location.pathname;
-        window.history.pushState({slug: "bai-viet"}, "", cleanBase + "?p=bai-viet");
         document.title = "Danh Sách Bài Viết - XENOW.VN";
         document.getElementById('seoInfoModal').style.display = 'flex';
         switchToListPosts();
@@ -1584,16 +1538,24 @@
     function checkUrlAndOpenPost() {
         const urlParams = new URLSearchParams(window.location.search);
         let slug = urlParams.get('p');
+        const pathMatch = window.location.pathname.match(/^\/bai-viet\/([^\/]+)\/?$/);
+        if (!slug && pathMatch && pathMatch[1]) {
+            slug = decodeURIComponent(pathMatch[1]);
+        }
         if (slug === 'gioi-thieu') { openIntroUrl(); return; }
         if (slug === 'bai-viet') { openSeoModalAndList(); return; }
         if (slug && allPosts.length > 0) {
-            const matchedPost = allPosts.find(p => p.slug === slug || p.rawSlug === slug);
+            const matchedPost = allPosts.find(p => p.slug === slug || p.rawSlug === slug || slugify(p.slug) === slugify(slug));
             if (matchedPost) viewSinglePost(matchedPost.slug);
         }
     }
 
     function backToList() {
-        window.history.pushState({}, "", window.location.pathname);
+        try { window.history.pushState({}, "", "/"); } catch (e) {}
+        document.title = "Danh Sách Bài Viết - XENOW.VN";
+        document.getElementById('ogUrl').setAttribute('content', "https://xenow.vn/");
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute('href', "https://xenow.vn/");
         document.getElementById('singlePostView').style.display = 'none';
         document.getElementById('postsListView').style.display = 'block';
         updateCornerButtonUI('list');
@@ -1614,7 +1576,11 @@
     }
 
     function closeSeoModal() {
-        window.history.pushState({}, "", window.location.pathname);
+        try { window.history.pushState({}, "", "/"); } catch (e) {}
+        document.title = "XENOW.VN - Di Chuyển Tiết Kiệm";
+        document.getElementById('ogUrl').setAttribute('content', "https://xenow.vn/");
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute('href', "https://xenow.vn/");
         document.getElementById('seoInfoModal').style.display = 'none';
     }
 
