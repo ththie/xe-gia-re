@@ -454,6 +454,7 @@
         }
         .page-num.active { background: #0066cc; color: white; border-color: #0066cc; }
 
+        <!-- CLEAN_POST_STYLE_START -->
         .single-post-view { display: none; }
         .back-to-list-btn { background: #6c757d; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-bottom: 15px; font-weight: bold; }
 
@@ -475,6 +476,7 @@
         }
         .article-brand-footer .abf-title { font-weight: bold; color: #0066cc; font-size: 14px; margin-bottom: 6px; text-transform: uppercase; }
         .article-brand-footer p { margin: 4px 0; }
+        <!-- CLEAN_POST_STYLE_END -->
 
         .site-footer {
             max-width: 480px; width: 100%; background: rgba(255, 255, 255, 0.95); padding: 12px 15px;
@@ -1090,7 +1092,7 @@
             .filter(item => item && item.status !== 'hidden' && item.status !== 'draft')
             .map(item => {
                 const rawSlug = item.rawSlug || item.slug || item.id || "";
-                const cleanSlug = slugify(item.slug || rawSlug || item.title || "");
+                const cleanSlug = shortenSlug(item.slug || rawSlug || item.title || "");
                 const rawBody = item.content || item.body || "";
                 const parsedBody = (typeof marked !== 'undefined' && !/<[a-z][\s\S]*>/i.test(rawBody))
                     ? marked.parse(rawBody)
@@ -1481,9 +1483,29 @@
         return videoId ? `https://www.youtube.com/embed/${videoId}` : "";
     }
 
+    const SLUG_NOISE_PHRASES = [
+        "-nhap-km-hien-gia-tu-dong",
+        "-hien-gia-tu-dong",
+        "-nhap-km",
+        "-giai-phap-tu-xenowvn",
+        "-nhu-xe-nha-tai-xenowvn",
+        "-sang-trong-tiet-kiem-30",
+        "-dua-don-tan-noi"
+    ];
+    function shortenSlug(text) {
+        let s = slugify(text);
+        SLUG_NOISE_PHRASES.forEach(p => { s = s.replace(p, "-"); });
+        s = s.replace(/\-\-+/g, "-").replace(/^-+|-+$/g, "");
+        if (s.length > 75) {
+            let cut = s.slice(0, 75);
+            if (cut.includes("-")) cut = cut.slice(0, cut.lastIndexOf("-"));
+            s = cut.replace(/^-+|-+$/g, "") || s.slice(0, 75).replace(/^-+|-+$/g, "");
+        }
+        return s;
+    }
     function getCleanPostPath(slug) {
-        const cleanSlug = slugify(slug);
-        return cleanSlug ? `/bai-viet/${cleanSlug}/` : "/";
+        const cleanSlug = shortenSlug(slug);
+        return cleanSlug ? `/${cleanSlug}/` : "/";
     }
 
     function viewSinglePost(slug) {
@@ -1540,14 +1562,21 @@
     function checkUrlAndOpenPost() {
         const urlParams = new URLSearchParams(window.location.search);
         let slug = urlParams.get('p');
-        const pathMatch = window.location.pathname.match(/^\/bai-viet\/([^\/]+)\/?$/);
-        if (!slug && pathMatch && pathMatch[1]) {
-            slug = decodeURIComponent(pathMatch[1]);
+        const cleanPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+        if (!slug && cleanPath && cleanPath !== 'index.html' && cleanPath !== 'index-3.html') {
+            const parts = cleanPath.split('/');
+            slug = decodeURIComponent(parts[parts.length - 1]);
         }
         if (slug === 'gioi-thieu') { openIntroUrl(); return; }
         if (slug === 'bai-viet') { openSeoModalAndList(); return; }
         if (slug && allPosts.length > 0) {
-            const matchedPost = allPosts.find(p => p.slug === slug || p.rawSlug === slug || slugify(p.slug) === slugify(slug));
+            const targetShort = shortenSlug(slug);
+            const matchedPost = allPosts.find(p =>
+                p.slug === slug ||
+                p.rawSlug === slug ||
+                slugify(p.slug) === slugify(slug) ||
+                shortenSlug(p.slug) === targetShort
+            );
             if (matchedPost) viewSinglePost(matchedPost.slug);
         }
     }
