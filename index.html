@@ -608,11 +608,6 @@
 
         <!-- TAB TẠO BÀI VIẾT -->
         <div id="adminSubTabPost" class="cms-box-in-admin">
-            <div class="cms-action-row">
-                <button type="button" class="cms-btn" style="flex:1; background:#e67e22;" onclick="migrateFromGitHubInAdmin()">🔄 Kéo Bài & Video Cũ</button>
-                <button type="button" class="cms-btn" style="flex:1; background:#2e7d32;" onclick="exportPostsJsonInAdmin()">⬇️ Tải posts.json</button>
-                <button type="button" class="cms-btn" style="background:#546e7a;" onclick="loadDecapArticles()">↻ Nạp lại</button>
-            </div>
             <div id="cmsAdminStatus" class="cms-status-line">Đang chuẩn bị danh sách bài viết...</div>
 
             <input type="hidden" id="cmsEditId" value="">
@@ -1836,7 +1831,7 @@
         let pass = prompt("Nhập mật khẩu quản trị:");
         if (pass === null) return;
         let validPass = localStorage.getItem('admin_password') || "123456";
-        if (pass === validPass || pass === "12345") {
+        if (pass === validPass) {
             let panel = document.getElementById('adminPanel');
             let willOpen = (panel.style.display !== 'block');
             panel.style.display = willOpen ? 'block' : 'none';
