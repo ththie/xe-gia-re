@@ -1,0 +1,39 @@
+name: Build Clean Post URLs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "posts.json"
+      - "content/**"
+      - "build_clean_urls.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-clean-urls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate clean HTML pages for posts
+        run: python build_clean_urls.py
+
+      - name: Commit generated clean URL pages if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bai-viet/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: build clean post URLs"
+            git push
+          fi
