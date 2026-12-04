@@ -9,7 +9,6 @@ PHONE_DISPLAY = "0917 918 586"
 PHONE_RAW = "0917918586"
 MAX_SLUG_LEN = 75
 
-# Các cụm nối dài thường gặp cần bỏ khi rút gọn slug
 NOISE_PHRASES = [
     "-nhap-km-hien-gia-tu-dong",
     "-hien-gia-tu-dong",
@@ -20,7 +19,7 @@ NOISE_PHRASES = [
     "-dua-don-tan-noi",
 ]
 
-MOBILE_SAFE_CSS = """
+STANDALONE_POST_CSS = """
 html, body {
     overflow-x: hidden !important;
     max-width: 100% !important;
@@ -73,6 +72,12 @@ body {
     border-radius: 16px;
     font-weight: bold;
     font-size: 12px;
+}
+.single-post-view {
+    display: block !important;
+}
+.back-to-list-btn {
+    display: none;
 }
 #detailContent, #detailContent p, #detailContent div, #detailContent a {
     max-width: 100% !important;
@@ -151,28 +156,18 @@ body {
 """
 
 FALLBACK_LAYOUT = """
-<div class="post-page-shell">
-  <div class="post-top-actions">
-    <a class="btn-home-link" href="/">← Trang chủ XENOW.VN</a>
-    <a class="btn-book-link" href="/#bookingForm">⚡ Đặt xe ngay</a>
-  </div>
-  <div id="singlePostView" class="single-post-view" style="display:block;">
-    <h2 id="detailTitle" style="color: #0066cc; font-size: 18px; margin-top: 5px; text-align: center;">__TITLE__</h2>
-    <p id="detailDate" style="font-size: 12px; color: #888; font-style: italic; margin-bottom: 12px; text-align: center;">__DATE_TEXT__</p>
+<div id="singlePostView" class="single-post-view">
+    <h2 id="detailTitle" style="color: #0066cc; font-size: 16px; margin-top: 5px; text-align: center;">__TITLE__</h2>
+    <p id="detailDate" style="font-size: 11px; color: #888; font-style: italic; margin-bottom: 12px; text-align: center;">__DATE_TEXT__</p>
     <div id="detailContent" style="font-size: 14px; line-height: 1.7;">__CONTENT__</div>
     <div id="detailVideoContainer">__VIDEO_BLOCK__</div>
     <div class="article-brand-footer">
-      <div class="abf-title">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</div>
-      <p>📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
-      <p>✉️ Email: <a href="mailto:xenow.vn@gmail.com" style="color: #0066cc; text-decoration: none; font-weight: bold;">xenow.vn@gmail.com</a></p>
-      <p>🌐 Website: <a href="https://xenow.vn" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: bold;">https://xenow.vn</a></p>
-      <p>☎️ Hotline: <b>__PHONE_DISPLAY__</b></p>
-      <div class="post-cta-btns">
-        <a class="post-btn-zalo" href="https://zalo.me/__PHONE_RAW__" target="_blank" rel="noopener">💬 Chat Zalo ngay</a>
-        <a class="post-btn-call" href="tel:__PHONE_RAW__">📞 Gọi __PHONE_DISPLAY__</a>
-      </div>
+        <div class="abf-title">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</div>
+        <p>📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
+        <p>✉️ Email: <a href="mailto:xenow.vn@gmail.com" style="color: #0066cc; text-decoration: none; font-weight: bold;">xenow.vn@gmail.com</a></p>
+        <p>🌐 Website: <a href="https://xenow.vn" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: bold;">https://xenow.vn</a></p>
+        <p>☎️ Hotline: <b>__PHONE_DISPLAY__</b></p>
     </div>
-  </div>
 </div>
 """
 
@@ -240,6 +235,34 @@ def get_youtube_embed(url: str) -> str:
     return ""
 
 
+def render_markdown_to_html(raw_body: str) -> str:
+    if not raw_body:
+        return ""
+    if re.search(r"<[a-z][\s\S]*>", raw_body, re.IGNORECASE):
+        return raw_body
+    try:
+        import markdown
+        return markdown.markdown(raw_body, extensions=["extra", "nl2br"])
+    except Exception:
+        lines = []
+        for block in re.split(r"\n\s*\n", raw_body.strip()):
+            b = block.strip()
+            if not b:
+                continue
+            b = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1">', b)
+            b = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', b)
+            b = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", b)
+            if b.startswith("### "):
+                lines.append(f"<h3>{b[4:]}</h3>")
+            elif b.startswith("## "):
+                lines.append(f"<h2>{b[3:]}</h2>")
+            elif b.startswith("# "):
+                lines.append(f"<h1>{b[2:]}</h1>")
+            else:
+                lines.append(f"<p>{b.replace(chr(10), '<br>')}</p>")
+        return "\n".join(lines)
+
+
 def load_posts() -> list:
     posts_path = Path("posts.json")
     if posts_path.exists():
@@ -259,7 +282,7 @@ def load_posts() -> list:
                 for line in parts[1].splitlines():
                     if ":" in line:
                         k, v = line.split(":", 1)
-                        meta[k.strip()] = v.strip().strip('"').strip("'")
+                        meta[k.strip()] = v.strip().strip('"').strip("\'")
                 body = "---".join(parts[2:]).strip()
             slug = shorten_slug(meta.get("slug") or md_file.stem)
             items.append({
@@ -270,7 +293,7 @@ def load_posts() -> list:
                 "video": meta.get("video") or "",
                 "description": meta.get("description") or "",
                 "status": meta.get("status") or "published",
-                "content": body,
+                "content": render_markdown_to_html(body),
             })
     return items
 
@@ -282,25 +305,71 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     desc = html_lib.escape(desc_raw[:160])
     image = html_lib.escape(post.get("image") or DEFAULT_IMAGE)
     date_str = html_lib.escape(post.get("date") or "")
-    canonical = f"{BASE_URL}/bai-viet/{slug}/"
-    content_html = post.get("content") or post.get("body") or ""
+    canonical = f"{BASE_URL}/{slug}/"
+    content_html = render_markdown_to_html(post.get("content") or post.get("body") or "")
     embed_url = get_youtube_embed(post.get("video") or "")
     video_block = (
         f'<div class="article-video-box"><iframe src="{html_lib.escape(embed_url)}" allowfullscreen loading="lazy"></iframe></div>'
         if embed_url else ""
     )
     date_text = f"📅 Ngày đăng: {date_str}" if date_str else ""
-    combined_css = f"{extracted_style}\n{MOBILE_SAFE_CSS}".strip()
+    combined_css = f"{extracted_style}\n{STANDALONE_POST_CSS}".strip()
 
-    body_html = (
-        extracted_layout
-        .replace("__TITLE__", title)
-        .replace("__DATE_TEXT__", date_text)
-        .replace("__CONTENT__", content_html)
-        .replace("__VIDEO_BLOCK__", video_block)
-        .replace("__PHONE_DISPLAY__", PHONE_DISPLAY)
-        .replace("__PHONE_RAW__", PHONE_RAW)
-    )
+    if "__TITLE__" in extracted_layout:
+        inner_post_html = (
+            extracted_layout
+            .replace("__TITLE__", title)
+            .replace("__DATE_TEXT__", date_text)
+            .replace("__CONTENT__", content_html)
+            .replace("__VIDEO_BLOCK__", video_block)
+            .replace("__PHONE_DISPLAY__", PHONE_DISPLAY)
+            .replace("__PHONE_RAW__", PHONE_RAW)
+        )
+    else:
+        inner_post_html = extracted_layout
+        inner_post_html = re.sub(
+            r'(<h2\b[^>]*id="detailTitle"[^>]*>)[\s\S]*?(</h2>)',
+            lambda m: m.group(1) + title + m.group(2),
+            inner_post_html,
+            count=1,
+        )
+        inner_post_html = re.sub(
+            r'(<p\b[^>]*id="detailDate"[^>]*>)[\s\S]*?(</p>)',
+            lambda m: m.group(1) + date_text + m.group(2),
+            inner_post_html,
+            count=1,
+        )
+        inner_post_html = re.sub(
+            r'(<div\b[^>]*id="detailContent"[^>]*>)[\s\S]*?(</div>)',
+            lambda m: m.group(1) + content_html + m.group(2),
+            inner_post_html,
+            count=1,
+        )
+        inner_post_html = re.sub(
+            r'(<div\b[^>]*id="detailVideoContainer"[^>]*>)[\s\S]*?(</div>)',
+            lambda m: m.group(1) + video_block + m.group(2),
+            inner_post_html,
+            count=1,
+        )
+        inner_post_html = inner_post_html.replace("0917 918 586", PHONE_DISPLAY)
+
+    cta_html = f"""
+            <div class="post-cta-btns">
+                <a class="post-btn-zalo" href="https://zalo.me/{PHONE_RAW}" target="_blank" rel="noopener">💬 Chat Zalo ngay</a>
+                <a class="post-btn-call" href="tel:{PHONE_RAW}">📞 Gọi {PHONE_DISPLAY}</a>
+            </div>
+    """
+
+    body_html = f"""
+<div class="post-page-shell">
+    <div class="post-top-actions">
+        <a class="btn-home-link" href="/">← Trang chủ XENOW.VN</a>
+        <a class="btn-book-link" href="/#bookingForm">⚡ Đặt xe ngay</a>
+    </div>
+    {inner_post_html}
+    {cta_html}
+</div>
+"""
 
     return f"""<!DOCTYPE html>
 <html lang="vi">
@@ -330,7 +399,7 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
 def main():
     posts = load_posts()
     extracted_style, extracted_layout = load_index_template_parts()
-    out_root = Path("bai-viet")
+    out_root = Path(".")
     out_root.mkdir(parents=True, exist_ok=True)
 
     generated = 0
@@ -348,9 +417,20 @@ def main():
             render_post_page(p, extracted_style, extracted_layout),
             encoding="utf-8",
         )
+        # Also write a seamless redirect from legacy /bai-viet/<slug>/ to /<slug>/
+        legacy_dir = Path("bai-viet") / slug
+        legacy_dir.mkdir(parents=True, exist_ok=True)
+        (legacy_dir / "index.html").write_text(
+            f'<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8">'
+            f'<meta http-equiv="refresh" content="0; url=/{slug}/">'
+            f'<link rel="canonical" href="{BASE_URL}/{slug}/">'
+            f'<script>window.location.replace("/{slug}/");</script>'
+            f'</head><body></body></html>',
+            encoding="utf-8",
+        )
         generated += 1
 
-    print(f"Generated {generated} clean post pages under bai-viet/<slug>/index.html")
+    print(f"Generated {generated} clean post pages under <slug>/index.html")
 
 
 if __name__ == "__main__":
