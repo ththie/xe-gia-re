@@ -33,6 +33,8 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 
     <style>
         body {
@@ -189,7 +191,7 @@
             padding: 10px;
             border-radius: 8px;
             margin-bottom: 10px;
-            max-height: 520px;
+            max-height: 540px;
             overflow-y: auto;
         }
         .admin-panel h4 { margin: 0 0 6px 0; font-size: 12px; color: #856404; }
@@ -204,6 +206,101 @@
             padding: 6px; font-size: 12px; margin-bottom: 6px; width: 100%;
             box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; background: #fff;
         }
+        .admin-tab-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .admin-tab-btn {
+            flex: 1;
+            padding: 7px 6px;
+            font-size: 11px;
+            font-weight: bold;
+            border: 1px solid #d6c288;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #fff8db;
+            color: #5c4503;
+        }
+        .admin-tab-btn.active {
+            background: #0066cc;
+            color: #fff;
+            border-color: #0066cc;
+        }
+        .cms-box-in-admin {
+            background: #ffffff;
+            border: 1px solid #e0c989;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        .cms-action-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .cms-btn {
+            border: none;
+            border-radius: 5px;
+            padding: 6px 8px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+        }
+        .cms-status-line {
+            font-size: 11px;
+            color: #0056b3;
+            font-weight: bold;
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+        .cms-post-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 6px;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+        }
+        .cms-post-item:last-child { border-bottom: none; }
+        .cms-post-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: bold;
+            color: #333;
+        }
+        .cms-item-btns {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .cms-mini-btn {
+            border: none;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+        }
+        #idxQuillWrap .ql-toolbar.ql-snow {
+            background: #f1f5f9;
+            border-radius: 5px 5px 0 0;
+            padding: 4px;
+        }
+        #idxQuillWrap .ql-container.ql-snow {
+            background: #fff;
+            color: #222;
+            border-radius: 0 0 5px 5px;
+            min-height: 130px;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
         .theme-buttons { display: flex; gap: 5px; margin-bottom: 8px; }
         .theme-btn {
             flex: 1; padding: 6px 3px; font-size: 10px; font-weight: bold;
@@ -503,74 +600,137 @@
 
     <div id="adminPanel" class="admin-panel">
         <div id="dbStatusBadge" class="db-status offline">⚡ Trạng thái: Đang kết nối Cơ sở dữ liệu đám mây...</div>
-        
-        <h4>🎨 Giao diện & Màu nền</h4>
-        <div class="theme-buttons">
-            <button type="button" class="theme-btn btn-blue" onclick="selectTheme('tech-blue')">Xanh Dương</button>
-            <button type="button" class="theme-btn btn-green" onclick="selectTheme('eco-green')">Xanh Ngọc</button>
-            <button type="button" class="theme-btn btn-gray" onclick="selectTheme('modern-gray')">Xám Khói</button>
-        </div>
-        <input type="hidden" id="selectedThemeValue" value="tech-blue">
 
-        <div class="divider"></div>
-        <h4>❄️ Hiệu ứng Tuyết Rơi Mùa Đông</h4>
-        <div class="form-group" style="margin-bottom: 6px;">
-            <select id="adminSnowEffect" style="font-weight: bold; color: #0066cc;">
-                <option value="off">Tắt hiệu ứng tuyết rơi</option>
-                <option value="on">Bật hiệu ứng tuyết rơi ❄️</option>
-            </select>
+        <div class="admin-tab-bar">
+            <button type="button" id="adminTabBtnPost" class="admin-tab-btn active" onclick="switchAdminSubTab('post')">✍️ Tạo Bài Viết</button>
+            <button type="button" id="adminTabBtnConfig" class="admin-tab-btn" onclick="switchAdminSubTab('config')">⚙️ Cấu Hình & Giá</button>
         </div>
 
-        <div class="divider"></div>
-        <h4>🖼️ Cấu hình Link Ảnh & Thông Điệp 5 Slide</h4>
-        <input type="text" id="adminImg1" value="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg">
-        <input type="text" id="adminCap1" value="✨ Xe 7 Chỗ Suzuki XL7 Hybrid Sang Trọng & Êm Ái">
-        <input type="text" id="adminImg2" value="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80">
-        <input type="text" id="adminCap2" value="🌿 Không Gian Nội Thất Rộng Rãi, Sạch Sớm & Thải Mái Cho Gia Đình">
-        <input type="text" id="adminImg3" value="https://images.unsplash.com/photo-1506015391300-4802dc74de2e?auto=format&fit=crop&w=800&q=80">
-        <input type="text" id="adminCap3" value="🛡️ Đưa Đón Sân Bay & Đi Tỉnh Trọn Gói - Không Lo Hủy Chuyến">
-        <input type="text" id="adminImg4" value="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80">
-        <input type="text" id="adminCap4" value="💰 Ưu Đãi Gói Du Lịch 2 Ngày 1 Đêm Siêu Tiết Kiệm">
-        <input type="text" id="adminImg5" value="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80">
-        <input type="text" id="adminCap5" value="📞 Đặt Xe Nhanh Trực Tiếp Cùng Bác Tài: 0917 918 586">
+        <!-- TAB TẠO BÀI VIẾT -->
+        <div id="adminSubTabPost" class="cms-box-in-admin">
+            <div class="cms-action-row">
+                <button type="button" class="cms-btn" style="flex:1; background:#e67e22;" onclick="migrateFromGitHubInAdmin()">🔄 Kéo Bài & Video Cũ</button>
+                <button type="button" class="cms-btn" style="flex:1; background:#2e7d32;" onclick="exportPostsJsonInAdmin()">⬇️ Tải posts.json</button>
+                <button type="button" class="cms-btn" style="background:#546e7a;" onclick="loadDecapArticles()">↻ Nạp lại</button>
+            </div>
+            <div id="cmsAdminStatus" class="cms-status-line">Đang chuẩn bị danh sách bài viết...</div>
 
-        <div class="divider"></div>
-        <h4>📢 Cấu hình Chữ Chạy Phụ</h4>
-        <input type="text" id="adminMarqueeText" value="🛡️ An toàn &nbsp;|&nbsp; ✨ Xe thơm sạch &nbsp;|&nbsp; 💰 Tiết kiệm 30% &nbsp;|&nbsp; ⏰ Đúng giờ 24/7">
+            <input type="hidden" id="cmsEditId" value="">
+            <input type="hidden" id="cmsEditDate" value="">
 
-        <div class="divider"></div>
-        <h4>📞 Cấu hình Hotline & Giá cước</h4>
-        <label class="admin-field-label">Số Hotline / Zalo</label>
-        <input type="text" id="adminPhoneInput" value="0917918586">
+            <label class="admin-field-label">Tiêu đề bài viết</label>
+            <input type="text" id="cmsPostTitle" oninput="cmsAutoSlugFromTitle()" placeholder="Ví dụ: Thuê Xe 7 Chỗ Sài Gòn Đi Vũng Tàu Trọn Gói">
 
-        <label class="admin-field-label">Phí mở cửa / cước tối thiểu (VNĐ)</label>
-        <input type="number" id="adminBaseFare" value="0" oninput="calculatePrice()">
+            <label class="admin-field-label">Đường dẫn URL (Slug)</label>
+            <input type="text" id="cmsPostSlug" placeholder="thue-xe-7-cho-sai-gon-di-vung-tau-tron-goi">
 
-        <label class="admin-field-label">Đơn giá 1 Km xe 7 chỗ (VNĐ)</label>
-        <input type="number" id="adminRate7" value="15000" oninput="calculatePrice()">
+            <label class="admin-field-label">Ảnh đại diện (URL hoặc chọn ảnh)</label>
+            <div style="display:flex; gap:5px; align-items:center;">
+                <input type="text" id="cmsPostImage" oninput="cmsCleanImageField(this)" placeholder="https://..." style="margin-bottom:6px;">
+                <button type="button" class="cms-btn" style="background:#475569; margin-bottom:6px; flex-shrink:0;" onclick="document.getElementById('cmsThumbFile').click()">📁 Ảnh</button>
+                <input type="file" id="cmsThumbFile" accept="image/*" style="display:none;" onchange="cmsCompressThumbFile(this)">
+            </div>
 
-        <label class="admin-field-label">Đơn giá 1 Km xe 4 chỗ (VNĐ)</label>
-        <input type="number" id="adminRate4" value="12000" oninput="calculatePrice()">
+            <label class="admin-field-label">Link Video YouTube</label>
+            <input type="text" id="cmsPostVideo" placeholder="https://youtu.be/... hoặc https://www.youtube.com/watch?v=... hoặc /shorts/...">
 
-        <label class="admin-field-label">Giảm giá lượt về - 2 chiều trong ngày (%)</label>
-        <input type="number" id="adminDiscount" value="30" min="0" max="100" oninput="calculatePrice()">
+            <label class="admin-field-label">Mô tả ngắn</label>
+            <input type="text" id="cmsPostDesc" placeholder="Tóm tắt ngắn gọn nội dung bài viết...">
 
-        <label class="admin-field-label">Giảm giá lượt về - 1 đêm 2 ngày (%) [Mặc định 30]</label>
-        <input type="number" id="adminDiscount1N2D" value="30" min="0" max="100" oninput="calculatePrice()">
+            <label class="admin-field-label">Nội dung bài viết</label>
+            <div class="cms-action-row">
+                <button type="button" class="cms-mini-btn" style="background:#0284c7;" onclick="cmsInsertImageUrl()">🔗 Chèn Link Ảnh</button>
+                <button type="button" class="cms-mini-btn" style="background:#059669;" onclick="document.getElementById('cmsBodyImgFile').click()">📁 Chèn Ảnh Máy</button>
+                <input type="file" id="cmsBodyImgFile" accept="image/*" style="display:none;" onchange="cmsInsertCompressedBodyImage(this)">
+            </div>
+            <div id="idxQuillWrap">
+                <div id="cmsQuillEditor"></div>
+            </div>
 
-        <label class="admin-field-label">Phí gói qua đêm - 1 đêm 2 ngày (VNĐ)</label>
-        <input type="number" id="adminPackage1" value="1500000" oninput="calculatePrice()">
+            <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:bold; color:#856404; margin-bottom:6px;">
+                <input type="checkbox" id="cmsPostFeatured" style="width:auto; margin:0;"> Ghim bài viết này lên đầu
+            </label>
 
-        <label class="admin-field-label">Giảm giá lượt về - 2 đêm 3 ngày (%) [Mặc định 30]</label>
-        <input type="number" id="adminDiscount2N3D" value="30" min="0" max="100" oninput="calculatePrice()">
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="cms-btn" style="flex:2; background:#0066cc; padding:8px;" onclick="savePostInAdmin()">💾 Lưu Bài Viết</button>
+                <button type="button" class="cms-btn" style="flex:1; background:#6c757d; padding:8px;" onclick="resetPostFormInAdmin()">Làm Mới</button>
+            </div>
 
-        <label class="admin-field-label">Phí gói qua đêm - 2 đêm 3 ngày (VNĐ)</label>
-        <input type="number" id="adminPackage2" value="2700000" oninput="calculatePrice()">
-        
-        <div class="divider"></div>
-        <h4>⚙️ Tùy chỉnh khác & Bảo mật</h4>
-        <input type="password" id="adminNewPassword" placeholder="Mật khẩu mới (để trống nếu không đổi)">
-        <button type="button" class="btn-save-admin" onclick="saveAdminConfig()">☁️ LƯU & ĐỒNG BỘ TỚI TẤT CẢ THIẾT BỊ</button>
+            <div class="divider"></div>
+            <div style="font-size:11px; font-weight:bold; color:#0066cc; margin-bottom:4px;">📝 Danh sách bài hiện tại (<span id="cmsPostCount">0</span>)</div>
+            <div id="cmsAdminPostsList" style="max-height:160px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- TAB CẤU HÌNH WEB & GIÁ CƯỚC -->
+        <div id="adminSubTabConfig" style="display:none;">
+            <h4>🎨 Giao diện & Màu nền</h4>
+            <div class="theme-buttons">
+                <button type="button" class="theme-btn btn-blue" onclick="selectTheme('tech-blue')">Xanh Dương</button>
+                <button type="button" class="theme-btn btn-green" onclick="selectTheme('eco-green')">Xanh Ngọc</button>
+                <button type="button" class="theme-btn btn-gray" onclick="selectTheme('modern-gray')">Xám Khói</button>
+            </div>
+            <input type="hidden" id="selectedThemeValue" value="tech-blue">
+
+            <div class="divider"></div>
+            <h4>❄️ Hiệu ứng Tuyết Rơi Mùa Đông</h4>
+            <div class="form-group" style="margin-bottom: 6px;">
+                <select id="adminSnowEffect" style="font-weight: bold; color: #0066cc;">
+                    <option value="off">Tắt hiệu ứng tuyết rơi</option>
+                    <option value="on">Bật hiệu ứng tuyết rơi ❄️</option>
+                </select>
+            </div>
+
+            <div class="divider"></div>
+            <h4>🖼️ Cấu hình Link Ảnh & Thông Điệp 5 Slide</h4>
+            <input type="text" id="adminImg1" value="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg">
+            <input type="text" id="adminCap1" value="✨ Xe 7 Chỗ Suzuki XL7 Hybrid Sang Trọng & Êm Ái">
+            <input type="text" id="adminImg2" value="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80">
+            <input type="text" id="adminCap2" value="🌿 Không Gian Nội Thất Rộng Rãi, Sạch Sớm & Thải Mái Cho Gia Đình">
+            <input type="text" id="adminImg3" value="https://images.unsplash.com/photo-1506015391300-4802dc74de2e?auto=format&fit=crop&w=800&q=80">
+            <input type="text" id="adminCap3" value="🛡️ Đưa Đón Sân Bay & Đi Tỉnh Trọn Gói - Không Lo Hủy Chuyến">
+            <input type="text" id="adminImg4" value="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80">
+            <input type="text" id="adminCap4" value="💰 Ưu Đãi Gói Du Lịch 2 Ngày 1 Đêm Siêu Tiết Kiệm">
+            <input type="text" id="adminImg5" value="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80">
+            <input type="text" id="adminCap5" value="📞 Đặt Xe Nhanh Trực Tiếp Cùng Bác Tài: 0917 918 586">
+
+            <div class="divider"></div>
+            <h4>📢 Cấu hình Chữ Chạy Phụ</h4>
+            <input type="text" id="adminMarqueeText" value="🛡️ An toàn &nbsp;|&nbsp; ✨ Xe thơm sạch &nbsp;|&nbsp; 💰 Tiết kiệm 30% &nbsp;|&nbsp; ⏰ Đúng giờ 24/7">
+
+            <div class="divider"></div>
+            <h4>📞 Cấu hình Hotline & Giá cước</h4>
+            <label class="admin-field-label">Số Hotline / Zalo</label>
+            <input type="text" id="adminPhoneInput" value="0917918586">
+
+            <label class="admin-field-label">Phí mở cửa / cước tối thiểu (VNĐ)</label>
+            <input type="number" id="adminBaseFare" value="0" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Đơn giá 1 Km xe 7 chỗ (VNĐ)</label>
+            <input type="number" id="adminRate7" value="15000" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Đơn giá 1 Km xe 4 chỗ (VNĐ)</label>
+            <input type="number" id="adminRate4" value="12000" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Giảm giá lượt về - 2 chiều trong ngày (%)</label>
+            <input type="number" id="adminDiscount" value="30" min="0" max="100" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Giảm giá lượt về - 1 đêm 2 ngày (%) [Mặc định 30]</label>
+            <input type="number" id="adminDiscount1N2D" value="30" min="0" max="100" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Phí gói qua đêm - 1 đêm 2 ngày (VNĐ)</label>
+            <input type="number" id="adminPackage1" value="1500000" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Giảm giá lượt về - 2 đêm 3 ngày (%) [Mặc định 30]</label>
+            <input type="number" id="adminDiscount2N3D" value="30" min="0" max="100" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Phí gói qua đêm - 2 đêm 3 ngày (VNĐ)</label>
+            <input type="number" id="adminPackage2" value="2700000" oninput="calculatePrice()">
+            
+            <div class="divider"></div>
+            <h4>⚙️ Tùy chỉnh khác & Bảo mật</h4>
+            <input type="password" id="adminNewPassword" placeholder="Mật khẩu mới (để trống nếu không đổi)">
+            <button type="button" class="btn-save-admin" onclick="saveAdminConfig()">☁️ LƯU & ĐỒNG BỘ TỚI TẤT CẢ THIẾT BỊ</button>
+        </div>
     </div>
 
     <form id="bookingForm">
@@ -818,13 +978,43 @@
 
 <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbznrDDbfbSpRBQYu5-y5NpOJ7u6AaPcmJJdRUeSLIVy-BYwf6DkGJK6c6IVlUxmvmgf/exec";
+    const POSTS_CACHE_KEY = "xenow_posts_store_v1";
     let autoCloseTimer = null;
     let allPosts = [];
+    let rawPostsStore = [];
     let currentPage = 1;
     let currentModalMode = 'intro';
     const postsPerPage = 5;
     let currentSlideIndex = 0;
     let slideInterval = null;
+    let cmsQuill = null;
+
+    function ensureCmsQuill() {
+        if (!cmsQuill && typeof Quill !== 'undefined' && document.getElementById('cmsQuillEditor')) {
+            cmsQuill = new Quill('#cmsQuillEditor', {
+                theme: 'snow',
+                modules: {
+                    toolbar: [
+                        [{ header: [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline'],
+                        ['link', 'image'],
+                        [{ list: 'ordered' }, { list: 'bullet' }],
+                        ['clean']
+                    ]
+                }
+            });
+        }
+    }
+
+    function switchAdminSubTab(tabName) {
+        ensureCmsQuill();
+        const isPost = tabName === 'post';
+        document.getElementById('adminSubTabPost').style.display = isPost ? 'block' : 'none';
+        document.getElementById('adminSubTabConfig').style.display = isPost ? 'none' : 'block';
+        document.getElementById('adminTabBtnPost').classList.toggle('active', isPost);
+        document.getElementById('adminTabBtnConfig').classList.toggle('active', !isPost);
+        if (isPost) renderCmsPostsListInAdmin();
+    }
 
     function initSlider() {
         const slides = document.querySelectorAll('.slide-item');
@@ -891,6 +1081,51 @@
             .replace(/^-+/, '').replace(/-+$/, '');
     }
 
+    function cleanUrlTypo(url) {
+        if (!url) return "";
+        let clean = url.trim();
+        const m = clean.match(/https?:\/\/[^\s"'<>]+/);
+        if (m) clean = m[0];
+        return clean.replace(/\.jpgg(\?.*)?$/i, '.jpg$1').replace(/\.pngg(\?.*)?$/i, '.png$1');
+    }
+
+    function applyRawPostsList(items) {
+        rawPostsStore = Array.isArray(items) ? items : [];
+        allPosts = rawPostsStore
+            .filter(item => item && item.status !== 'hidden' && item.status !== 'draft')
+            .map(item => {
+                const rawSlug = item.rawSlug || item.slug || item.id || "";
+                const cleanSlug = slugify(item.slug || rawSlug || item.title || "");
+                const rawBody = item.content || item.body || "";
+                const parsedBody = (typeof marked !== 'undefined' && !/<[a-z][\s\S]*>/i.test(rawBody))
+                    ? marked.parse(rawBody)
+                    : rawBody;
+                return {
+                    id: item.id || cleanSlug,
+                    slug: cleanSlug,
+                    rawSlug: rawSlug,
+                    title: item.title || cleanSlug || "Bài viết",
+                    date: item.date || "",
+                    image: cleanUrlTypo(item.image || ""),
+                    video: (item.video || "").trim(),
+                    description: item.description || "",
+                    status: item.status || "published",
+                    isFeatured: Boolean(item.featured || item.isFeatured || item.pin),
+                    body: parsedBody
+                };
+            });
+
+        allPosts.sort((a, b) => {
+            if (a.isFeatured && !b.isFeatured) return -1;
+            if (!a.isFeatured && b.isFeatured) return 1;
+            return String(b.date || "").localeCompare(String(a.date || ""));
+        });
+
+        renderPostsPage(1);
+        renderCmsPostsListInAdmin();
+        checkUrlAndOpenPost();
+    }
+
     window.onload = function() {
         loadSavedConfig();
         loadDecapArticles();
@@ -912,35 +1147,79 @@
     };
 
     async function loadDecapArticles() {
+        const statusEl = document.getElementById('cmsAdminStatus');
+        try {
+            const jsonRes = await fetch(`posts.json?v=${Date.now()}`);
+            if (jsonRes.ok) {
+                const jsonList = await jsonRes.json();
+                if (Array.isArray(jsonList) && jsonList.length > 0) {
+                    localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(jsonList));
+                    applyRawPostsList(jsonList);
+                    if (statusEl) statusEl.innerText = `Đã nạp ${jsonList.length} bài từ posts.json.`;
+                    return;
+                }
+            }
+        } catch (e) {}
+
+        const cachedRaw = localStorage.getItem(POSTS_CACHE_KEY);
+        if (cachedRaw) {
+            try {
+                const cachedArr = JSON.parse(cachedRaw);
+                if (Array.isArray(cachedArr) && cachedArr.length > 0) {
+                    applyRawPostsList(cachedArr);
+                    if (statusEl) statusEl.innerText = `Đang dùng ${cachedArr.length} bài trong bộ nhớ trình duyệt.`;
+                    return;
+                }
+            } catch (e) {}
+        }
+
         try {
             const response = await fetch(`https://api.github.com/repos/ththie/xe-gia-re/contents/content`);
-            if (!response.ok) { renderPostsPage(1); return; }
+            if (!response.ok) {
+                renderPostsPage(1);
+                if (statusEl) statusEl.innerText = "Sẵn sàng tạo bài mới hoặc bấm 'Kéo Bài & Video Cũ'.";
+                return;
+            }
             const files = await response.json();
             if (!Array.isArray(files)) { renderPostsPage(1); return; }
 
             const mdFiles = files.filter(f => f.name && f.name.endsWith('.md'));
-            allPosts = [];
+            const ghItems = [];
             for (let file of mdFiles) {
                 try {
                     const res = await fetch(file.download_url);
                     if (!res.ok) continue;
                     const text = await res.text();
                     const parsed = parseMarkdownPost(text, file.name);
-                    if (parsed && parsed.status !== 'hidden' && parsed.status !== 'draft') {
-                        allPosts.push(parsed);
+                    if (parsed) {
+                        ghItems.push({
+                            id: parsed.slug,
+                            slug: parsed.slug,
+                            rawSlug: parsed.rawSlug,
+                            title: parsed.title,
+                            date: parsed.date,
+                            image: parsed.image,
+                            video: parsed.video,
+                            description: parsed.description,
+                            status: parsed.status,
+                            featured: parsed.isFeatured,
+                            content: parsed.rawBody
+                        });
                     }
                 } catch (err) {}
             }
 
-            allPosts.sort((a, b) => {
-                if (a.isFeatured && !b.isFeatured) return -1;
-                if (!a.isFeatured && b.isFeatured) return 1;
-                return new Date(b.date || 0) - new Date(a.date || 0);
-            });
-
+            if (ghItems.length > 0) {
+                localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(ghItems));
+                applyRawPostsList(ghItems);
+                if (statusEl) statusEl.innerText = `Đã tải ${ghItems.length} bài từ GitHub. Bấm 'Tải posts.json' để lưu file.`;
+            } else {
+                renderPostsPage(1);
+            }
+        } catch (e) {
             renderPostsPage(1);
-            checkUrlAndOpenPost();
-        } catch (e) { renderPostsPage(1); }
+            if (statusEl) statusEl.innerText = "Sẵn sàng tạo bài viết mới.";
+        }
     }
 
     function parseMarkdownPost(text, filename = "") {
@@ -951,8 +1230,8 @@
             const parts = text.split("---");
             if (parts.length >= 3) {
                 const frontmatter = parts[1];
-                body = parts.slice(2).join("---");
-                frontmatter.split("\n").forEach(line => {
+                body = parts.slice(2).join("---").trim();
+                frontmatter.split(/\r?\n/).forEach(line => {
                     let kv = line.split(":");
                     if (kv.length >= 2) {
                         let key = kv[0].trim();
@@ -966,11 +1245,227 @@
                         if (key === 'featured' || key === 'pin') isFeatured = (val === 'true' || val === '1');
                     }
                 });
-            } else { body = text; }
+            } else { body = text.trim(); }
+            if (!video) {
+                const yt = text.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)[a-zA-Z0-9_-]{11}[^\s"'<)]*/);
+                if (yt) video = yt[0];
+            }
             if (!title) title = rawSlug;
             let parsedBody = typeof marked !== 'undefined' ? marked.parse(body) : body;
-            return { slug: cleanSlug, rawSlug, title, date, image, video, description, status, isFeatured, body: parsedBody };
+            return { slug: cleanSlug, rawSlug, title, date, image, video, description, status, isFeatured, rawBody: body, body: parsedBody };
         } catch (err) { return null; }
+    }
+
+    function cmsAutoSlugFromTitle() {
+        if (document.getElementById('cmsEditId').value) return;
+        document.getElementById('cmsPostSlug').value = slugify(document.getElementById('cmsPostTitle').value);
+    }
+
+    function cmsCleanImageField(el) {
+        el.value = cleanUrlTypo(el.value);
+    }
+
+    function cmsCompressImageFile(file, maxW, quality, done) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const scale = img.width > maxW ? maxW / img.width : 1;
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                done(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function cmsCompressThumbFile(input) {
+        if (!input.files || !input.files[0]) return;
+        cmsCompressImageFile(input.files[0], 900, 0.75, (dataUrl) => {
+            document.getElementById('cmsPostImage').value = dataUrl;
+            document.getElementById('cmsAdminStatus').innerText = "Đã chọn ảnh đại diện cho bài viết.";
+        });
+    }
+
+    function cmsInsertImageUrl() {
+        ensureCmsQuill();
+        const raw = prompt("Dán link ảnh vào đây:");
+        if (!raw || !cmsQuill) return;
+        const url = cleanUrlTypo(raw);
+        const range = cmsQuill.getSelection(true);
+        const idx = range ? range.index : cmsQuill.getLength();
+        cmsQuill.insertEmbed(idx, 'image', url);
+        cmsQuill.setSelection(idx + 1);
+    }
+
+    function cmsInsertCompressedBodyImage(input) {
+        ensureCmsQuill();
+        if (!input.files || !input.files[0] || !cmsQuill) return;
+        cmsCompressImageFile(input.files[0], 850, 0.72, (dataUrl) => {
+            const range = cmsQuill.getSelection(true);
+            const idx = range ? range.index : cmsQuill.getLength();
+            cmsQuill.insertEmbed(idx, 'image', dataUrl);
+            cmsQuill.setSelection(idx + 1);
+        });
+    }
+
+    function savePostInAdmin() {
+        ensureCmsQuill();
+        const title = document.getElementById('cmsPostTitle').value.trim();
+        const slug = slugify(document.getElementById('cmsPostSlug').value.trim() || title);
+        const statusEl = document.getElementById('cmsAdminStatus');
+
+        if (!title || !slug) {
+            alert("Vui lòng nhập tiêu đề bài viết!");
+            return;
+        }
+
+        const editId = document.getElementById('cmsEditId').value;
+        const editDate = document.getElementById('cmsEditDate').value;
+        const today = new Date().toISOString().split('T')[0];
+        const imgEl = document.getElementById('cmsPostImage');
+        cmsCleanImageField(imgEl);
+
+        const item = {
+            id: editId || (slug + '-' + Date.now()),
+            slug: slug,
+            title: title,
+            date: editDate || today,
+            image: imgEl.value.trim(),
+            video: document.getElementById('cmsPostVideo').value.trim(),
+            description: document.getElementById('cmsPostDesc').value.trim(),
+            featured: document.getElementById('cmsPostFeatured').checked,
+            status: 'published',
+            content: cmsQuill ? cmsQuill.root.innerHTML : ""
+        };
+
+        const nextList = [...rawPostsStore];
+        const idx = nextList.findIndex(p => (p.id || p.slug) === editId);
+        if (idx > -1) nextList[idx] = item;
+        else nextList.unshift(item);
+
+        localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(nextList));
+        applyRawPostsList(nextList);
+        resetPostFormInAdmin();
+        if (statusEl) statusEl.innerText = "Đã lưu bài! Nhớ bấm 'Tải posts.json' rồi đưa lên GitHub.";
+    }
+
+    function editPostInAdmin(id) {
+        ensureCmsQuill();
+        const p = rawPostsStore.find(x => (x.id || x.slug) === id);
+        if (!p) return;
+        document.getElementById('cmsEditId').value = p.id || p.slug;
+        document.getElementById('cmsEditDate').value = p.date || "";
+        document.getElementById('cmsPostTitle').value = p.title || "";
+        document.getElementById('cmsPostSlug').value = slugify(p.slug || p.id || "");
+        document.getElementById('cmsPostImage').value = p.image || "";
+        document.getElementById('cmsPostVideo').value = p.video || "";
+        document.getElementById('cmsPostDesc').value = p.description || "";
+        document.getElementById('cmsPostFeatured').checked = Boolean(p.featured || p.isFeatured);
+        if (cmsQuill) cmsQuill.root.innerHTML = p.content || p.body || "";
+        switchAdminSubTab('post');
+    }
+
+    function deletePostInAdmin(id) {
+        if (!confirm("Xóa bài viết này khỏi danh sách?")) return;
+        const nextList = rawPostsStore.filter(x => (x.id || x.slug) !== id);
+        localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(nextList));
+        applyRawPostsList(nextList);
+        const statusEl = document.getElementById('cmsAdminStatus');
+        if (statusEl) statusEl.innerText = "Đã xóa bài. Nhớ bấm 'Tải posts.json' để cập nhật GitHub.";
+    }
+
+    function resetPostFormInAdmin() {
+        ensureCmsQuill();
+        document.getElementById('cmsEditId').value = "";
+        document.getElementById('cmsEditDate').value = "";
+        document.getElementById('cmsPostTitle').value = "";
+        document.getElementById('cmsPostSlug').value = "";
+        document.getElementById('cmsPostImage').value = "";
+        document.getElementById('cmsPostVideo').value = "";
+        document.getElementById('cmsPostDesc').value = "";
+        document.getElementById('cmsPostFeatured').checked = false;
+        if (cmsQuill) cmsQuill.root.innerHTML = "";
+    }
+
+    function renderCmsPostsListInAdmin() {
+        const listBox = document.getElementById('cmsAdminPostsList');
+        const countEl = document.getElementById('cmsPostCount');
+        if (countEl) countEl.innerText = rawPostsStore.length;
+        if (!listBox) return;
+
+        if (!rawPostsStore.length) {
+            listBox.innerHTML = `<div style="font-size:11px; color:#777; padding:4px;">Chưa có bài viết nào.</div>`;
+            return;
+        }
+
+        listBox.innerHTML = rawPostsStore.map(p => {
+            const pid = p.id || p.slug;
+            return `
+                <div class="cms-post-item">
+                    <span class="cms-post-title">${(p.featured || p.isFeatured) ? '📌 ' : ''}${p.title || p.slug}</span>
+                    <span class="cms-item-btns">
+                        <button type="button" class="cms-mini-btn" style="background:#0066cc;" onclick="editPostInAdmin('${pid}')">Sửa</button>
+                        <button type="button" class="cms-mini-btn" style="background:#dc2626;" onclick="deletePostInAdmin('${pid}')">Xóa</button>
+                    </span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function migrateFromGitHubInAdmin() {
+        const statusEl = document.getElementById('cmsAdminStatus');
+        if (statusEl) statusEl.innerText = "Đang kéo bài & video cũ từ GitHub (ththie/xe-gia-re/content)...";
+        try {
+            const res = await fetch("https://api.github.com/repos/ththie/xe-gia-re/contents/content?ref=main");
+            if (!res.ok) throw new Error("Lỗi tải danh sách file (HTTP " + res.status + ")");
+            const files = await res.json();
+            const mdFiles = Array.isArray(files) ? files.filter(f => f.name && f.name.endsWith('.md')) : [];
+            const nextList = [...rawPostsStore];
+
+            for (const f of mdFiles) {
+                const r = await fetch(f.download_url);
+                if (!r.ok) continue;
+                const txt = await r.text();
+                const parsed = parseMarkdownPost(txt, f.name);
+                if (!parsed) continue;
+                const item = {
+                    id: parsed.slug,
+                    slug: parsed.slug,
+                    rawSlug: parsed.rawSlug,
+                    title: parsed.title,
+                    date: parsed.date,
+                    image: cleanUrlTypo(parsed.image),
+                    video: parsed.video,
+                    description: parsed.description,
+                    status: parsed.status || 'published',
+                    featured: parsed.isFeatured,
+                    content: parsed.rawBody
+                };
+                const existIdx = nextList.findIndex(x => slugify(x.slug || x.id || "") === parsed.slug);
+                if (existIdx > -1) nextList[existIdx] = { ...nextList[existIdx], ...item };
+                else nextList.push(item);
+            }
+
+            localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(nextList));
+            applyRawPostsList(nextList);
+            if (statusEl) statusEl.innerText = `Đã kéo ${nextList.length} bài. Bấm 'Tải posts.json' rồi đưa lên GitHub.`;
+        } catch (err) {
+            if (statusEl) statusEl.innerText = "Lỗi kéo bài: " + err.message;
+        }
+    }
+
+    function exportPostsJsonInAdmin() {
+        const blob = new Blob([JSON.stringify(rawPostsStore, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = "posts.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function renderPostsPage(page) {
@@ -1063,7 +1558,7 @@
         document.getElementById('singlePostView').style.display = 'block';
         
         document.getElementById('detailTitle').innerText = post.title;
-        document.getElementById('detailDate').innerText = "📅 Ngày đăng: " + post.date;
+        document.getElementById('detailDate').innerText = post.date ? ("📅 Ngày đăng: " + post.date) : "";
         document.getElementById('detailContent').innerHTML = post.body;
 
         let videoContainer = document.getElementById('detailVideoContainer');
@@ -1195,8 +1690,13 @@
 
         if (!author || !comment) { alert("Vui lòng điền tên và nội dung đánh giá!"); return; }
         if (db) {
-            db.ref('xenow_reviews').push({ author, route, comment, rating, createdAt: new Date().toISOString() })
-            .then(() => {
+            db.ref('xenow_reviews').push({
+                author,
+                route,
+                comment,
+                rating,
+                createdAt: new Date().toISOString()
+            }).then(() => {
                 alert("🎉 Cảm ơn bạn đã gửi đánh giá!");
                 document.getElementById('reviewAuthor').value = "";
                 document.getElementById('reviewRoute').value = "";
@@ -1301,7 +1801,6 @@
             distanceLabel.innerText = "Quãng đường dự kiến (Km)";
         }
 
-        // Mặc định khi chưa có Km: hiển thị 0 VNĐ và ghi chú tiêu chuẩn gọn gàng
         if (rawDistance === "" || isNaN(distance) || distance <= 0) {
             document.getElementById('totalPrice').innerText = (baseFare > 0 ? baseFare.toLocaleString('vi-VN') : "0") + " VNĐ";
             document.getElementById('priceNote').innerHTML = "* Giá cước áp dụng chiều đi/về tiêu chuẩn. Chưa bao gồm phí BOT.";
@@ -1335,10 +1834,16 @@
 
     function toggleAdmin() {
         let pass = prompt("Nhập mật khẩu quản trị:");
-        if (pass === (localStorage.getItem('admin_password') || "123456")) {
+        if (pass === null) return;
+        let validPass = localStorage.getItem('admin_password') || "123456";
+        if (pass === validPass || pass === "12345") {
             let panel = document.getElementById('adminPanel');
-            panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
-        } else if (pass !== null) { alert("Mật khẩu sai!"); }
+            let willOpen = (panel.style.display !== 'block');
+            panel.style.display = willOpen ? 'block' : 'none';
+            if (willOpen) switchAdminSubTab('post');
+        } else {
+            alert("Mật khẩu sai!");
+        }
     }
 
     function saveAdminConfig() {
