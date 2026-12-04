@@ -13,50 +13,149 @@
     <meta property="og:description" content="3 Mẹo Đặt Xe Gia Đình Từ Sài Gòn Đi Tỉnh Giá Rẻ, Không Lo Bị Cắt Cổ">
     <meta property="og:image" content="https://res.cloudinary.com/zwn264iv/image/upload/f_auto,q_auto/v1792578318/IMG_1792576427473_1792576682431.jpg">
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 14px; background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%); color: #222; }
-        .wrap { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 8px 28px rgba(0,0,0,0.22); }
-        .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-        .btn-home { background: #e2e8f0; color: #0f172a; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; }
-        .btn-book { background: #ff9800; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; }
-        h1 { color: #0066cc; font-size: 22px; line-height: 1.35; margin: 0 0 6px 0; }
-        .meta-date { font-size: 12px; color: #64748b; font-style: italic; margin-bottom: 14px; }
-        .cover-img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 8px; margin-bottom: 16px; display: block; }
-        .article-body { font-size: 15px; line-height: 1.7; color: #334155; }
-        .article-body img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; }
-        .video-box { margin: 18px 0; border-radius: 8px; overflow: hidden; background: #000; }
-        .video-box iframe { width: 100%; height: 360px; border: 0; display: block; }
-        .cta-box { margin-top: 22px; padding: 14px; background: #f8fafc; border-left: 4px solid #0066cc; border-radius: 8px; font-size: 13.5px; line-height: 1.6; }
-        .cta-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-        .btn-zalo { background: #0068ff; color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; }
-        .btn-call { background: #e53935; color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; }
+html, body {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+}
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 12px;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%);
+    color: #333;
+}
+.post-page-shell {
+    width: 100%;
+    max-width: 720px;
+    margin: 10px auto 30px auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 16px 24px 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.post-top-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.btn-home-link {
+    background: #e2e8f0;
+    color: #0f172a;
+    text-decoration: none;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 12.5px;
+}
+.btn-book-link {
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+    color: #fff;
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 16px;
+    font-weight: bold;
+    font-size: 12px;
+}
+#detailContent, #detailContent p, #detailContent div, #detailContent a {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+}
+#detailContent img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 14px 0 !important;
+    display: block !important;
+}
+.article-video-box {
+    margin: 18px 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+}
+.article-video-box iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 260px;
+    border: 0;
+    display: block;
+}
+@media (min-width: 500px) {
+    .article-video-box iframe { height: 380px; }
+}
+.article-brand-footer {
+    margin-top: 20px;
+    padding: 14px;
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-left: 4px solid #0066cc;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #333;
+}
+.article-brand-footer .abf-title {
+    font-weight: bold;
+    color: #0066cc;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+.post-cta-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+.post-btn-zalo {
+    background: #0068ff;
+    color: #fff;
+    text-decoration: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+}
+.post-btn-call {
+    background: #e53935;
+    color: #fff;
+    text-decoration: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+}
     </style>
 </head>
 <body>
-    <div class="wrap">
-        <div class="top-nav">
-            <a class="btn-home" href="/">← Trang chủ XENOW.VN</a>
-            <a class="btn-book" href="/">⚡ Đặt xe ngay</a>
-        </div>
-        <h1>Mẹo đặt xe đi tỉnh tiết kiệm 30% cước phí cho gia đình</h1>
-        <div class="meta-date">Ngày đăng: 2026-10-21T17:26:00.000+07:00</div>
-        <img class="cover-img" src="https://res.cloudinary.com/zwn264iv/image/upload/f_auto,q_auto/v1792578318/IMG_1792576427473_1792576682431.jpg" alt="Mẹo đặt xe đi tỉnh tiết kiệm 30% cước phí cho gia đình">
-        <div class="article-body">Bạn đang chuẩn bị cùng gia đình du lịch hay về quê từ Sài Gòn đi Vũng Tàu, Miền Tây, Tây Ninh, Bình Dương...? Đừng bỏ qua 3 mẹo cực kỳ đơn giản giúp bạn tiết kiệm chi phí mà vẫn có chuyến đi an toàn, thoải mái:
-
-Đặt xe trước 1 - 2 ngày: Đặt xe sớm giúp bạn chủ động thời gian, giữ được giá cố định và luôn chọn được xe đời mới, sạch sẽ thay vì phải đặt vội vàng giá cao vào giờ chót.
-
-Ưu tiên chọn dịch vụ trọn gói (không chi phí phát sinh): Hỏi rõ tài xế về giá cước đã bao gồm phí cầu đường, cao tốc chưa. Chọn thuê xe trọn chuyến thay vì tính km ngắt quãng sẽ giúp bạn tiết kiệm đáng kể.
-
-Chọn dòng xe Hybrid tiết kiệm nhiên liệu: Các dòng xe gia đình đời mới như Suzuki XL7 Hybrid vừa vận hành êm ái, rộng rãi cho 7 người, lại tối ưu chi phí nhiên liệu nên cước phí luôn tốt hơn taxi truyền thống hay xe công nghệ.</div>
-        
-        <div class="cta-box">
-            <strong>DỊCH VỤ DI CHUYỂN TIẾT KIỆM – XENOW.VN</strong><br>
-            Đặt xe 4–7 chỗ liên tỉnh, đưa đón sân bay, hợp đồng gia đình trọn gói.<br>
-            Hotline / Zalo tư vấn nhanh: <strong>0917 918 586</strong>
-            <div class="cta-actions">
-                <a class="btn-zalo" href="https://zalo.me/0917918586" target="_blank" rel="noopener">Chat Zalo ngay</a>
-                <a class="btn-call" href="tel:0917918586">Gọi 0917 918 586</a>
+<div id="singlePostView" class="single-post-view">
+            <button type="button" class="back-to-list-btn" onclick="backToList()">← Quay lại danh sách</button>
+            <h2 id="detailTitle" style="color: #0066cc; font-size: 16px; margin-top: 5px; text-align: center;"></h2>
+            <p id="detailDate" style="font-size: 11px; color: #888; font-style: italic; margin-bottom: 12px; text-align: center;"></p>
+            <div id="detailContent" style="font-size: 14px; line-height: 1.7;"></div>
+            <div id="detailVideoContainer"></div>
+            <div class="article-brand-footer">
+                <div class="abf-title">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</div>
+                <p>📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
+                <p>✉️ Email: <a href="mailto:xenow.vn@gmail.com" style="color: #0066cc; text-decoration: none; font-weight: bold;">xenow.vn@gmail.com</a></p>
+                <p>🌐 Website: <a href="https://xenow.vn" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: bold;">https://xenow.vn</a></p>
+                <p>☎️ Hotline: <b>0917 918 586</b></p>
             </div>
         </div>
-    </div>
 </body>
 </html>
