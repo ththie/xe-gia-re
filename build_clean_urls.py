@@ -400,19 +400,19 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     <meta property="og:description" content="{desc}">
     <meta property="og:image" content="{image}">
     <style id="instant-theme-style">
-        body { background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }
+        body {{ background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }}
     </style>
     <script>
-        (function() {
+        (function() {{
             var savedTheme = localStorage.getItem('cfg_theme') || 'modern-gray';
             var bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
             if (savedTheme === 'tech-blue') bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
             if (savedTheme === 'eco-green') bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)";
             var st = document.getElementById('instant-theme-style');
-            if (st) st.innerHTML = "body { background: " + bgCode + " !important; }";
+            if (st) st.innerHTML = "body {{ background: " + bgCode + " !important; }}";
             document.documentElement.className = savedTheme;
             if (document.body) document.body.className = savedTheme;
-        })();
+        }})();
     </script>
     <style>
 {combined_css}
