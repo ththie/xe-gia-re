@@ -1,6 +1,5 @@
 import json
 import re
-import urllib.parse
 import html as html_lib
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,14 +10,6 @@ PHONE_DISPLAY = "0917 918 586"
 PHONE_RAW = "0917918586"
 MAX_SLUG_LEN = 75
 
-STAR_FAVICON_SVG = (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    '<circle cx="32" cy="32" r="30" fill="#ff9800"/>'
-    '<path fill="#ffffff" d="M32 6C32 21.5 42.5 32 58 32C42.5 32 32 42.5 32 58C32 42.5 21.5 32 6 32C21.5 32 32 21.5 32 6Z"/>'
-    '</svg>'
-)
-STAR_FAVICON_URI = "data:image/svg+xml," + urllib.parse.quote(STAR_FAVICON_SVG)
-
 NOISE_PHRASES = [
     "-nhap-km-hien-gia-tu-dong",
     "-hien-gia-tu-dong",
@@ -28,100 +19,6 @@ NOISE_PHRASES = [
     "-sang-trong-tiet-kiem-30",
     "-dua-don-tan-noi",
 ]
-
-FLOATING_STAR_CSS = """
-.floating-container {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-}
-.main-trigger-btn {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #ff9800, #f57c00);
-    color: #fff;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    outline: none;
-    position: relative;
-    z-index: 2;
-    transition: transform 0.3s ease, background 0.3s ease;
-}
-.main-trigger-btn::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: rgba(255, 152, 0, 0.5);
-    z-index: -1;
-    animation: postPulseWave 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
-}
-@keyframes postPulseWave {
-    0% { transform: scale(1); opacity: 0.9; }
-    100% { transform: scale(1.7); opacity: 0; }
-}
-.sub-buttons-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 10px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(15px) scale(0.8);
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-.floating-container.active .sub-buttons-group {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-}
-.floating-container.active .main-trigger-btn {
-    background: linear-gradient(135deg, #e53935, #c62828);
-    transform: rotate(45deg);
-}
-.floating-container.active .main-trigger-btn::after {
-    display: none;
-}
-.float-btn {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    text-decoration: none;
-    font-size: 19px;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-    border: none;
-    cursor: pointer;
-}
-.float-call { background-color: #e53935; }
-.float-zalo { background-color: #0068ff; }
-.float-intro { background-color: #007bff; font-size: 18px; }
-.float-posts { background-color: #28a745; font-size: 17px; }
-@keyframes postStarPulse {
-    0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.6)); }
-    50% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)); }
-    100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.6)); }
-}
-.ai-star-icon {
-    width: 26px;
-    height: 26px;
-    fill: #ffffff;
-    animation: postStarPulse 2.2s infinite ease-in-out;
-}
-"""
 
 STANDALONE_POST_CSS = """
 html, body {
@@ -135,7 +32,7 @@ html, body {
 body {
     font-family: Arial, sans-serif;
     margin: 0;
-    padding: 12px 12px 84px 12px;
+    padding: 12px;
     min-height: 100vh;
     background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%);
     color: #333;
@@ -257,7 +154,7 @@ body {
     font-weight: bold;
     font-size: 13px;
 }
-""" + FLOATING_STAR_CSS
+"""
 
 FALLBACK_LAYOUT = """
 <div id="singlePostView" class="single-post-view">
@@ -370,9 +267,12 @@ def render_markdown_to_html(raw_body: str) -> str:
 def load_posts() -> list:
     posts_path = Path("posts.json")
     if posts_path.exists():
-        data = json.loads(posts_path.read_text(encoding="utf-8"))
-        if isinstance(data, list) and len(data) > 0:
-            return data
+        try:
+            data = json.loads(posts_path.read_text(encoding="utf-8"))
+            if isinstance(data, list) and len(data) > 0:
+                return data
+        except Exception:
+            pass
 
     content_dir = Path("content")
     items = []
@@ -400,47 +300,6 @@ def load_posts() -> list:
                 "content": render_markdown_to_html(body),
             })
     return items
-
-
-def render_floating_star_menu() -> str:
-    return f"""
-<div id="floatingButtonsContainer" class="floating-container" onclick="event.stopPropagation()">
-    <div class="sub-buttons-group">
-        <a href="/?p=gioi-thieu" class="float-btn float-intro" onclick="autoCloseMenu()" title="Giới thiệu dịch vụ">📖</a>
-        <a href="/?p=bai-viet" class="float-btn float-posts" onclick="autoCloseMenu()" title="Danh sách bài viết">📚</a>
-        <a href="https://zalo.me/{PHONE_RAW}" id="floatingZaloLink" target="_blank" rel="noopener" class="float-btn float-zalo" onclick="autoCloseMenu()" title="Chat Zalo">💬</a>
-        <a href="tel:{PHONE_RAW}" id="floatingCallLink" class="float-btn float-call" onclick="autoCloseMenu()" title="Gọi điện">📞</a>
-    </div>
-    <button type="button" class="main-trigger-btn ai-star-btn" onclick="toggleFloatingMenu(event)" title="Mở menu nhanh" aria-label="Mở menu nhanh">
-        <svg class="ai-star-icon" viewBox="0 0 24 24"><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/></svg>
-    </button>
-</div>
-<script>
-(function() {{
-    var autoCloseTimer = null;
-    window.toggleFloatingMenu = function(event) {{
-        if (event) event.stopPropagation();
-        var container = document.getElementById('floatingButtonsContainer');
-        if (!container) return;
-        container.classList.toggle('active');
-        if (autoCloseTimer) clearTimeout(autoCloseTimer);
-        if (container.classList.contains('active')) {{
-            autoCloseTimer = setTimeout(function() {{
-                container.classList.remove('active');
-            }}, 5000);
-        }}
-    }};
-    window.autoCloseMenu = function() {{
-        if (autoCloseTimer) clearTimeout(autoCloseTimer);
-        var container = document.getElementById('floatingButtonsContainer');
-        if (container) container.classList.remove('active');
-    }};
-    document.addEventListener('click', function() {{
-        window.autoCloseMenu();
-    }});
-}})();
-</script>
-"""
 
 
 def render_post_page(post: dict, extracted_style: str, extracted_layout: str) -> str:
@@ -514,7 +373,6 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     {inner_post_html}
     {cta_html}
 </div>
-{render_floating_star_menu()}
 """
 
     return f"""<!DOCTYPE html>
@@ -523,8 +381,6 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title} - XENOW.VN</title>
-    <link rel="icon" type="image/svg+xml" href="{STAR_FAVICON_URI}">
-    <link rel="apple-touch-icon" href="{STAR_FAVICON_URI}">
     <meta name="description" content="{desc}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{canonical}">
@@ -586,17 +442,6 @@ def main():
         post_dir.mkdir(parents=True, exist_ok=True)
         (post_dir / "index.html").write_text(
             render_post_page(p, extracted_style, extracted_layout),
-            encoding="utf-8",
-        )
-        legacy_dir = Path("bai-viet") / slug
-        legacy_dir.mkdir(parents=True, exist_ok=True)
-        (legacy_dir / "index.html").write_text(
-            f'<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8">'
-            f'<link rel="icon" type="image/svg+xml" href="{STAR_FAVICON_URI}">'
-            f'<meta http-equiv="refresh" content="0; url=/{slug}/">'
-            f'<link rel="canonical" href="{BASE_URL}/{slug}/">'
-            f'<script>window.location.replace("/{slug}/");</script>'
-            f'</head><body></body></html>',
             encoding="utf-8",
         )
         sitemap_entries.append((slug, p.get("date") or ""))
