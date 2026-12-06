@@ -1620,8 +1620,8 @@
         if (val) {
             const parts = val.split('|');
             document.getElementById('distance').value = parts[0];
-            if (!document.getElementById('pickupLocation').value) document.getElementById('pickupLocation').value = parts[1];
-            if (!document.getElementById('dropoffLocation').value) document.getElementById('dropoffLocation').value = parts[2];
+            if (parts[1]) document.getElementById('pickupLocation').value = parts[1];
+            if (parts[2]) document.getElementById('dropoffLocation').value = parts[2];
             calculatePrice();
         }
     }
