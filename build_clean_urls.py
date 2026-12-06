@@ -8,6 +8,139 @@ BASE_URL = "https://xenow.vn"
 DEFAULT_IMAGE = "https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg"
 PHONE_DISPLAY = "0917 918 586"
 PHONE_RAW = "0917918586"
+STAR_MENU_CSS = """
+.floating-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+.main-trigger-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+    color: #fff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    outline: none;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+.main-trigger-btn::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(255, 152, 0, 0.5);
+    z-index: -1;
+    animation: pulse-wave 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+@keyframes pulse-wave {
+    0% { transform: scale(1); opacity: 0.9; }
+    100% { transform: scale(1.7); opacity: 0; }
+}
+.sub-buttons-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px) scale(0.8);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.floating-container.active .sub-buttons-group {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+.floating-container.active .main-trigger-btn {
+    background: linear-gradient(135deg, #e53935, #c62828);
+    transform: rotate(45deg);
+}
+.floating-container.active .main-trigger-btn::after {
+    display: none;
+}
+.float-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    border: none;
+    cursor: pointer;
+}
+.float-intro { background-color: #007bff; }
+.float-posts { background-color: #28a745; }
+.float-zalo { background-color: #0068ff; }
+.float-call { background-color: #e53935; }
+@keyframes starPulse {
+    0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.6)); }
+    50% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.6)); }
+}
+.ai-star-icon {
+    width: 26px;
+    height: 26px;
+    fill: #ffffff;
+    animation: starPulse 2.2s infinite ease-in-out;
+}
+"""
+STAR_MENU_HTML = """
+<div id="floatingButtonsContainer" class="floating-container">
+    <div class="sub-buttons-group">
+        <a href="https://xenow.vn/gioi-thieu" class="float-btn float-intro" onclick="autoCloseMenu()" title="Giới thiệu" aria-label="Giới thiệu">📖</a>
+        <a href="https://xenow.vn/bai-viet" class="float-btn float-posts" onclick="autoCloseMenu()" title="Bài viết" aria-label="Bài viết">📚</a>
+        <a href="https://zalo.me/0917918586" target="_blank" rel="noopener" class="float-btn float-zalo" onclick="autoCloseMenu()" title="Nhắn tin (Zalo)" aria-label="Nhắn tin (Zalo)">💬</a>
+        <a href="tel:0917918586" class="float-btn float-call" onclick="autoCloseMenu()" title="Điện thoại" aria-label="Điện thoại">📞</a>
+    </div>
+    <button type="button" class="main-trigger-btn ai-star-btn" onclick="toggleFloatingMenu(event)" title="Mở menu tiện ích" aria-label="Mở menu tiện ích">
+        <svg class="ai-star-icon" viewBox="0 0 24 24"><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/></svg>
+    </button>
+</div>
+"""
+STAR_MENU_SCRIPT = """
+<script>
+(function() {
+    var autoCloseTimer = null;
+    window.toggleFloatingMenu = function(event) {
+        if (event) event.stopPropagation();
+        var container = document.getElementById('floatingButtonsContainer');
+        if (!container) return;
+        container.classList.toggle('active');
+        if (autoCloseTimer) clearTimeout(autoCloseTimer);
+        if (container.classList.contains('active')) {
+            autoCloseTimer = setTimeout(function() {
+                container.classList.remove('active');
+            }, 5000);
+        }
+    };
+    window.autoCloseMenu = function() {
+        if (autoCloseTimer) clearTimeout(autoCloseTimer);
+        var container = document.getElementById('floatingButtonsContainer');
+        if (container) container.classList.remove('active');
+    };
+    document.addEventListener('click', function() {
+        window.autoCloseMenu();
+    });
+})();
+</script>
+"""
 MAX_SLUG_LEN = 75
 
 NOISE_PHRASES = [
@@ -317,7 +450,7 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
         if embed_url else ""
     )
     date_text = f"📅 Ngày đăng: {date_str}" if date_str else ""
-    combined_css = f"{extracted_style}\n{STANDALONE_POST_CSS}".strip()
+    combined_css = f"{extracted_style}\n{STANDALONE_POST_CSS}\n{STAR_MENU_CSS}".strip()
 
     if "__TITLE__" in extracted_layout:
         inner_post_html = (
@@ -396,6 +529,8 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
 </head>
 <body>
 {body_html}
+{STAR_MENU_HTML}
+{STAR_MENU_SCRIPT}
 </body>
 </html>
 """
