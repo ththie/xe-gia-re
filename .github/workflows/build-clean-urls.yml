@@ -8,6 +8,7 @@ on:
       - "posts.json"
       - "content/**"
       - "build_clean_urls.py"
+      - "index.html"
   workflow_dispatch:
 
 permissions:
@@ -32,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bai-viet/
+          git add -A
           if ! git diff --staged --quiet; then
             git commit -m "chore: build clean post URLs"
             git push
