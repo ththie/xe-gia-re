@@ -13,6 +13,21 @@
     <meta property="og:title" content="Kinh nghiệm chuẩn bị đồ đạc khi đi du lịch xa bằng xe 7 chỗ">
     <meta property="og:description" content="Bí Quyết Bỏ Túi Cho Chuyến Du Lịch Gia Đình Từ Sài Gòn Chơi Tỉnh Êm Mượt">
     <meta property="og:image" content="https://res.cloudinary.com/zwn264iv/image/upload/f_auto,q_auto/v1792643438/FB_IMG_1792643347235.jpg">
+    <style id="instant-theme-style">
+        body { background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }
+    </style>
+    <script>
+        (function() {
+            var savedTheme = localStorage.getItem('cfg_theme') || 'modern-gray';
+            var bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+            if (savedTheme === 'tech-blue') bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
+            if (savedTheme === 'eco-green') bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)";
+            var st = document.getElementById('instant-theme-style');
+            if (st) st.innerHTML = "body { background: " + bgCode + " !important; }";
+            document.documentElement.className = savedTheme;
+            if (document.body) document.body.className = savedTheme;
+        })();
+    </script>
     <style>
 html, body {
     overflow-x: hidden !important;
@@ -27,8 +42,17 @@ body {
     margin: 0;
     padding: 12px;
     min-height: 100vh;
-    background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%);
+    background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%);
     color: #333;
+}
+body.tech-blue {
+    background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%) !important;
+}
+body.eco-green {
+    background: linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%) !important;
+}
+body.modern-gray {
+    background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important;
 }
 .post-page-shell {
     width: 100%;
