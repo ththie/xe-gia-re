@@ -403,8 +403,8 @@
         }
         .seo-modal-content {
             background: #fff; width: 100% !important; max-width: 720px !important; height: 92vh !important;
-            max-height: 92vh !important; overflow-y: auto; padding: 40px 18px 25px 18px; border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative; font-size: 14px; color: #333; line-height: 1.65;
+            max-height: 92vh !important; overflow-y: auto; padding: 34px 14px 20px 14px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative; font-size: 14px; color: #333; line-height: 1.5;
             box-sizing: border-box; margin: auto;
         }
         .close-modal-btn {
@@ -422,9 +422,9 @@
             0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); }
         }
 
-        .intro-article-box { margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px dashed #ccc; }
+        .intro-article-box { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #ccc; }
         
-        .see-more-row { display: flex; justify-content: flex-end; margin-top: 15px; }
+        .see-more-row { display: flex; justify-content: flex-end; margin-top: 12px; }
         .see-more-btn {
             background: #0066cc; color: white; border: none; padding: 8px 14px; font-size: 12px;
             font-weight: bold; border-radius: 6px; cursor: pointer; text-decoration: none;
@@ -434,7 +434,7 @@
         .posts-list-view { display: none; }
         .back-to-intro-btn {
             background: #6c757d; color: white; border: none; padding: 6px 12px; border-radius: 6px;
-            font-size: 12px; font-weight: bold; cursor: pointer; margin-bottom: 12px;
+            font-size: 12px; font-weight: bold; cursor: pointer; margin-bottom: 10px;
         }
         .posts-grid { display: flex; flex-direction: column; gap: 8px; }
         .post-card {
@@ -447,7 +447,7 @@
         .post-info h4 { font-size: 12.5px; color: #0066cc; margin: 0 0 3px 0; padding-right: 30px; line-height: 1.35; }
         .post-info p { font-size: 11.5px; color: #666; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
 
-        .pagination { display: flex; justify-content: center; gap: 6px; margin-top: 15px; }
+        .pagination { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
         .page-num {
             padding: 5px 10px; font-size: 12px; font-weight: bold; border: 1px solid #ccc;
             background: #fff; cursor: pointer; border-radius: 6px; color: #333;
@@ -456,26 +456,61 @@
 
         /* CLEAN_POST_STYLE_START */
         .single-post-view { display: none; }
-        .back-to-list-btn { background: #6c757d; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-bottom: 15px; font-weight: bold; }
+        .back-to-list-btn { background: #6c757d; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-bottom: 8px; font-weight: bold; }
 
+        #detailContent {
+            font-size: 14px;
+            line-height: 1.48;
+            color: #2c3e50;
+        }
+        #detailContent p {
+            margin: 0 0 7px 0;
+        }
+        #detailContent p:last-child {
+            margin-bottom: 0;
+        }
+        #detailContent p:empty,
+        #detailContent p > br:only-child {
+            display: none;
+        }
+        #detailContent h1,
+        #detailContent h2,
+        #detailContent h3,
+        #detailContent h4 {
+            margin: 10px 0 5px 0;
+            line-height: 1.3;
+            color: #0056b3;
+        }
+        #detailContent ul,
+        #detailContent ol {
+            margin: 4px 0 8px 0;
+            padding-left: 18px;
+        }
+        #detailContent li {
+            margin-bottom: 4px;
+            line-height: 1.45;
+        }
+        #detailContent li:last-child {
+            margin-bottom: 0;
+        }
         #detailContent img {
-            width: 100% !important; max-width: 100% !important; max-height: 420px !important; object-fit: cover;
-            border-radius: 8px; margin: 15px 0 !important; display: block !important; box-shadow: 0 3px 10px rgba(0,0,0,0.12); box-sizing: border-box;
+            width: 100% !important; max-width: 100% !important; max-height: 360px !important; object-fit: cover;
+            border-radius: 8px; margin: 8px 0 !important; display: block !important; box-shadow: 0 3px 10px rgba(0,0,0,0.12); box-sizing: border-box;
         }
 
         .article-video-box {
-            margin-top: 20px; margin-bottom: 15px; width: 100%; border-radius: 8px; overflow: hidden;
+            margin-top: 10px; margin-bottom: 10px; width: 100%; border-radius: 8px; overflow: hidden;
             box-shadow: 0 3px 10px rgba(0,0,0,0.1); background: #000;
         }
-        .article-video-box iframe { width: 100%; height: 380px; border: none; display: block; }
-        @media(min-width: 500px) { .article-video-box iframe { height: 420px; } }
+        .article-video-box iframe { width: 100%; height: 320px; border: none; display: block; }
+        @media(min-width: 500px) { .article-video-box iframe { height: 380px; } }
 
         .article-brand-footer {
-            margin-top: 20px; margin-bottom: 5px; padding: 15px; background: #f8f9fa; border: 1px solid #e0e0e0;
-            border-left: 4px solid #0066cc; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #333;
+            margin-top: 12px; margin-bottom: 4px; padding: 11px 13px; background: #f8f9fa; border: 1px solid #e0e0e0;
+            border-left: 4px solid #0066cc; border-radius: 8px; font-size: 12.5px; line-height: 1.45; color: #333;
         }
-        .article-brand-footer .abf-title { font-weight: bold; color: #0066cc; font-size: 14px; margin-bottom: 6px; text-transform: uppercase; }
-        .article-brand-footer p { margin: 4px 0; }
+        .article-brand-footer .abf-title { font-weight: bold; color: #0066cc; font-size: 13px; margin-bottom: 4px; text-transform: uppercase; }
+        .article-brand-footer p { margin: 2px 0; }
         /* CLEAN_POST_STYLE_END */
 
         .site-footer {
@@ -872,47 +907,47 @@
     <div class="seo-modal-content" onclick="event.stopPropagation()">
         <button type="button" id="topCornerBtn" class="close-modal-btn" onclick="handleTopCornerClick()">✕</button>
         
-        <div id="introArticleView" class="intro-article-box" style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.75; color: #2c3e50; padding: 10px 5px;">
-            <h3 style="color: #0056b3; text-align: center; font-size: 20px; margin-bottom: 6px; text-transform: uppercase;">CHÀO MỪNG BẠN ĐẾN VỚI XENOW.VN</h3>
-            <p style="text-align: center; color: #64748b; font-size: 13.5px; font-style: italic; margin-top: 0; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">Đôi lời tâm tình từ người cầm lái – Đặt xe gia đình trực tuyến, minh bạch và tận tâm</p>
+        <div id="introArticleView" class="intro-article-box" style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #2c3e50; padding: 6px 4px;">
+            <h3 style="color: #0056b3; text-align: center; font-size: 19px; margin: 0 0 4px 0; text-transform: uppercase;">CHÀO MỪNG BẠN ĐẾN VỚI XENOW.VN</h3>
+            <p style="text-align: center; color: #64748b; font-size: 13px; font-style: italic; margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;">Đôi lời tâm tình từ người cầm lái – Đặt xe gia đình trực tuyến, minh bạch và tận tâm</p>
             
-            <p style="margin-bottom: 14px;"><b>Kính gửi Quý khách hàng và Quý gia đình.!</b></p>
+            <p style="margin: 0 0 8px 0;"><b>Kính gửi Quý khách hàng và Quý gia đình.!</b></p>
             
-            <p style="margin-bottom: 14px;">Giữa nhịp sống hối hả và dòng xe tấp nập ngoài kia, đôi khi điều chúng ta cần cho một chuyến đi không phải là sự phô trương, mà là sự yên tâm tuyệt đối trọn vẹn trên từng cây số.</p>
+            <p style="margin: 0 0 8px 0;">Giữa nhịp sống hối hả và dòng xe tấp nập ngoài kia, đôi khi điều chúng ta cần cho một chuyến đi không phải là sự phô trương, mà là sự yên tâm tuyệt đối trọn vẹn trên từng cây số.</p>
             
-            <p style="margin-bottom: 14px;">Tôi là <b>Trần Hưng Thiên</b>, người trực tiếp cầm lái chiếc xe gia đình <b>XENOW.VN</b>. Khi viết những dòng này, tôi không nghĩ mình đang giới thiệu một dịch vụ, mà chỉ đơn giản là trải lòng với những người anh, người chị, cô bác đang tìm kiếm một người bạn đồng hành tin cậy cho những chuyến đi xa của gia đình.</p>
+            <p style="margin: 0 0 8px 0;">Tôi là <b>Trần Hưng Thiên</b>, người trực tiếp cầm lái chiếc xe gia đình <b>XENOW.VN</b>. Khi viết những dòng này, tôi không nghĩ mình đang giới thiệu một dịch vụ, mà chỉ đơn giản là trải lòng với những người anh, người chị, cô bác đang tìm kiếm một người bạn đồng hành tin cậy cho những chuyến đi xa của gia đình.</p>
             
-            <p style="margin-bottom: 14px;">Tôi hiểu rằng, đằng sau mỗi chuyến xe là một câu chuyện riêng: là chuyến về quê thăm lại đấng sinh thành sau nhiều tháng xa cách, là kỳ nghỉ cuối tuần sum vầy của vợ chồng con cái, hay chuyến đưa đón người thân ra sân bay trong những khung giờ sớm khuya. Người lớn tuổi cần sự êm ái, trẻ nhỏ cần không gian thoáng sạch để ngủ một giấc ngon lành, và hơn hết, ai cũng mong muốn có một người tài xế điềm đạm, đặt sự an toàn lên trên mọi sự vội vã.</p>
+            <p style="margin: 0 0 8px 0;">Tôi hiểu rằng, đằng sau mỗi chuyến xe là một câu chuyện riêng: là chuyến về quê thăm lại đấng sinh thành sau nhiều tháng xa cách, là kỳ nghỉ cuối tuần sum vầy của vợ chồng con cái, hay chuyến đưa đón người thân ra sân bay trong những khung giờ sớm khuya. Người lớn tuổi cần sự êm ái, trẻ nhỏ cần không gian thoáng sạch để ngủ một giấc ngon lành, và hơn hết, ai cũng mong muốn có một người tài xế điềm đạm, đặt sự an toàn lên trên mọi sự vội vã.</p>
             
-            <p style="margin-bottom: 14px;">Đó chính là lý do <b>XENOW.VN</b> được hình thành và giữ gìn bằng tất cả sự tử tế.</p>
+            <p style="margin: 0 0 8px 0;">Đó chính là lý do <b>XENOW.VN</b> được hình thành và giữ gìn bằng tất cả sự tử tế.</p>
             
-            <p style="margin-bottom: 14px; padding: 12px 15px; background-color: #f8fafc; border-left: 3px solid #0056b3; border-radius: 0 6px 6px 0;">Đến với <b>XENOW.VN</b>, mọi thứ đều mộc mạc và chân thật: xe nhà chính chủ 7 chỗ rộng rãi, luôn sạch sẽ, thơm tho trước mỗi chuyến đi. Chúng tôi phục vụ chuyên biệt theo hình thức đặt xe trực tiếp trên website hoặc hợp đồng trọn gói đưa đón tận nơi — giúp gia đình mình hoàn toàn chủ động lộ trình và tận hưởng không gian riêng tư tuyệt đối. Đặc biệt, anh chị chỉ cần thao tác đặt xe là biết ngay giá trọn gói, minh bạch từ đầu, không lo phát sinh chi phí để thoải mái tận hưởng suốt hành trình.</p>
+            <p style="margin: 0 0 8px 0; padding: 9px 12px; background-color: #f8fafc; border-left: 3px solid #0056b3; border-radius: 0 6px 6px 0;">Đến với <b>XENOW.VN</b>, mọi thứ đều mộc mạc và chân thật: xe nhà chính chủ 7 chỗ rộng rãi, luôn sạch sẽ, thơm tho trước mỗi chuyến đi. Chúng tôi phục vụ chuyên biệt theo hình thức đặt xe trực tiếp trên website hoặc hợp đồng trọn gói đưa đón tận nơi — giúp gia đình mình hoàn toàn chủ động lộ trình và tận hưởng không gian riêng tư tuyệt đối. Đặc biệt, anh chị chỉ cần thao tác đặt xe là biết ngay giá trọn gói, minh bạch từ đầu, không lo phát sinh chi phí để thoải mái tận hưởng suốt hành trình.</p>
             
-            <p style="margin-bottom: 14px;">Mỗi hành trình đi qua không chỉ là việc đưa anh chị đến nơi về đến chốn, mà còn là cơ hội để tôi được sẻ chia sự tận tâm và đổi lấy sự hài lòng từ nụ cười của Quý khách.</p>
+            <p style="margin: 0 0 8px 0;">Mỗi hành trình đi qua không chỉ là việc đưa anh chị đến nơi về đến chốn, mà còn là cơ hội để tôi được sẻ chia sự tận tâm và đổi lấy sự hài lòng từ nụ cười của Quý khách.</p>
             
-            <p style="margin-bottom: 14px;">Nếu sắp tới gia đình mình có dịp cần xe đưa đón tận nơi, anh chị có thể đặt lịch trực tiếp trên website hoặc liên hệ trực tiếp bất cứ khi nào. Chúng tôi luôn ở đây, sẵn sàng hỗ trợ và đồng hành phục vụ gia đình mình trên mọi nẻo đường.</p>
+            <p style="margin: 0 0 8px 0;">Nếu sắp tới gia đình mình có dịp cần xe đưa đón tận nơi, anh chị có thể đặt lịch trực tiếp trên website hoặc liên hệ trực tiếp bất cứ khi nào. Chúng tôi luôn ở đây, sẵn sàng hỗ trợ và đồng hành phục vụ gia đình mình trên mọi nẻo đường.</p>
             
-            <div style="margin-top: 20px; margin-bottom: 22px; text-align: right;">
-                <p style="margin: 0 0 4px 0; font-style: italic; color: #475569;">Trân trọng.!</p>
-                <p style="margin: 0; font-weight: bold; color: #0056b3; font-size: 16px;">Trần Hưng Thiên – XENOW.VN</p>
-                <p style="margin: 2px 0 0 0; font-size: 13px; font-style: italic; color: #64748b;">Đặt xe an toàn – Đi lại như người nhà.</p>
+            <div style="margin-top: 10px; margin-bottom: 12px; text-align: right;">
+                <p style="margin: 0 0 2px 0; font-style: italic; color: #475569;">Trân trọng.!</p>
+                <p style="margin: 0; font-weight: bold; color: #0056b3; font-size: 15px;">Trần Hưng Thiên – XENOW.VN</p>
+                <p style="margin: 2px 0 0 0; font-size: 12.5px; font-style: italic; color: #64748b;">Đặt xe an toàn – Đi lại như người nhà.</p>
             </div>
-            <div style="background-color: #f8fafc; border-left: 4px solid #0066cc; border-radius: 6px; padding: 11px 13px; margin-top: 14px; font-size: 12px; line-height: 1.5; color: #334155;">
-                <p style="margin: 0 0 6px 0; font-weight: bold; color: #0066cc; font-size: 12.5px;">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</p>
-                <p style="margin: 0 0 4px 0;">📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
-                <p style="margin: 0 0 4px 0;">✉️ Email: <a href="mailto:xenow.vn@gmail.com" style="color: #0066cc; text-decoration: none; font-weight: bold;">xenow.vn@gmail.com</a></p>
-                <p style="margin: 0 0 4px 0;">🌐 Website: <a href="https://xenow.vn" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: bold;">https://xenow.vn</a></p>
+            <div style="background-color: #f8fafc; border-left: 4px solid #0066cc; border-radius: 6px; padding: 9px 12px; margin-top: 8px; font-size: 12px; line-height: 1.45; color: #334155;">
+                <p style="margin: 0 0 3px 0; font-weight: bold; color: #0066cc; font-size: 12.5px;">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</p>
+                <p style="margin: 0 0 2px 0;">📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
+                <p style="margin: 0 0 2px 0;">✉️ Email: <a href="mailto:xenow.vn@gmail.com" style="color: #0066cc; text-decoration: none; font-weight: bold;">xenow.vn@gmail.com</a></p>
+                <p style="margin: 0 0 2px 0;">🌐 Website: <a href="https://xenow.vn" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: bold;">https://xenow.vn</a></p>
                 <p style="margin: 0;">☎️ Hotline: <b>0917 918 586</b></p>
             </div>
             
-            <div class="see-more-row" style="margin-top: 20px;">
+            <div class="see-more-row" style="margin-top: 12px;">
                 <button type="button" class="see-more-btn" onclick="switchToListPosts()">Xem thêm »</button>
             </div>
         </div>
 
         <div id="postsListView" class="posts-list-view">
             <button type="button" class="back-to-intro-btn" onclick="switchToIntro()">← Quay lại giới thiệu</button>
-            <h3 style="color: #0066cc; font-size: 14px; margin: 0 0 12px 0;">📖 Tin Tức & Nhật Ký</h3>
+            <h3 style="color: #0066cc; font-size: 14px; margin: 0 0 10px 0;">📖 Tin Tức & Nhật Ký</h3>
             <div id="postsContainer" class="posts-grid"><p style="text-align: center; color: #777; font-size: 12px;">Đang tải danh sách bài viết...</p></div>
             <div id="paginationContainer" class="pagination"></div>
         </div>
@@ -920,9 +955,9 @@
         <!-- CLEAN_POST_LAYOUT_START -->
         <div id="singlePostView" class="single-post-view">
             <button type="button" class="back-to-list-btn" onclick="backToList()">← Quay lại danh sách</button>
-            <h2 id="detailTitle" style="color: #0066cc; font-size: 16px; margin-top: 5px; text-align: center;"></h2>
-            <p id="detailDate" style="font-size: 11px; color: #888; font-style: italic; margin-bottom: 12px; text-align: center;"></p>
-            <div id="detailContent" style="font-size: 14px; line-height: 1.7;"></div>
+            <h2 id="detailTitle" style="color: #0066cc; font-size: 16px; margin: 4px 0 3px 0; text-align: center;"></h2>
+            <p id="detailDate" style="font-size: 11px; color: #888; font-style: italic; margin: 0 0 8px 0; text-align: center;"></p>
+            <div id="detailContent"></div>
             <div id="detailVideoContainer"></div>
             <div class="article-brand-footer">
                 <div class="abf-title">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</div>
@@ -1091,6 +1126,64 @@
             .replace(/\\+([_\-\[\]\(\)!])/g, "$1");
     }
 
+    function formatArticleHtml(rawContent) {
+        let text = cleanMarkdownArtifacts(rawContent || "").trim();
+        if (!text) return "";
+
+        const hasMarkdownSyntax = /(^|\n)\s*(#{1,4}\s+|[\*\-]\s+)/m.test(text) || /\*\*[^*]+\*\*|`[^`]+`/.test(text);
+        if (hasMarkdownSyntax) {
+            const lines = text.split(/\r?\n/);
+            const out = [];
+            let inList = false;
+
+            const inlineFormat = (s) => s
+                .replace(/`([^`]+)`/g, "$1")
+                .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+            for (let line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) {
+                    if (inList) {
+                        out.push("</ul>");
+                        inList = false;
+                    }
+                    continue;
+                }
+                const headingMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
+                if (headingMatch) {
+                    if (inList) {
+                        out.push("</ul>");
+                        inList = false;
+                    }
+                    const level = Math.min(4, Math.max(2, headingMatch[1].length));
+                    out.push(`<h${level}>${inlineFormat(headingMatch[2])}</h${level}>`);
+                    continue;
+                }
+                const bulletMatch = trimmed.match(/^[\*\-]\s+(.*)$/);
+                if (bulletMatch) {
+                    if (!inList) {
+                        out.push("<ul>");
+                        inList = true;
+                    }
+                    out.push(`<li>${inlineFormat(bulletMatch[1])}</li>`);
+                    continue;
+                }
+                if (inList) {
+                    out.push("</ul>");
+                    inList = false;
+                }
+                out.push(`<p>${inlineFormat(trimmed)}</p>`);
+            }
+            if (inList) out.push("</ul>");
+            text = out.join("");
+        }
+
+        return text
+            .replace(/<p>(?:\s|<br\s*\/?>|&nbsp;)*<\/p>/gi, "")
+            .replace(/(<\/p>)(?:\s*<br\s*\/?>\s*)+/gi, "$1")
+            .replace(/(<br\s*\/?>\s*){2,}/gi, "<br>");
+    }
+
     function cleanUrlTypo(url) {
         if (!url) return "";
         let clean = url.trim();
@@ -1103,7 +1196,7 @@
         const rawSlug = item.rawSlug || item.slug || item.id || "";
         const cleanSlug = shortenSlug(item.slug || rawSlug || item.title || "");
         const featuredFlag = Boolean(item.featured || item.isFeatured || item.pin);
-        const rawContent = cleanMarkdownArtifacts(item.content !== undefined ? item.content : (item.body || ""));
+        const rawContent = formatArticleHtml(item.content !== undefined ? item.content : (item.body || ""));
         return {
             id: item.id || cleanSlug,
             slug: cleanSlug,
@@ -1225,7 +1318,7 @@
         allPosts = rawPostsStore
             .filter(item => item && item.status !== 'hidden' && item.status !== 'draft')
             .map(item => {
-                const rawBody = cleanMarkdownArtifacts(item.content || item.body || "");
+                const rawBody = formatArticleHtml(item.content || item.body || "");
                 const parsedBody = (typeof marked !== 'undefined' && !/<[a-z][\s\S]*>/i.test(rawBody))
                     ? marked.parse(rawBody)
                     : rawBody;
@@ -1392,7 +1485,7 @@
         const imgEl = document.getElementById('cmsPostImage');
         cmsCleanImageField(imgEl);
         const isFeatured = Boolean(document.getElementById('cmsPostFeatured').checked);
-        const cleanBody = cleanMarkdownArtifacts(cmsQuill ? cmsQuill.root.innerHTML : "");
+        const cleanBody = formatArticleHtml(cmsQuill ? cmsQuill.root.innerHTML : "");
 
         const updatedItem = normalizePostItem({
             ...(existingPost || {}),
@@ -1466,7 +1559,7 @@
         document.getElementById('cmsPostDesc').value = cleanMarkdownArtifacts(p.description || "");
         document.getElementById('cmsPostFeatured').checked = Boolean(p.featured || p.isFeatured);
         if (cmsQuill) {
-            cmsQuill.root.innerHTML = cleanMarkdownArtifacts(p.content || p.body || "");
+            cmsQuill.root.innerHTML = formatArticleHtml(p.content || p.body || "");
         }
         switchAdminSubTab('post');
         const statusEl = document.getElementById('cmsAdminStatus');
@@ -1648,7 +1741,7 @@
         
         document.getElementById('detailTitle').innerText = post.title;
         document.getElementById('detailDate').innerText = post.date ? ("📅 Ngày đăng: " + post.date) : "";
-        document.getElementById('detailContent').innerHTML = post.body;
+        document.getElementById('detailContent').innerHTML = formatArticleHtml(post.body);
 
         let videoContainer = document.getElementById('detailVideoContainer');
         let embedUrl = getYouTubeEmbedUrl(post.video);
