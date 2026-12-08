@@ -564,8 +564,8 @@
     <div class="hero-image-box">
         <div class="slider-container" id="heroSlider">
             <div class="slide-item active">
-                <img id="slideImg1" src="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg" alt="Xe 7 Chỗ Suzuki XL7 Hybrid Sang Trọng & Êm Ái">
-                <div class="slide-caption" id="caption1">✨ Xe 7 Chỗ Suzuki XL7 Hybrid Sang Trọng & Êm Ái</div>
+                <img id="slideImg1" src="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg" alt="Xe 7 Chỗ Suzuki XL7 Sang Trọng & Êm Ái">
+                <div class="slide-caption" id="caption1">✨ Xe 7 Chỗ Suzuki XL7 Sang Trọng & Êm Ái</div>
             </div>
             <div class="slide-item">
                 <img id="slideImg2" src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80" alt="Không Gian Nội Thất Rộng Rãi">
@@ -610,12 +610,6 @@
 
         <div id="adminSubTabPost" class="cms-box-in-admin">
             <div id="cmsAdminStatus" class="cms-status-line">Đang chuẩn bị danh sách bài viết...</div>
-            <div class="cms-action-row">
-                <button type="button" id="btnToggleGitHubAuto" class="cms-btn" style="background:#1e293b;" onclick="toggleGitHubAutoSync()">🔀 Tự Động GitHub: TẮT</button>
-                <button type="button" class="cms-btn" style="background:#0f766e;" onclick="syncPostsFromGitHubNow(true)">🔄 Kéo Bài Từ GitHub</button>
-                <button type="button" class="cms-btn" style="background:#7c3aed;" onclick="pushAllPostsToFirebaseNow()">☁️ Đẩy Lên Firebase</button>
-                <button type="button" class="cms-btn" style="background:#d97706;" onclick="downloadPostsJson()">⬇️ Tải posts.json</button>
-            </div>
 
             <input type="hidden" id="cmsEditId" value="">
             <input type="hidden" id="cmsEditDate" value="">
@@ -684,7 +678,7 @@
             <div class="divider"></div>
             <h4>🖼️ Cấu hình Link Ảnh & Thông Điệp 5 Slide</h4>
             <input type="text" id="adminImg1" value="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg">
-            <input type="text" id="adminCap1" value="✨ Xe 7 Chỗ Suzuki XL7 Hybrid Sang Trọng & Êm Ái">
+            <input type="text" id="adminCap1" value="✨ Xe 7 Chỗ Suzuki XL7 Sang Trọng & Êm Ái">
             <input type="text" id="adminImg2" value="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80">
             <input type="text" id="adminCap2" value="🌿 Không Gian Nội Thất Rộng Rãi, Sạch Sớm & Thải Mái Cho Gia Đình">
             <input type="text" id="adminImg3" value="https://images.unsplash.com/photo-1506015391300-4802dc74de2e?auto=format&fit=crop&w=800&q=80">
@@ -738,7 +732,7 @@
         <div class="form-group">
             <label>Chọn loại xe</label>
             <select id="carType" onchange="calculatePrice()">
-                <option value="7" selected>🚙 Xe 7 Chỗ (Suzuki XL7 Hybrid)</option>
+                <option value="7" selected>🚙 Xe 7 Chỗ (Suzuki XL7)</option>
                 <option value="4">🚘 Xe 4 Chỗ</option>
             </select>
         </div>
@@ -845,7 +839,7 @@
         </div>
         <div class="testimonial-box">
             <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
-            <p class="testimonial-text">"Xe XL7 Hybrid chạy êm ru, anh tài xế nhiệt tình hỗ trợ vali tận nhà. Giá tốt hơn taxi công nghệ nhiều!"</p>
+            <p class="testimonial-text">"Xe XL7 chạy êm ru, anh tài xế nhiệt tình hỗ trợ vali tận nhà. Giá tốt hơn taxi công nghệ nhiều!"</p>
             <p class="testimonial-author">– Anh Minh (Khách đi Vũng Tàu)</p>
         </div>
         <div id="dynamicReviewsContainer"></div>
@@ -982,7 +976,6 @@
 <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbznrDDbfbSpRBQYu5-y5NpOJ7u6AaPcmJJdRUeSLIVy-BYwf6DkGJK6c6IVlUxmvmgf/exec";
     const POSTS_CACHE_KEY = "xenow_posts_store_v1";
-    const GITHUB_AUTO_SYNC_KEY = "xenow_github_auto_sync_v1";
     const LOCAL_POSTS_LOCK_KEY = "xenow_posts_local_lock_v1";
     let autoCloseTimer = null;
     let allPosts = [];
@@ -994,31 +987,6 @@
     let slideInterval = null;
     let cmsQuill = null;
     let suppressFirebasePostsListener = false;
-
-    function isGitHubAutoSyncEnabled() {
-        return localStorage.getItem(GITHUB_AUTO_SYNC_KEY) === 'on';
-    }
-
-    function updateGitHubAutoSyncUI() {
-        const btn = document.getElementById('btnToggleGitHubAuto');
-        if (!btn) return;
-        const enabled = isGitHubAutoSyncEnabled();
-        btn.innerText = enabled ? "🔀 Tự Động GitHub: BẬT" : "🔀 Tự Động GitHub: TẮT";
-        btn.style.background = enabled ? "#15803d" : "#1e293b";
-    }
-
-    function toggleGitHubAutoSync() {
-        const nextVal = isGitHubAutoSyncEnabled() ? 'off' : 'on';
-        localStorage.setItem(GITHUB_AUTO_SYNC_KEY, nextVal);
-        updateGitHubAutoSyncUI();
-        const statusEl = document.getElementById('cmsAdminStatus');
-        if (nextVal === 'on') {
-            if (statusEl) statusEl.innerText = "Đã BẬT tự động đồng bộ bài từ GitHub. Đang kéo bài...";
-            syncPostsFromGitHubNow(true);
-        } else {
-            if (statusEl) statusEl.innerText = "Đã TẮT tự động kéo từ GitHub. Ưu tiên bài & trạng thái ghim bạn chỉnh trên web/Firebase.";
-        }
-    }
 
     function ensureCmsQuill() {
         if (!cmsQuill && typeof Quill !== 'undefined' && document.getElementById('cmsQuillEditor')) {
@@ -1045,7 +1013,6 @@
         document.getElementById('adminTabBtnPost').classList.toggle('active', isPost);
         document.getElementById('adminTabBtnConfig').classList.toggle('active', !isPost);
         if (isPost) {
-            updateGitHubAutoSyncUI();
             renderCmsPostsListInAdmin();
         }
     }
@@ -1211,7 +1178,7 @@
     function persistPostsToFirebase(items, statusCallback) {
         if (!Array.isArray(items)) return Promise.resolve(false);
         if (!db) {
-            if (statusCallback) statusCallback("Đã lưu trên trình duyệt (chưa khởi tạo Firebase).");
+            if (statusCallback) statusCallback("Đã lưu trên trình duyệt.");
             return Promise.resolve(false);
         }
 
@@ -1240,12 +1207,12 @@
         suppressFirebasePostsListener = true;
         return db.ref('xenow_posts').set(payload)
             .then(() => {
-                if (statusCallback) statusCallback("✅ Đã lưu thành công lên Firebase (xenow_posts) & trình duyệt.");
+                if (statusCallback) statusCallback("✅ Đã lưu & đồng bộ thành công.");
                 return true;
             })
             .catch((err) => {
-                const msg = (err && err.message) ? err.message : "Lỗi ghi Firebase";
-                if (statusCallback) statusCallback("⚠️ Lưu trình duyệt OK, nhưng Firebase báo lỗi: " + msg);
+                const msg = (err && err.message) ? err.message : "Lỗi ghi dữ liệu";
+                if (statusCallback) statusCallback("⚠️ Đã lưu máy, Firebase báo lỗi: " + msg);
                 return false;
             })
             .finally(() => {
@@ -1291,93 +1258,8 @@
         checkUrlAndOpenPost();
     }
 
-    async function fetchGitHubPostsList() {
-        const response = await fetch(`https://api.github.com/repos/ththie/xe-gia-re/contents/content?t=${Date.now()}`);
-        if (!response.ok) return [];
-        const files = await response.json();
-        if (!Array.isArray(files)) return [];
-
-        const mdFiles = files.filter(f => f.name && f.name.endsWith('.md'));
-        const ghItems = [];
-        for (let file of mdFiles) {
-            try {
-                const res = await fetch(file.download_url);
-                if (!res.ok) continue;
-                const text = await res.text();
-                const parsed = parseMarkdownPost(text, file.name);
-                if (parsed) {
-                    ghItems.push({
-                        id: parsed.slug,
-                        slug: parsed.slug,
-                        rawSlug: parsed.rawSlug,
-                        title: parsed.title,
-                        date: parsed.date,
-                        image: parsed.image,
-                        video: parsed.video,
-                        description: parsed.description,
-                        status: parsed.status,
-                        featured: parsed.isFeatured,
-                        isFeatured: parsed.isFeatured,
-                        content: parsed.rawBody
-                    });
-                }
-            } catch (err) {}
-        }
-        return ghItems;
-    }
-
-    async function syncPostsFromGitHubNow(forcePull = false) {
-        const statusEl = document.getElementById('cmsAdminStatus');
-        if (!forcePull && !isGitHubAutoSyncEnabled()) {
-            if (statusEl) statusEl.innerText = "Chế độ Tự Động GitHub đang TẮT. Bấm '🔀 Tự Động GitHub: BẬT' nếu muốn kéo từ GitHub.";
-            return;
-        }
-        if (statusEl) statusEl.innerText = "Đang kéo danh sách bài viết từ GitHub...";
-        try {
-            const ghItems = await fetchGitHubPostsList();
-            if (!ghItems.length) {
-                if (statusEl) statusEl.innerText = "Không tìm thấy file .md mới trên GitHub.";
-                return;
-            }
-            const merged = mergePostsLists(ghItems, rawPostsStore, { preserveLocalFeatured: !forcePull });
-            applyRawPostsList(merged, { syncFirebase: true, markLocalEdit: forcePull });
-            if (statusEl) statusEl.innerText = `Đã kéo & đồng bộ ${merged.length} bài từ GitHub lên Firebase.`;
-        } catch (e) {
-            if (statusEl) statusEl.innerText = "Lỗi khi kéo bài từ GitHub.";
-        }
-    }
-
-    function pushAllPostsToFirebaseNow() {
-        const statusEl = document.getElementById('cmsAdminStatus');
-        if (!db) {
-            if (statusEl) statusEl.innerText = "Chưa kết nối được Firebase.";
-            return;
-        }
-        persistPostsToFirebase(rawPostsStore, (msg) => {
-            if (statusEl) statusEl.innerText = msg;
-        }).then(() => {
-            try { localStorage.setItem(LOCAL_POSTS_LOCK_KEY, String(Date.now())); } catch (e) {}
-        });
-    }
-
-    function downloadPostsJson() {
-        const dataStr = JSON.stringify(rawPostsStore, null, 2);
-        const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "posts.json";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        const statusEl = document.getElementById('cmsAdminStatus');
-        if (statusEl) statusEl.innerText = `Đã tải xuống posts.json (${rawPostsStore.length} bài).`;
-    }
-
     window.onload = function() {
         loadSavedConfig();
-        updateGitHubAutoSyncUI();
         loadDecapArticles();
         initSlider();
         
@@ -1423,65 +1305,11 @@
 
         if (baseList.length > 0) {
             applyRawPostsList(baseList, { syncFirebase: false });
-            if (statusEl) {
-                statusEl.innerText = isGitHubAutoSyncEnabled()
-                    ? `Đã nạp ${baseList.length} bài. Đang đồng bộ GitHub...`
-                    : `Đã nạp ${baseList.length} bài (Tự động GitHub đang TẮT).`;
-            }
-        }
-
-        if (isGitHubAutoSyncEnabled()) {
-            try {
-                const ghItems = await fetchGitHubPostsList();
-                if (ghItems.length > 0) {
-                    const hasLocalLock = Boolean(localStorage.getItem(LOCAL_POSTS_LOCK_KEY));
-                    const merged = mergePostsLists(ghItems, baseList, { preserveLocalFeatured: hasLocalLock });
-                    applyRawPostsList(merged, { syncFirebase: true });
-                    if (statusEl) statusEl.innerText = `Đã đồng bộ đủ ${merged.length} bài từ GitHub.`;
-                    return;
-                }
-            } catch (e) {}
-        }
-
-        if (!baseList.length) {
+            if (statusEl) statusEl.innerText = `Đang hiển thị ${baseList.length} bài viết.`;
+        } else {
             renderPostsPage(1);
-            if (statusEl) statusEl.innerText = "Sẵn sàng tạo bài viết mới hoặc bật 'Tự Động GitHub' để kéo bài.";
+            if (statusEl) statusEl.innerText = "Sẵn sàng tạo hoặc chỉnh sửa bài viết.";
         }
-    }
-
-    function parseMarkdownPost(text, filename = "") {
-        let title = "", date = "", image = "", video = "", description = "", status = "published", isFeatured = false, body = "";
-        let rawSlug = filename.replace(/\.md$/, '');
-        let cleanSlug = slugify(rawSlug);
-        try {
-            const cleanedText = cleanMarkdownArtifacts(text);
-            const parts = cleanedText.split("---");
-            if (parts.length >= 3) {
-                const frontmatter = parts[1];
-                body = parts.slice(2).join("---").trim();
-                frontmatter.split(/\r?\n/).forEach(line => {
-                    let kv = line.split(":");
-                    if (kv.length >= 2) {
-                        let key = kv[0].trim();
-                        let val = kv.slice(1).join(":").trim().replace(/^["'](.*)["']$/, '$1');
-                        if (key === 'title') title = val;
-                        if (key === 'date') date = val;
-                        if (key === 'image') image = val;
-                        if (key === 'video') video = val;
-                        if (key === 'description') description = val;
-                        if (key === 'status' || key === 'draft') status = val;
-                        if (key === 'featured' || key === 'pin') isFeatured = (val === 'true' || val === '1');
-                    }
-                });
-            } else { body = cleanedText.trim(); }
-            if (!video) {
-                const yt = cleanedText.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)[a-zA-Z0-9_-]{11}[^\s"'<)]*/);
-                if (yt) video = yt[0];
-            }
-            if (!title) title = rawSlug;
-            let parsedBody = typeof marked !== 'undefined' ? marked.parse(body) : body;
-            return { slug: cleanSlug, rawSlug, title, date, image, video, description, status, isFeatured, rawBody: body, body: parsedBody };
-        } catch (err) { return null; }
     }
 
     function cmsAutoSlugFromTitle() {
@@ -1600,7 +1428,7 @@
         const nextList = [...rawPostsStore];
         const idx = findPostIndexInStore(nextList, id);
         if (idx === -1) {
-            if (statusEl) statusEl.innerText = "⚠️ Không tìm thấy bài viết để đổi trạng thái ghim.";
+            if (statusEl) statusEl.innerText = "⚠️ Không tìm thấy bài viết để đổi ghim.";
             return;
         }
 
@@ -1614,7 +1442,7 @@
         applyRawPostsList(nextList, { syncFirebase: false, markLocalEdit: true });
         persistPostsToFirebase(nextList, (msg) => {
             if (statusEl) {
-                statusEl.innerText = (nextPin ? "📌 Đã GHIM bài lên đầu — " : "📍 Đã BỎ GHIM bài — ") + msg;
+                statusEl.innerText = (nextPin ? "📌 Đã ghim lên đầu — " : "Đã gỡ ghim — ") + msg;
             }
         });
     }
@@ -1642,7 +1470,7 @@
         }
         switchAdminSubTab('post');
         const statusEl = document.getElementById('cmsAdminStatus');
-        if (statusEl) statusEl.innerText = `Đang sửa bài: "${p.title}" — chỉnh xong bấm Lưu Bài Viết.`;
+        if (statusEl) statusEl.innerText = `Đang sửa: "${p.title}" — chỉnh xong bấm Lưu Bài Viết.`;
     }
 
     function deletePostInAdmin(id) {
@@ -1688,7 +1516,7 @@
                 <div class="cms-post-item">
                     <span class="cms-post-title">${pinned ? '📌 ' : ''}${p.title || p.slug}</span>
                     <span class="cms-item-btns">
-                        <button type="button" class="cms-mini-btn" style="background:${pinned ? '#d97706' : '#059669'};" onclick="toggleFeaturedQuickInAdmin(decodeURIComponent('${pid}'))">${pinned ? 'Bỏ ghim' : 'Ghim'}</button>
+                        <button type="button" class="cms-mini-btn" style="background:#059669;" onclick="toggleFeaturedQuickInAdmin(decodeURIComponent('${pid}'))">Ghim</button>
                         <button type="button" class="cms-mini-btn" style="background:#0066cc;" onclick="editPostInAdmin(decodeURIComponent('${pid}'))">Sửa</button>
                         <button type="button" class="cms-mini-btn" style="background:#dc2626;" onclick="deletePostInAdmin(decodeURIComponent('${pid}'))">Xóa</button>
                     </span>
