@@ -780,7 +780,7 @@
 
         <div class="form-group" style="margin-top: 8px;">
             <label>Gợi ý chọn tuyến đường nhanh (Tùy chọn)</label>
-            <select id="quickRouteSelect" onchange="applyQuickRoute()" style="margin-bottom: 6px; background: #eef6fc; border-color: #0066cc; font-weight: bold; color: #0066cc;">
+            <select id="quickRouteSelect" style="margin-bottom: 6px; background: #eef6fc; border-color: #0066cc; font-weight: bold; color: #0066cc;">
                 <option value="">-- Chọn tuyến đường nhanh để tự nhảy Km --</option>
                 <option value="100|Sài Gòn|Vũng Tàu">Sài Gòn ⇄ Vũng Tàu (~100 km)</option>
                 <option value="165|Sài Gòn|Cần Thơ">Sài Gòn ⇄ Cần Thơ (~165 km)</option>
@@ -1131,7 +1131,12 @@
         let now = new Date();
         document.getElementById('pickupTime').value = String(now.getHours()).padStart(2, '0') + 'h' + String(now.getMinutes()).padStart(2, '0');
         document.getElementById('pickupDate').value = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
-        document.getElementById('quickRouteSelect').value = "";
+        const quickSel = document.getElementById('quickRouteSelect');
+        if (quickSel) {
+            quickSel.value = "";
+            quickSel.removeEventListener('change', applyQuickRoute);
+            quickSel.addEventListener('change', applyQuickRoute);
+        }
         document.getElementById('distance').value = "";
         document.getElementById('adminBaseFare').value = "0";
         calculatePrice();
@@ -1145,11 +1150,47 @@
 
     async function loadDecapArticles() {
         const statusEl = document.getElementById('cmsAdminStatus');
+        const cachedRaw = localStorage.getItem(POSTS_CACHE_KEY);
+        let cachedArr = null;
+        if (cachedRaw) {
+            try {
+                const parsed = JSON.parse(cachedRaw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    cachedArr = parsed;
+                }
+            } catch (e) {}
+        }
+
         try {
             const jsonRes = await fetch(`posts.json?v=${Date.now()}`);
             if (jsonRes.ok) {
                 const jsonList = await jsonRes.json();
                 if (Array.isArray(jsonList) && jsonList.length > 0) {
+                    if (cachedArr && cachedArr.length > 0) {
+                        const mergedMap = new Map();
+                        cachedArr.forEach(item => {
+                            const key = String(item.id || item.slug || '');
+                            if (key) mergedMap.set(key, item);
+                        });
+                        jsonList.forEach(item => {
+                            const key = String(item.id || item.slug || '');
+                            const existing = mergedMap.get(key);
+                            if (!existing) {
+                                mergedMap.set(key, item);
+                            } else {
+                                const exTs = Number(existing.updatedTs || Date.parse(existing.updatedAt || existing.date || '') || 0);
+                                const jsTs = Number(item.updatedTs || Date.parse(item.updatedAt || item.date || '') || 0);
+                                if (exTs >= jsTs) {
+                                    mergedMap.set(key, existing);
+                                }
+                            }
+                        });
+                        const mergedList = Array.from(mergedMap.values());
+                        localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(mergedList));
+                        applyRawPostsList(mergedList);
+                        if (statusEl) statusEl.innerText = `Đã nạp ${mergedList.length} bài (ưu tiên bản đã sửa trên máy).`;
+                        return;
+                    }
                     localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(jsonList));
                     applyRawPostsList(jsonList);
                     if (statusEl) statusEl.innerText = `Đã nạp ${jsonList.length} bài từ posts.json.`;
@@ -1158,23 +1199,17 @@
             }
         } catch (e) {}
 
-        const cachedRaw = localStorage.getItem(POSTS_CACHE_KEY);
-        if (cachedRaw) {
-            try {
-                const cachedArr = JSON.parse(cachedRaw);
-                if (Array.isArray(cachedArr) && cachedArr.length > 0) {
-                    applyRawPostsList(cachedArr);
-                    if (statusEl) statusEl.innerText = `Đang dùng ${cachedArr.length} bài trong bộ nhớ trình duyệt.`;
-                    return;
-                }
-            } catch (e) {}
+        if (cachedArr) {
+            applyRawPostsList(cachedArr);
+            if (statusEl) statusEl.innerText = `Đang dùng ${cachedArr.length} bài trong bộ nhớ trình duyệt.`;
+            return;
         }
 
         try {
             const response = await fetch(`https://api.github.com/repos/ththie/xe-gia-re/contents/content`);
             if (!response.ok) {
                 renderPostsPage(1);
-                if (statusEl) statusEl.innerText = "Sẵn sàng tạo bài mới hoặc bấm 'Kéo Bài & Video Cũ'.";
+                if (statusEl) statusEl.innerText = "Sẵn sàng tạo bài mới.";
                 return;
             }
             const files = await response.json();
@@ -1209,7 +1244,7 @@
             if (ghItems.length > 0) {
                 localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(ghItems));
                 applyRawPostsList(ghItems);
-                if (statusEl) statusEl.innerText = `Đã tải ${ghItems.length} bài từ GitHub. Bấm 'Tải posts.json' để lưu file.`;
+                if (statusEl) statusEl.innerText = `Đã tải ${ghItems.length} bài từ GitHub.`;
             } else {
                 renderPostsPage(1);
             }
@@ -1326,11 +1361,14 @@
         const imgEl = document.getElementById('cmsPostImage');
         cmsCleanImageField(imgEl);
 
+        const nowTs = Date.now(); const nowIso = new Date(nowTs).toISOString();
         const item = {
             id: editId || (slug + '-' + Date.now()),
             slug: slug,
             title: title,
             date: editDate || today,
+            updatedAt: nowIso,
+            updatedTs: nowTs,
             image: imgEl.value.trim(),
             video: document.getElementById('cmsPostVideo').value.trim(),
             description: document.getElementById('cmsPostDesc').value.trim(),
@@ -1345,9 +1383,12 @@
         else nextList.unshift(item);
 
         localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(nextList));
+        if (db) {
+            try { db.ref('xenow_posts').set(nextList); } catch (e) {}
+        }
         applyRawPostsList(nextList);
         resetPostFormInAdmin();
-        if (statusEl) statusEl.innerText = "Đã lưu bài! Nhớ bấm 'Tải posts.json' rồi đưa lên GitHub.";
+        if (statusEl) statusEl.innerText = "Đã lưu bài vào trình duyệt & đồng bộ!";
     }
 
     function editPostInAdmin(id) {
@@ -1370,6 +1411,9 @@
         if (!confirm("Xóa bài viết này khỏi danh sách?")) return;
         const nextList = rawPostsStore.filter(x => (x.id || x.slug) !== id);
         localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(nextList));
+        if (db) {
+            try { db.ref('xenow_posts').set(nextList); } catch (e) {}
+        }
         applyRawPostsList(nextList);
         const statusEl = document.getElementById('cmsAdminStatus');
         if (statusEl) statusEl.innerText = "Đã xóa bài. Nhớ bấm 'Tải posts.json' để cập nhật GitHub.";
@@ -1616,15 +1660,41 @@
     }
 
     function applyQuickRoute() {
-        const val = document.getElementById('quickRouteSelect').value;
-        if (val) {
-            const parts = val.split('|');
-            document.getElementById('distance').value = parts[0];
-            if (parts[1]) document.getElementById('pickupLocation').value = parts[1];
-            if (parts[2]) document.getElementById('dropoffLocation').value = parts[2];
-            calculatePrice();
+        const sel = document.getElementById('quickRouteSelect');
+        const distEl = document.getElementById('distance');
+        const pickupEl = document.getElementById('pickupLocation');
+        const dropoffEl = document.getElementById('dropoffLocation');
+        if (!sel || !distEl) return;
+
+        const val = String(sel.value || '').trim();
+        if (!val) {
+            distEl.value = 0;
+            distEl.dispatchEvent(new Event('input', { bubbles: true }));
+            if (typeof calculatePrice === 'function') calculatePrice();
+            return;
         }
+
+        const parts = val.split('|');
+        const km = String(parts[0] || '').trim();
+        const pickup = String(parts[1] || '').trim();
+        const dropoff = String(parts[2] || '').trim();
+
+        if (km !== '') distEl.value = km;
+        if (pickup && pickupEl) pickupEl.value = pickup;
+        if (dropoff && dropoffEl) dropoffEl.value = dropoff;
+
+        distEl.dispatchEvent(new Event('input', { bubbles: true }));
+        if (typeof calculatePrice === 'function') calculatePrice();
     }
+    window.applyQuickRoute = applyQuickRoute;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const sel = document.getElementById('quickRouteSelect');
+        if (sel) {
+            sel.addEventListener('change', applyQuickRoute);
+            sel.addEventListener('input', applyQuickRoute);
+        }
+    });
 
     function initRealtimeDatabase() {
         if (!db) return;
@@ -1646,6 +1716,29 @@
         });
         db.ref('xenow_reviews').on('value', (snapshot) => {
             renderDynamicReviews(snapshot.val());
+        });
+        db.ref('xenow_posts').on('value', (snapshot) => {
+            const cloudPosts = snapshot.val();
+            if (Array.isArray(cloudPosts) && cloudPosts.length > 0) {
+                const map = new Map();
+                rawPostsStore.forEach(p => {
+                    const k = String(p.id || p.slug || '');
+                    if (k) map.set(k, p);
+                });
+                cloudPosts.forEach(p => {
+                    const k = String(p.id || p.slug || '');
+                    if (!k) return;
+                    const prev = map.get(k);
+                    const prevTs = prev ? Number(prev.updatedTs || Date.parse(prev.updatedAt || prev.date || '') || 0) : -1;
+                    const nextTs = Number(p.updatedTs || Date.parse(p.updatedAt || p.date || '') || 0);
+                    if (!prev || nextTs >= prevTs) {
+                        map.set(k, p);
+                    }
+                });
+                const merged = Array.from(map.values());
+                localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(merged));
+                applyRawPostsList(merged);
+            }
         });
     }
 
@@ -1952,16 +2045,28 @@
         let tripTypeText = tripTypeSelect.options[tripTypeSelect.selectedIndex].text;
         let priceText = document.getElementById('totalPrice').innerText;
 
-        let message = `🚗 YÊU CẦU ĐẶT XE XENOW.VN\n\n` +
-                    `• Loại xe: ${carTypeText}\n` +
-                    `• Hình thức: ${tripTypeText}\n` +
-                    `• Khách hàng: ${name}\n` +
-                    `• SĐT: ${phone}\n` +
-                    `• Đón: ${pickup}\n` +
-                    `• Đến: ${dropoff}\n` +
-                    `• Thời gian: ${time} - Ngày ${date}\n` +
-                    `• Quãng đường: ${distance} Km\n` +
-                    `• Dự kiến: ${priceText}\n\n` +
+        let message = `🚗 YÊU CẦU ĐẶT XE XENOW.VN
+
+` +
+                    `• Loại xe: ${carTypeText}
+` +
+                    `• Hình thức: ${tripTypeText}
+` +
+                    `• Khách hàng: ${name}
+` +
+                    `• SĐT: ${phone}
+` +
+                    `• Đón: ${pickup}
+` +
+                    `• Đến: ${dropoff}
+` +
+                    `• Thời gian: ${time} - Ngày ${date}
+` +
+                    `• Quãng đường: ${distance} Km
+` +
+                    `• Dự kiến: ${priceText}
+
+` +
                     `Nhờ nhà xe xác nhận giúp nhé!`;
 
         if (WEB_APP_URL) {
@@ -1987,6 +2092,60 @@
         document.getElementById('successBox').style.display = 'none';
         document.getElementById('bookingForm').style.display = 'block';
     }
+</script>
+<script>
+(function() {
+    function syncQuickRouteFields() {
+        var sel = document.getElementById('quickRouteSelect');
+        if (!sel) return;
+        var distEl = document.getElementById('distance');
+        var pickupEl = document.getElementById('pickupLocation');
+        var dropoffEl = document.getElementById('dropoffLocation');
+        var rawVal = String(sel.value || '').trim();
+
+        if (!rawVal) {
+            if (distEl) {
+                distEl.value = 0;
+                distEl.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            if (typeof calculatePrice === 'function') calculatePrice();
+            return;
+        }
+
+        var parts = rawVal.split('|');
+        var km = String(parts[0] || '').trim();
+        var pickup = String(parts[1] || '').trim();
+        var dropoff = String(parts[2] || '').trim();
+
+        if (distEl && km !== '') {
+            distEl.value = km;
+            distEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (pickupEl && pickup) {
+            pickupEl.value = pickup;
+            pickupEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (dropoffEl && dropoff) {
+            dropoffEl.value = dropoff;
+            dropoffEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (typeof calculatePrice === 'function') calculatePrice();
+    }
+
+    window.applyQuickRoute = syncQuickRouteFields;
+
+    document.addEventListener('change', function(e) {
+        if (e && e.target && e.target.id === 'quickRouteSelect') {
+            syncQuickRouteFields();
+        }
+    }, true);
+
+    document.addEventListener('input', function(e) {
+        if (e && e.target && e.target.id === 'quickRouteSelect') {
+            syncQuickRouteFields();
+        }
+    }, true);
+})();
 </script>
 </body>
 </html>
