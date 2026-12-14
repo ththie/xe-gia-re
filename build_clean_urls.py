@@ -1,10 +1,12 @@
 import html as html_lib
 import json
 import re
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 BASE_URL = "https://xenow.vn"
+FIREBASE_POSTS_URL = "https://xenow-db-default-rtdb.firebaseio.com/xenow_posts.json"
 DEFAULT_IMAGE = "https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg"
 PHONE_DISPLAY = "0917 918 586"
 PHONE_RAW = "0917918586"
@@ -94,6 +96,24 @@ body.modern-gray {
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
     line-height: 1.5;
+}
+#detailContent .ql-align-center,
+#detailContent p.ql-align-center,
+#detailContent h1.ql-align-center,
+#detailContent h2.ql-align-center,
+#detailContent h3.ql-align-center,
+#detailContent div.ql-align-center {
+    text-align: center !important;
+}
+#detailContent .ql-align-right,
+#detailContent p.ql-align-right,
+#detailContent div.ql-align-right {
+    text-align: right !important;
+}
+#detailContent .ql-align-justify,
+#detailContent p.ql-align-justify,
+#detailContent div.ql-align-justify {
+    text-align: justify !important;
 }
 #detailContent p {
     margin: 0 0 8px 0;
@@ -288,18 +308,45 @@ def render_markdown_to_html(raw_body: str) -> str:
         return "\n".join(lines)
 
 
+def fetch_firebase_posts() -> list:
+    try:
+        req = urllib.request.Request(
+            FIREBASE_POSTS_URL,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; XENOW-Builder/1.0)"},
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read().decode("utf-8")
+            data = json.loads(raw)
+            if isinstance(data, list):
+                return [item for item in data if isinstance(item, dict)]
+            if isinstance(data, dict):
+                return [item for item in data.values() if isinstance(item, dict)]
+    except Exception as exc:
+        print(f"Warning: Could not fetch Firebase posts ({exc}); falling back to local files.")
+    return []
+
+
 def load_posts() -> list:
+    merged_by_slug = {}
+
+    # 1. Local posts.json as baseline
     posts_path = Path("posts.json")
     if posts_path.exists():
         try:
             data = json.loads(posts_path.read_text(encoding="utf-8"))
-            if isinstance(data, list) and len(data) > 0:
-                return data
+            if isinstance(data, list):
+                for item in data:
+                    if not isinstance(item, dict):
+                        continue
+                    s = shorten_slug(item.get("slug") or item.get("id") or item.get("title") or "")
+                    if s:
+                        item["slug"] = s
+                        merged_by_slug[s] = item
         except Exception:
             pass
 
+    # 2. Local content/*.md if present
     content_dir = Path("content")
-    items = []
     if content_dir.exists():
         for md_file in sorted(content_dir.glob("*.md")):
             raw_text = md_file.read_text(encoding="utf-8")
@@ -313,16 +360,44 @@ def load_posts() -> list:
                         meta[k.strip()] = v.strip().strip('"').strip("\'")
                 body = "---".join(parts[2:]).strip()
             slug = shorten_slug(meta.get("slug") or md_file.stem)
-            items.append({
-                "slug": slug,
-                "title": meta.get("title") or slug,
-                "date": meta.get("date") or "",
-                "image": meta.get("image") or DEFAULT_IMAGE,
-                "video": meta.get("video") or "",
-                "description": meta.get("description") or "",
-                "status": meta.get("status") or "published",
-                "content": render_markdown_to_html(body),
-            })
+            if slug and slug not in merged_by_slug:
+                merged_by_slug[slug] = {
+                    "slug": slug,
+                    "title": meta.get("title") or slug,
+                    "date": meta.get("date") or "",
+                    "image": meta.get("image") or DEFAULT_IMAGE,
+                    "video": meta.get("video") or "",
+                    "description": meta.get("description") or "",
+                    "status": meta.get("status") or "published",
+                    "content": render_markdown_to_html(body),
+                }
+
+    # 3. Live Firebase Realtime Database overrides/adds latest posts edited in Admin
+    fb_items = fetch_firebase_posts()
+    if fb_items:
+        for item in fb_items:
+            s = shorten_slug(item.get("slug") or item.get("id") or item.get("title") or "")
+            if not s:
+                continue
+            item["slug"] = s
+            merged_by_slug[s] = item
+
+    items = list(merged_by_slug.values())
+    items.sort(
+        key=lambda p: (
+            1 if (p.get("featured") or p.get("isFeatured") or p.get("pin")) else 0,
+            str(p.get("date") or ""),
+        ),
+        reverse=True,
+    )
+
+    # Keep local posts.json synchronized when Firebase returned data
+    if fb_items and items:
+        try:
+            posts_path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
     return items
 
 
