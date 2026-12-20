@@ -668,10 +668,12 @@
             <label class="admin-field-label">Mô tả ngắn</label>
             <input type="text" id="cmsPostDesc" placeholder="Tóm tắt ngắn gọn nội dung bài viết...">
 
-            <label class="admin-field-label">Nội dung bài viết</label>
+            <label class="admin-field-label">Nội dung bài viết (gõ <code>[VIDEO]</code> vào vị trí muốn chèn video)</label>
             <div class="cms-action-row">
+                <button type="button" class="cms-mini-btn" style="background:#0f766e;" onclick="cmsInsertVideoTag()">🎬 Chèn [VIDEO]</button>
                 <button type="button" class="cms-mini-btn" style="background:#0284c7;" onclick="cmsInsertImageUrl()">🔗 Chèn Link Ảnh</button>
                 <button type="button" class="cms-mini-btn" style="background:#059669;" onclick="document.getElementById('cmsBodyImgFile').click()">📁 Chèn Ảnh Máy</button>
+                <button type="button" id="cmsUndoBtn" class="cms-mini-btn" style="background:#d97706;" onclick="cmsUndoContent()">↩ Quay ngược</button>
                 <input type="file" id="cmsBodyImgFile" accept="image/*" style="display:none;" onchange="cmsInsertCompressedBodyImage(this)">
             </div>
             <div id="idxQuillWrap">
@@ -1021,24 +1023,96 @@
     let currentSlideIndex = 0;
     let slideInterval = null;
     let cmsQuill = null;
+    let cmsUndoStack = [];
+    let isApplyingUndo = false;
     let suppressFirebasePostsListener = false;
+
+    function pushCmsUndoSnapshot(html) {
+        if (isApplyingUndo) return;
+        const val = String(html || "");
+        if (cmsUndoStack.length === 0 || cmsUndoStack[cmsUndoStack.length - 1] !== val) {
+            cmsUndoStack.push(val);
+            if (cmsUndoStack.length > 40) cmsUndoStack.shift();
+        }
+    }
 
     function ensureCmsQuill() {
         if (!cmsQuill && typeof Quill !== 'undefined' && document.getElementById('cmsQuillEditor')) {
             cmsQuill = new Quill('#cmsQuillEditor', {
                 theme: 'snow',
                 modules: {
+                    history: { delay: 600, maxStack: 100, userOnly: true },
                     toolbar: [
-              [{ header: [1, 2, 3, false] }],
-              ['bold', 'italic', 'underline'],
-              ['link', 'image'],
-              [{ 'align': [] }],
-              [{ list: 'ordered' }, { list: 'bullet' }],
-              ['clean']
-            ]
+                        [{ header: [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline'],
+                        [{ 'color': [] }, { 'background': [] }],
+                        ['link', 'image'],
+                        [{ 'align': [] }],
+                        [{ list: 'ordered' }, { list: 'bullet' }],
+                        ['clean']
+                    ]
                 }
             });
+            cmsUndoStack = [cmsQuill.root.innerHTML];
+            cmsQuill.on('text-change', function() {
+                pushCmsUndoSnapshot(cmsQuill.root.innerHTML);
+            });
         }
+    }
+
+    function cmsUndoContent() {
+        ensureCmsQuill();
+        if (!cmsQuill) return;
+        if (cmsQuill.history && typeof cmsQuill.history.undo === 'function') {
+            const before = cmsQuill.root.innerHTML;
+            cmsQuill.history.undo();
+            if (cmsQuill.root.innerHTML !== before) {
+                document.getElementById('cmsAdminStatus').innerText = "↩ Đã quay ngược thao tác vừa rồi.";
+                return;
+            }
+        }
+        if (cmsUndoStack.length > 1) {
+            isApplyingUndo = true;
+            cmsUndoStack.pop();
+            const prev = cmsUndoStack[cmsUndoStack.length - 1];
+            cmsQuill.root.innerHTML = prev;
+            isApplyingUndo = false;
+            document.getElementById('cmsAdminStatus').innerText = "↩ Đã khôi phục nội dung trước đó.";
+        } else {
+            document.getElementById('cmsAdminStatus').innerText = "Không còn thao tác nào để quay ngược.";
+        }
+    }
+
+    function cmsInsertVideoTag() {
+        ensureCmsQuill();
+        if (!cmsQuill) return;
+        const range = cmsQuill.getSelection(true);
+        const idx = range ? range.index : cmsQuill.getLength();
+        cmsQuill.insertText(idx, '\n[VIDEO]\n', 'user');
+        cmsQuill.setSelection(idx + 9);
+        document.getElementById('cmsAdminStatus').innerText = "Đã chèn thẻ [VIDEO] vào vị trí con trỏ.";
+    }
+
+    function buildVideoEmbedHtml(embedUrl) {
+        if (!embedUrl) return "";
+        return `<div class="article-video-box"><iframe src="${embedUrl}" allowfullscreen loading="lazy"></iframe></div>`;
+    }
+
+    function injectVideoPlaceholders(htmlContent, fallbackVideoUrl) {
+        const defaultEmbed = getYouTubeEmbedUrl(fallbackVideoUrl);
+        let usedInlineTag = false;
+        const output = String(htmlContent || "").replace(/\[VIDEO(?::([^\]]+))?\]/gi, function(_, customUrl) {
+            const targetUrl = customUrl ? customUrl.trim() : fallbackVideoUrl;
+            const embed = getYouTubeEmbedUrl(targetUrl);
+            if (!embed) return "";
+            usedInlineTag = true;
+            return buildVideoEmbedHtml(embed);
+        });
+        return {
+            html: output,
+            usedInlineTag,
+            bottomEmbedUrl: usedInlineTag ? "" : defaultEmbed
+        };
     }
 
     function switchAdminSubTab(tabName) {
@@ -1560,7 +1634,9 @@
         document.getElementById('cmsPostDesc').value = cleanMarkdownArtifacts(p.description || "");
         document.getElementById('cmsPostFeatured').checked = Boolean(p.featured || p.isFeatured);
         if (cmsQuill) {
-            cmsQuill.root.innerHTML = formatArticleHtml(p.content || p.body || "");
+            const loadedHtml = formatArticleHtml(p.content || p.body || "");
+            cmsQuill.root.innerHTML = loadedHtml;
+            cmsUndoStack = [loadedHtml];
         }
         switchAdminSubTab('post');
         const statusEl = document.getElementById('cmsAdminStatus');
@@ -1589,7 +1665,10 @@
         document.getElementById('cmsPostVideo').value = "";
         document.getElementById('cmsPostDesc').value = "";
         document.getElementById('cmsPostFeatured').checked = false;
-        if (cmsQuill) cmsQuill.root.innerHTML = "";
+        if (cmsQuill) {
+            cmsQuill.root.innerHTML = "";
+            cmsUndoStack = [""];
+        }
     }
 
     function renderCmsPostsListInAdmin() {
@@ -1742,12 +1821,12 @@
         
         document.getElementById('detailTitle').innerText = post.title;
         document.getElementById('detailDate').innerText = post.date ? ("📅 Ngày đăng: " + post.date) : "";
-        document.getElementById('detailContent').innerHTML = formatArticleHtml(post.body);
+        const injected = injectVideoPlaceholders(formatArticleHtml(post.body), post.video);
+        document.getElementById('detailContent').innerHTML = injected.html;
 
         let videoContainer = document.getElementById('detailVideoContainer');
-        let embedUrl = getYouTubeEmbedUrl(post.video);
-        if (embedUrl) {
-            videoContainer.innerHTML = `<div class="article-video-box"><iframe src="${embedUrl}" allowfullscreen></iframe></div>`;
+        if (injected.bottomEmbedUrl) {
+            videoContainer.innerHTML = buildVideoEmbedHtml(injected.bottomEmbedUrl);
             videoContainer.style.display = 'block';
         } else { videoContainer.innerHTML = ""; videoContainer.style.display = 'none'; }
         updateCornerButtonUI('post');
