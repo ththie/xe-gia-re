@@ -279,6 +279,31 @@ def get_youtube_embed(url: str) -> str:
     return ""
 
 
+def build_video_box_html(embed_url: str) -> str:
+    if not embed_url:
+        return ""
+    return f'<div class="article-video-box"><iframe src="{html_lib.escape(embed_url)}" allowfullscreen loading="lazy"></iframe></div>'
+
+
+def inject_video_placeholders(content_html: str, default_video_url: str) -> tuple[str, str]:
+    used_inline = False
+
+    def _replace_tag(match: re.Match) -> str:
+        nonlocal used_inline
+        custom_url = (match.group(1) or "").strip()
+        embed_url = get_youtube_embed(custom_url or default_video_url)
+        if not embed_url:
+            return ""
+        used_inline = True
+        return build_video_box_html(embed_url)
+
+    updated_html = re.sub(r"\[VIDEO(?::([^\]]+))?\]", _replace_tag, content_html or "", flags=re.IGNORECASE)
+    if used_inline:
+        return updated_html, ""
+    fallback_embed = get_youtube_embed(default_video_url)
+    return updated_html, build_video_box_html(fallback_embed)
+
+
 def render_markdown_to_html(raw_body: str) -> str:
     if not raw_body:
         return ""
@@ -412,12 +437,8 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     image = html_lib.escape(post.get("image") or DEFAULT_IMAGE)
     date_str = html_lib.escape(post.get("date") or "")
     canonical = f"{BASE_URL}/{slug}/"
-    content_html = render_markdown_to_html(post.get("content") or post.get("body") or "")
-    embed_url = get_youtube_embed(post.get("video") or "")
-    video_block = (
-        f'<div class="article-video-box"><iframe src="{html_lib.escape(embed_url)}" allowfullscreen loading="lazy"></iframe></div>'
-        if embed_url else ""
-    )
+    raw_html = render_markdown_to_html(post.get("content") or post.get("body") or "")
+    content_html, video_block = inject_video_placeholders(raw_html, post.get("video") or "")
     date_text = f"📅 Ngày đăng: {date_str}" if date_str else ""
     combined_css = f"{extracted_style}\n{STANDALONE_POST_CSS}".strip()
 
