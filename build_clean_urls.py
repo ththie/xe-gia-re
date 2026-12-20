@@ -85,6 +85,13 @@ body.modern-gray {
     font-weight: bold;
     font-size: 12px;
 }
+h1#detailTitle {
+    color: #0066cc;
+    font-size: 18px;
+    line-height: 1.35;
+    margin: 6px 0 4px 0;
+    text-align: center;
+}
 .single-post-view {
     display: block !important;
 }
@@ -191,7 +198,7 @@ body.modern-gray {
 
 FALLBACK_LAYOUT = """
 <div id="singlePostView" class="single-post-view">
-    <h2 id="detailTitle" style="color: #0066cc; font-size: 16px; margin-top: 5px; text-align: center;">__TITLE__</h2>
+    <h1 id="detailTitle">__TITLE__</h1>
     <p id="detailDate" style="font-size: 11px; color: #888; font-style: italic; margin-bottom: 12px; text-align: center;">__DATE_TEXT__</p>
     <div id="detailContent" style="font-size: 14px; line-height: 1.5;">__CONTENT__</div>
     <div id="detailVideoContainer">__VIDEO_BLOCK__</div>
@@ -333,6 +340,57 @@ def render_markdown_to_html(raw_body: str) -> str:
         return "\n".join(lines)
 
 
+def polish_article_seo_html(content_html: str, title_text: str) -> str:
+    cleaned = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", content_html or "")
+    cleaned = re.sub(r"<p>(?:\s|&nbsp;|<br\s*/?>)*</p>", "", cleaned, flags=re.IGNORECASE)
+
+    def _fix_img_alt(match: re.Match) -> str:
+        tag = match.group(0)
+        alt_match = re.search(r'\balt\s*=\s*(["\'])(.*?)\1', tag, flags=re.IGNORECASE)
+        if alt_match and alt_match.group(2).strip():
+            return tag
+        safe_alt = html_lib.escape(f"{title_text} - XENOW.VN")
+        if alt_match:
+            return re.sub(r'\balt\s*=\s*(["\']).*?\1', f'alt="{safe_alt}"', tag, count=1, flags=re.IGNORECASE)
+        return tag[:-1] + f' alt="{safe_alt}">'
+
+    return re.sub(r"<img\b[^>]*>", _fix_img_alt, cleaned, flags=re.IGNORECASE)
+
+
+def build_post_schema_script(post: dict, raw_title: str, desc_raw: str, canonical: str) -> str:
+    published = post.get("date") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    modified = post.get("updatedAt") or post.get("dateModified") or published
+    schema_obj = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Article",
+                "headline": raw_title,
+                "description": desc_raw[:160],
+                "image": [post.get("image") or DEFAULT_IMAGE],
+                "datePublished": published,
+                "dateModified": modified,
+                "author": {"@type": "Person", "name": "Trần Hưng Thiên"},
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "XENOW.VN - Dịch Vụ Di Chuyển Tiết Kiệm",
+                    "url": BASE_URL,
+                },
+                "mainEntityOfPage": canonical,
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": f"{BASE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": raw_title, "item": canonical},
+                ],
+            },
+        ],
+    }
+    schema_json = json.dumps(schema_obj, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{schema_json}</script>'
+
+
 def fetch_firebase_posts() -> list:
     try:
         req = urllib.request.Request(
@@ -428,17 +486,19 @@ def load_posts() -> list:
 
 def render_post_page(post: dict, extracted_style: str, extracted_layout: str) -> str:
     slug = shorten_slug(post.get("slug") or post.get("title") or "")
-    title = html_lib.escape(clean_raw_escapes(post.get("title") or "Bài viết - XENOW.VN"))
+    raw_title = clean_raw_escapes(post.get("title") or "Bài viết - XENOW.VN")
+    title = html_lib.escape(raw_title)
     desc_raw = clean_raw_escapes(
         post.get("description")
-        or f"{post.get('title', 'Bài viết')} - Dịch vụ di chuyển tiết kiệm XENOW.VN. Hotline: {PHONE_DISPLAY}."
+        or f"{raw_title} - Dịch vụ di chuyển tiết kiệm XENOW.VN. Hotline: {PHONE_DISPLAY}."
     )
     desc = html_lib.escape(desc_raw[:160])
     image = html_lib.escape(post.get("image") or DEFAULT_IMAGE)
     date_str = html_lib.escape(post.get("date") or "")
     canonical = f"{BASE_URL}/{slug}/"
     raw_html = render_markdown_to_html(post.get("content") or post.get("body") or "")
-    content_html, video_block = inject_video_placeholders(raw_html, post.get("video") or "")
+    polished_html = polish_article_seo_html(raw_html, raw_title)
+    content_html, video_block = inject_video_placeholders(polished_html, post.get("video") or "")
     date_text = f"📅 Ngày đăng: {date_str}" if date_str else ""
     combined_css = f"{extracted_style}\n{STANDALONE_POST_CSS}".strip()
 
@@ -454,8 +514,10 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
         )
     else:
         inner_post_html = extracted_layout
+        inner_post_html = re.sub(r'<h2\b([^>]*\bid="detailTitle"[^>]*)>', r'<h1\1>', inner_post_html, count=1)
+        inner_post_html = re.sub(r'(<h1\b[^>]*\bid="detailTitle"[^>]*>[\s\S]*?)</h2>', r'\1</h1>', inner_post_html, count=1)
         inner_post_html = re.sub(
-            r'(<h2\b[^>]*id="detailTitle"[^>]*>)[\s\S]*?(</h2>)',
+            r'(<h[12]\b[^>]*id="detailTitle"[^>]*>)[\s\S]*?(</h[12]>)',
             lambda m: m.group(1) + title + m.group(2),
             inner_post_html,
             count=1,
@@ -513,6 +575,7 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     <meta property="og:title" content="{title}">
     <meta property="og:description" content="{desc}">
     <meta property="og:image" content="{image}">
+    {build_post_schema_script(post, raw_title, desc_raw, canonical)}
     <style id="instant-theme-style">
         body {{ background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }}
     </style>
