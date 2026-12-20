@@ -305,21 +305,69 @@ def inject_video_placeholders(content_html: str, default_video_url: str) -> tupl
         return build_video_box_html(embed_url)
 
     updated_html = re.sub(r"\[VIDEO(?::([^\]]+))?\]", _replace_tag, content_html or "", flags=re.IGNORECASE)
+
+    # Convert standalone YouTube/Shorts URLs in paragraphs to embeds
+    def _replace_url_paragraph(match: re.Match) -> str:
+        nonlocal used_inline
+        embed_url = get_youtube_embed(match.group(1))
+        if not embed_url:
+            return match.group(0)
+        used_inline = True
+        return build_video_box_html(embed_url)
+
+    updated_html = re.sub(
+        r"<p>\s*(https?://(?:www\.)?(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)[^\s<]+)\s*</p>",
+        _replace_url_paragraph,
+        updated_html,
+        flags=re.IGNORECASE,
+    )
+
     if used_inline:
         return updated_html, ""
     fallback_embed = get_youtube_embed(default_video_url)
     return updated_html, build_video_box_html(fallback_embed)
 
 
+def _convert_inline_markdown_outside_tags(html_text: str) -> str:
+    parts = re.split(r"(<[^>]+>)", html_text)
+    out = []
+    for part in parts:
+        if part.startswith("<") and part.endswith(">"):
+            out.append(part)
+            continue
+        p = part
+        p = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", p)
+        p = re.sub(r"__(.+?)__", r"<strong>\1</strong>", p)
+        p = re.sub(r"(?<!\*)\*(?!\*)([^*\n]+?)(?<!\*)\*(?!\*)", r"<em>\1</em>", p)
+        out.append(p)
+    return "".join(out)
+
+
 def render_markdown_to_html(raw_body: str) -> str:
     if not raw_body:
         return ""
     cleaned = clean_raw_escapes(raw_body).strip()
-    if re.search(r"<[a-z][\s\S]*>", cleaned, re.IGNORECASE):
-        return cleaned
+    has_html = bool(re.search(r"<[a-z][\s\S]*>", cleaned, re.IGNORECASE))
+
+    if has_html:
+        # Clean stray markdown headings inside HTML blocks, then convert inline **bold**
+        cleaned = re.sub(
+            r"<p[^>]*>\s*#{1,6}\s*([^<]+?)\s*</p>",
+            r"<h2>\1</h2>",
+            cleaned,
+            flags=re.IGNORECASE,
+        )
+        cleaned = re.sub(
+            r"(^|\n)\s*#{1,6}\s+([^\n<]+)",
+            r"\1<h2>\2</h2>",
+            cleaned,
+        )
+        return _convert_inline_markdown_outside_tags(cleaned)
+
     try:
         import markdown
-        return markdown.markdown(cleaned, extensions=["extra", "nl2br"])
+        rendered = markdown.markdown(cleaned, extensions=["extra", "nl2br"])
+        return _convert_inline_markdown_outside_tags(rendered)
     except Exception:
         lines = []
         for block in re.split(r"\n\s*\n", cleaned):
@@ -328,21 +376,34 @@ def render_markdown_to_html(raw_body: str) -> str:
                 continue
             b = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1">', b)
             b = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', b)
-            b = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", b)
             if b.startswith("### "):
-                lines.append(f"<h3>{b[4:]}</h3>")
+                lines.append(f"<h3>{_convert_inline_markdown_outside_tags(b[4:])}</h3>")
             elif b.startswith("## "):
-                lines.append(f"<h2>{b[3:]}</h2>")
+                lines.append(f"<h2>{_convert_inline_markdown_outside_tags(b[3:])}</h2>")
             elif b.startswith("# "):
-                lines.append(f"<h1>{b[2:]}</h1>")
+                lines.append(f"<h2>{_convert_inline_markdown_outside_tags(b[2:])}</h2>")
             else:
-                lines.append(f"<p>{b.replace(chr(10), '<br>')}</p>")
+                lines.append(f"<p>{_convert_inline_markdown_outside_tags(b.replace(chr(10), '<br>'))}</p>")
         return "\n".join(lines)
+
+
+def _normalize_compare_text(text: str) -> str:
+    t = re.sub(r"<[^>]+>", " ", text or "")
+    t = html_lib.unescape(t).lower()
+    return re.sub(r"[^\w\s]", "", re.sub(r"\s+", " ", t)).strip()
 
 
 def polish_article_seo_html(content_html: str, title_text: str) -> str:
     cleaned = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", content_html or "")
     cleaned = re.sub(r"<p>(?:\s|&nbsp;|<br\s*/?>)*</p>", "", cleaned, flags=re.IGNORECASE)
+
+    # Remove duplicate leading H1/H2 that repeats the page title
+    title_norm = _normalize_compare_text(title_text)
+    head_match = re.match(r"^\s*<(h[12])\b[^>]*>([\s\S]*?)</\1>\s*", cleaned, flags=re.IGNORECASE)
+    if head_match and title_norm:
+        head_norm = _normalize_compare_text(head_match.group(2))
+        if head_norm == title_norm or (len(head_norm) > 15 and head_norm in title_norm):
+            cleaned = cleaned[head_match.end():]
 
     def _fix_img_alt(match: re.Match) -> str:
         tag = match.group(0)
@@ -412,7 +473,6 @@ def fetch_firebase_posts() -> list:
 def load_posts() -> list:
     merged_by_slug = {}
 
-    # 1. Local posts.json as baseline
     posts_path = Path("posts.json")
     if posts_path.exists():
         try:
@@ -428,7 +488,6 @@ def load_posts() -> list:
         except Exception:
             pass
 
-    # 2. Local content/*.md if present
     content_dir = Path("content")
     if content_dir.exists():
         for md_file in sorted(content_dir.glob("*.md")):
@@ -440,7 +499,7 @@ def load_posts() -> list:
                 for line in parts[1].splitlines():
                     if ":" in line:
                         k, v = line.split(":", 1)
-                        meta[k.strip()] = v.strip().strip('"').strip("\'")
+                        meta[k.strip()] = v.strip().strip('"').strip("'")
                 body = "---".join(parts[2:]).strip()
             slug = shorten_slug(meta.get("slug") or md_file.stem)
             if slug and slug not in merged_by_slug:
@@ -455,7 +514,6 @@ def load_posts() -> list:
                     "content": render_markdown_to_html(body),
                 }
 
-    # 3. Live Firebase Realtime Database overrides/adds latest posts edited in Admin
     fb_items = fetch_firebase_posts()
     if fb_items:
         for item in fb_items:
@@ -474,7 +532,6 @@ def load_posts() -> list:
         reverse=True,
     )
 
-    # Keep local posts.json synchronized when Firebase returned data
     if fb_items and items:
         try:
             posts_path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
