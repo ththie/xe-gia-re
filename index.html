@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ced4da">
     <title id="dynamicTitle">XENOW.VN - Di Chuyển Tiết Kiệm</title>
     
     <meta property="og:type" content="article">
@@ -12,16 +13,25 @@
     <meta property="og:image" id="ogImage" content="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg">
 
     <style id="instant-theme-style">
-        body { background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%) !important; }
+        html, body {
+            background-color: #ced4da !important;
+            background-image: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important;
+            background-attachment: fixed !important;
+            background-repeat: no-repeat !important;
+            background-size: cover !important;
+            min-height: 100vh;
+        }
     </style>
     <script>
         (function() {
-            let savedTheme = localStorage.getItem('cfg_theme') || 'tech-blue';
-            let bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
-            if (savedTheme === 'eco-green') bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)";
-            if (savedTheme === 'modern-gray') bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+            let savedTheme = localStorage.getItem('cfg_theme') || 'modern-gray';
+            let solidBg = "#ced4da";
+            let bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+            if (savedTheme === 'tech-blue') { solidBg = "#1b262c"; bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)"; }
+            if (savedTheme === 'eco-green') { solidBg = "#a5d6a7"; bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)"; }
+            if (savedTheme === 'modern-gray') { solidBg = "#ced4da"; bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)"; }
             let styleEl = document.getElementById('instant-theme-style');
-            if(styleEl) styleEl.innerHTML = `body { background: ${bgCode} !important; }`;
+            if(styleEl) styleEl.innerHTML = `html, body { background-color: ${solidBg} !important; background-image: ${bgCode} !important; background-attachment: fixed !important; background-repeat: no-repeat !important; background-size: cover !important; min-height: 100vh; }`;
             document.documentElement.className = savedTheme;
         })();
     </script>
@@ -419,7 +429,9 @@
 
         .seo-info-modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, rgba(233,236,239,0.92) 0%, rgba(206,212,218,0.94) 100%); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box;
+            background-color: #ced4da; background-image: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%);
+            background-attachment: fixed; background-repeat: no-repeat; background-size: cover;
+            z-index: 10000; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box;
         }
         .seo-modal-content {
             background: #fff; width: 100% !important; max-width: 720px !important; height: 92vh !important;
@@ -2193,12 +2205,15 @@
     }
 
     function applyThemeInstant(themeName) {
+        document.documentElement.className = themeName;
         document.body.className = themeName;
-        let bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
-        if (themeName === 'eco-green') bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)";
-        if (themeName === 'modern-gray') bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+        let solidBg = "#ced4da";
+        let bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+        if (themeName === 'tech-blue') { solidBg = "#1b262c"; bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)"; }
+        if (themeName === 'eco-green') { solidBg = "#a5d6a7"; bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)"; }
+        if (themeName === 'modern-gray') { solidBg = "#ced4da"; bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)"; }
         let instantStyle = document.getElementById('instant-theme-style');
-        if (instantStyle) instantStyle.innerHTML = `body { background: ${bgCode} !important; }`;
+        if (instantStyle) instantStyle.innerHTML = `html, body { background-color: ${solidBg} !important; background-image: ${bgCode} !important; background-attachment: fixed !important; background-repeat: no-repeat !important; background-size: cover !important; min-height: 100vh; }`;
     }
 
     function calculatePrice() {
@@ -2315,7 +2330,7 @@
     }
 
     function loadSavedConfig() {
-        let theme = localStorage.getItem('cfg_theme') || 'tech-blue';
+        let theme = localStorage.getItem('cfg_theme') || 'modern-gray';
         applyThemeInstant(theme);
         document.getElementById('selectedThemeValue').value = theme;
         let snowStatus = localStorage.getItem('cfg_snow') || 'off';
