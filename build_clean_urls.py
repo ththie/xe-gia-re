@@ -102,7 +102,7 @@ h1#detailTitle {
     max-width: 100% !important;
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
-    line-height: 1.5;
+    line-height: 1.38;
 }
 #detailContent .ql-align-center,
 #detailContent p.ql-align-center,
@@ -123,7 +123,7 @@ h1#detailTitle {
     text-align: justify !important;
 }
 #detailContent p {
-    margin: 0 0 8px 0;
+    margin: 0 0 4px 0;
 }
 #detailContent p.img-caption,
 #detailContent p.ql-img-caption,
@@ -135,7 +135,7 @@ h1#detailTitle {
     color: #64748b;
     text-align: center !important;
     line-height: 1.4;
-    margin: -4px 0 12px 0 !important;
+    margin: -4px 0 8px 0 !important;
 }
 #detailContent p.img-caption,
 #detailContent p.ql-img-caption,
@@ -224,7 +224,7 @@ FALLBACK_LAYOUT = """
 <div id="singlePostView" class="single-post-view">
     <h1 id="detailTitle">__TITLE__</h1>
     <p id="detailDate" style="font-size: 11px; color: #888; font-style: italic; margin-bottom: 12px; text-align: center;">__DATE_TEXT__</p>
-    <div id="detailContent" style="font-size: 14px; line-height: 1.5;">__CONTENT__</div>
+    <div id="detailContent" style="font-size: 14px; line-height: 1.38;">__CONTENT__</div>
     <div id="detailVideoContainer">__VIDEO_BLOCK__</div>
     <div class="article-brand-footer">
         <div class="abf-title">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</div>
@@ -287,7 +287,13 @@ def shorten_slug(slug: str) -> str:
 def extract_between(text: str, start_marker: str, end_marker: str) -> str:
     pattern = re.escape(start_marker) + r"([\s\S]*?)" + re.escape(end_marker)
     m = re.search(pattern, text)
-    return m.group(1).strip() if m else ""
+    if m:
+        return m.group(1).strip()
+    alt_start = start_marker.replace("<!--", "/*").replace("-->", "*/")
+    alt_end = end_marker.replace("<!--", "/*").replace("-->", "*/")
+    alt_pattern = re.escape(alt_start) + r"([\s\S]*?)" + re.escape(alt_end)
+    m2 = re.search(alt_pattern, text)
+    return m2.group(1).strip() if m2 else ""
 
 
 def load_index_template_parts() -> tuple[str, str]:
@@ -575,6 +581,8 @@ def load_posts() -> list:
     fb_items = fetch_firebase_posts()
     if fb_items:
         for item in fb_items:
+            if item.get("status") in ("hidden", "draft"):
+                continue
             s = shorten_slug(item.get("slug") or item.get("id") or item.get("title") or "")
             if not s:
                 continue
@@ -692,12 +700,12 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     <meta property="og:image" content="{image}">
     {build_post_schema_script(post, raw_title, desc_raw, canonical)}
     <style id="instant-theme-style">
-        body {{ background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }}
+        body {{ background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%) !important; }}
     </style>
     <script>
         (function() {{
-            var savedTheme = localStorage.getItem('cfg_theme') || 'modern-gray';
-            var bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+            var savedTheme = localStorage.getItem('cfg_theme') || 'tech-blue';
+            var bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
             if (savedTheme === 'tech-blue') bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
             if (savedTheme === 'eco-green') bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)";
             var st = document.getElementById('instant-theme-style');
