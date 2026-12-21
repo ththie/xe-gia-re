@@ -48,6 +48,7 @@ body.eco-green {
 body.modern-gray {
     background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important;
 }
+.post-content a, .article-brand-footer a { color: #0d6efd; text-decoration: underline; }
 .post-page-shell {
     width: 100%;
     max-width: 720px;
@@ -699,19 +700,17 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     <meta property="og:description" content="{desc}">
     <meta property="og:image" content="{image}">
     {build_post_schema_script(post, raw_title, desc_raw, canonical)}
+    <meta name="theme-color" content="#0d6efd">
     <style id="instant-theme-style">
-        body {{ background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%) !important; }}
+        body {{ background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }}
     </style>
     <script>
         (function() {{
-            var savedTheme = localStorage.getItem('cfg_theme') || 'tech-blue';
-            var bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
-            if (savedTheme === 'tech-blue') bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
-            if (savedTheme === 'eco-green') bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)";
+            var bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
             var st = document.getElementById('instant-theme-style');
             if (st) st.innerHTML = "body {{ background: " + bgCode + " !important; }}";
-            document.documentElement.className = savedTheme;
-            if (document.body) document.body.className = savedTheme;
+            document.documentElement.className = 'modern-gray';
+            if (document.body) document.body.className = 'modern-gray';
         }})();
     </script>
     <style>
