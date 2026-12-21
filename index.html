@@ -292,6 +292,26 @@
             border-radius: 5px 5px 0 0;
             padding: 4px;
         }
+        /* Quill Word-like Font Size Picker & Caption Synchronization */
+        .ql-snow .ql-picker.ql-size {
+            width: 62px;
+        }
+        .ql-snow .ql-picker.ql-size .ql-picker-label::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item::before {
+            content: '13';
+        }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="12px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="12px"]::before { content: '12'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="13px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="13px"]::before { content: '13'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="14px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="14px"]::before { content: '14'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="16px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="16px"]::before { content: '16'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="18px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="18px"]::before { content: '18'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="20px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="20px"]::before { content: '20'; }
         #idxQuillWrap .ql-container.ql-snow {
             background: #fff;
             color: #222;
@@ -511,6 +531,31 @@
         }
         .article-brand-footer .abf-title { font-weight: bold; color: #0066cc; font-size: 13px; margin-bottom: 4px; text-transform: uppercase; }
         .article-brand-footer p { margin: 2px 0; }
+        
+        #detailContent p.img-caption,
+        #detailContent p.ql-img-caption,
+        #detailContent figcaption,
+        #detailContent .caption-xs,
+        #detailContent .caption-sm,
+        #detailContent .caption-md {
+            font-style: italic;
+            color: #64748b;
+            text-align: center !important;
+            line-height: 1.4;
+            margin: -4px 0 12px 0 !important;
+        }
+        #detailContent p.img-caption,
+        #detailContent p.ql-img-caption,
+        #detailContent figcaption,
+        #detailContent .caption-sm {
+            font-size: 13px !important;
+        }
+        #detailContent .caption-xs {
+            font-size: 12px !important;
+        }
+        #detailContent .caption-md {
+            font-size: 14.5px !important;
+        }
         /* CLEAN_POST_STYLE_END */
 
         .site-footer {
@@ -1079,16 +1124,20 @@
 
     function ensureCmsQuill() {
         if (!cmsQuill && typeof Quill !== 'undefined' && document.getElementById('cmsQuillEditor')) {
+            const SizeStyle = Quill.import('attributors/style/size');
+            SizeStyle.whitelist = ['12px', '13px', '14px', '16px', '18px', '20px'];
+            Quill.register(SizeStyle, true);
             cmsQuill = new Quill('#cmsQuillEditor', {
                 theme: 'snow',
                 modules: {
                     history: { delay: 600, maxStack: 100, userOnly: true },
                     toolbar: [
                         [{ header: [1, 2, 3, false] }],
+                        [{ size: ['12px', '13px', '14px', '16px', '18px', '20px'] }],
                         ['bold', 'italic', 'underline'],
-                        [{ 'color': [] }, { 'background': [] }],
+                        [{ color: [] }, { background: [] }],
                         ['link', 'image'],
-                        [{ 'align': [] }],
+                        [{ align: [] }],
                         [{ list: 'ordered' }, { list: 'bullet' }],
                         ['clean']
                     ]
@@ -1098,6 +1147,51 @@
             cmsQuill.on('text-change', function() {
                 pushCmsUndoSnapshot(cmsQuill.root.innerHTML);
             });
+
+            // Fallback Word-style font-size bar directly below toolbar (guaranteed visible in Quill 2)
+            const wrap = document.getElementById('idxQuillWrap');
+            if (wrap && !document.getElementById('cmsFontSizeBar')) {
+                const bar = document.createElement('div');
+                bar.id = 'cmsFontSizeBar';
+                bar.style.cssText = 'display:flex;align-items:center;gap:6px;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-top:none;font-size:12px;';
+                bar.innerHTML = `
+                    <span style="font-weight:bold;color:#334155;">Cỡ chữ:</span>
+                    <select id="cmsFontSizeSelect" style="width:auto;margin:0;padding:3px 6px;font-size:12px;border-radius:4px;border:1px solid #94a3b8;">
+                        <option value="">Mặc định (14)</option>
+                        <option value="12px">12px (Chú thích nhỏ)</option>
+                        <option value="13px">13px (Chú thích chuẩn)</option>
+                        <option value="14px">14px</option>
+                        <option value="16px">16px</option>
+                        <option value="18px">18px</option>
+                        <option value="20px">20px</option>
+                    </select>
+                    <button type="button" onclick="cmsApplyFontSizeFromSelect()" style="padding:3px 8px;font-size:11px;font-weight:bold;background:#0066cc;color:#fff;border:none;border-radius:4px;cursor:pointer;">Áp dụng</button>
+                `;
+                const toolbarEl = wrap.querySelector('.ql-toolbar');
+                if (toolbarEl && toolbarEl.nextSibling) {
+                    wrap.insertBefore(bar, toolbarEl.nextSibling);
+                } else {
+                    wrap.appendChild(bar);
+                }
+            }
+        }
+    }
+
+    function cmsApplyFontSizeFromSelect() {
+        ensureCmsQuill();
+        if (!cmsQuill) return;
+        const sel = document.getElementById('cmsFontSizeSelect');
+        const val = sel ? sel.value : '';
+        const range = cmsQuill.getSelection(true);
+        if (!range) return;
+        if (!val) {
+            cmsQuill.format('size', false, 'user');
+            return;
+        }
+        if (range.length > 0) {
+            cmsQuill.formatText(range.index, range.length, 'size', val, 'user');
+        } else {
+            cmsQuill.format('size', val, 'user');
         }
     }
 
@@ -1294,10 +1388,35 @@
             text = out.join("");
         }
 
-        return text
+        text = text
+            .replace(/<strong>\s*<\/strong>/gi, "")
             .replace(/<p>(?:\s|<br\s*\/?>|&nbsp;)*<\/p>/gi, "")
             .replace(/(<\/p>)(?:\s*<br\s*\/?>\s*)+/gi, "$1")
             .replace(/(<br\s*\/?>\s*){2,}/gi, "<br>");
+
+        // Promote bold standalone lines to h2/h3 where appropriate
+        text = text.replace(
+            /<p><strong>([^<]{8,90})<\/strong><\/p>/gi,
+            function(_, headingText) {
+                const cleanH = headingText.trim();
+                if (/[.!?]$/.test(cleanH)) return `<p><strong>${cleanH}</strong></p>`;
+                return `<h2>${cleanH}</h2>`;
+            }
+        );
+
+        // Auto-tag short centered paragraph right after an image as caption
+        text = text.replace(
+            /(<p[^>]*>\s*<img\b[^>]*>\s*<\/p>)\s*<p([^>]*class="[^"]*ql-align-center[^"]*"[^>]*)>([\s\S]*?)<\/p>/gi,
+            function(_, imgBlock, pAttrs, inner) {
+                const plain = inner.replace(/<[^>]+>/g, "").trim();
+                if (plain.length > 0 && plain.length <= 105 && !/[.!?]$/.test(plain)) {
+                    const nextAttrs = /img-caption/.test(pAttrs) ? pAttrs : pAttrs.replace(/class="/i, 'class="img-caption ');
+                    return `${imgBlock}<p${nextAttrs}>${inner}</p>`;
+                }
+                return `${imgBlock}<p${pAttrs}>${inner}</p>`;
+            }
+        );
+        return text;
     }
 
     function cleanUrlTypo(url) {
