@@ -12,8 +12,8 @@ PHONE_DISPLAY = "0917 918 586"
 PHONE_RAW = "0917918586"
 MAX_SLUG_LEN = 75
 
-THEME_COLOR = "#3a4044"
-BG_GRADIENT = "#3a4044"
+THEME_COLOR = "#ced4da"
+BG_GRADIENT = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)"
 
 NOISE_PHRASES = [
     "-nhap-km-hien-gia-tu-dong",
@@ -50,10 +50,10 @@ body.modern-gray {{
     width: 100%;
     max-width: 720px;
     margin: 10px auto 30px auto;
-    background: #fff;
+    background: #ffffff;
     border-radius: 12px;
     padding: 18px 16px 24px 16px;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.14);
     border: 1px solid rgba(148, 163, 184, 0.35);
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -67,7 +67,7 @@ body.modern-gray {{
     margin-bottom: 14px;
 }}
 .btn-home-link {{
-    background: #6c757d;
+    background: #475569;
     color: #fff;
     text-decoration: none;
     padding: 7px 12px;
