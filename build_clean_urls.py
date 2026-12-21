@@ -700,7 +700,7 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     <meta property="og:description" content="{desc}">
     <meta property="og:image" content="{image}">
     {build_post_schema_script(post, raw_title, desc_raw, canonical)}
-    <meta name="theme-color" content="#0d6efd">
+    <meta name="theme-color" content="#e9ecef">
     <style id="instant-theme-style">
         body {{ background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }}
     </style>
