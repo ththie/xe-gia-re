@@ -12,8 +12,8 @@ PHONE_DISPLAY = "0917 918 586"
 PHONE_RAW = "0917918586"
 MAX_SLUG_LEN = 75
 
-THEME_COLOR = "#cbd5e1"
-BG_GRADIENT = "linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%)"
+THEME_COLOR = "#3a4044"
+BG_GRADIENT = "#3a4044"
 
 NOISE_PHRASES = [
     "-nhap-km-hien-gia-tu-dong",
@@ -67,7 +67,7 @@ body.modern-gray {{
     margin-bottom: 14px;
 }}
 .btn-home-link {{
-    background: #475569;
+    background: #6c757d;
     color: #fff;
     text-decoration: none;
     padding: 7px 12px;
