@@ -3,543 +3,2401 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xenow Admin Panel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
-    <style>
-        .ql-toolbar.ql-snow { background-color: #334155; border-color: #475569; border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem; }
-        .ql-container.ql-snow { background-color: #0f172a; color: #f8fafc; border-color: #475569; border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem; font-size: 1rem; min-height: 250px; }
-        .ql-snow .ql-stroke { stroke: #cbd5e1; }
-        .ql-snow .ql-fill { fill: #cbd5e1; }
-        .ql-snow .ql-picker { color: #cbd5e1; }
-        .ql-editor img { max-width: 100%; border-radius: 0.5rem; margin: 0.5rem 0; pointer-events: none; }
-    </style>
-</head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
-    <div class="max-w-4xl mx-auto p-4 sm:p-6">
-<!-- Nút mở nhanh công cụ QR -->
-    <div style="margin: 15px 0; text-align: right;">
-        <a href="QR.html" target="_blank" style="background: #28a745; color: white; padding: 10px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">
-            🖨️ Mở Công Cụ Tạo QR Nhanh
-        </a>
-    </div>
-        <!-- Header -->
-        <header class="flex flex-wrap justify-between items-center mb-6 bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-700">
-            <div class="flex items-center space-x-3 mb-3 sm:mb-0">
-                <div class="bg-blue-600 text-white font-bold px-3 py-2 rounded-lg text-lg">XW</div>
-                <h1 class="text-xl font-bold">Xenow Admin Panel</h1>
-            </div>
-            <nav class="flex flex-wrap gap-2">
-                <button onclick="switchTab('create')" id="tab-btn-create" class="px-3.5 py-2 rounded-lg font-medium bg-blue-600 text-white transition">Tạo Bài Mới</button>
-                <button onclick="switchTab('edit-list')" id="tab-btn-edit-list" class="px-3.5 py-2 rounded-lg font-medium bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Sửa Bài Cũ</button>
-                <button onclick="switchTab('settings')" id="tab-btn-settings" class="px-3.5 py-2 rounded-lg font-medium bg-slate-700 text-slate-300 hover:bg-slate-600 transition">Cấu Hình</button>
-            </nav>
-        </header>
+    <title id="dynamicTitle">XENOW.VN - Di Chuyển Tiết Kiệm</title>
+    
+    <meta property="og:type" content="article">
+    <meta property="og:url" id="ogUrl" content="https://xenow.vn/">
+    <meta property="og:title" id="ogTitle" content="XENOW.VN | Dịch Vụ Di Chuyển Tiết Kiệm">
+    <meta property="og:description" id="ogDesc" content="Thông tin tuyến đường & dịch vụ đưa đón liên tỉnh tiết kiệm. Hotline tư vấn nhanh: 0917 918 586.">
+    <meta property="og:image" id="ogImage" content="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg">
 
-        <!-- Tab: Tạo Bài Viết -->
-        <section id="tab-create" class="space-y-4 bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
-            <h2 id="form-heading" class="text-lg font-semibold text-blue-400">✍️ Soạn và Đăng Bài Viết Mới</h2>
-            <input type="hidden" id="edit-filename" value="">
-            <div>
-                <label class="block text-sm font-medium mb-1">Tiêu Đề Bài Viết (Title)</label>
-                <input type="text" id="post-title" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="Nhập tiêu đề bài viết...">
+    <style id="instant-theme-style">
+        body { background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%) !important; }
+    </style>
+    <script>
+        (function() {
+            let savedTheme = localStorage.getItem('cfg_theme') || 'tech-blue';
+            let bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
+            if (savedTheme === 'eco-green') bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)";
+            if (savedTheme === 'modern-gray') bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+            let styleEl = document.getElementById('instant-theme-style');
+            if(styleEl) styleEl.innerHTML = `body { background: ${bgCode} !important; }`;
+            document.documentElement.className = savedTheme;
+        })();
+    </script>
+    
+    <meta name="description" id="metaDesc" content="XENOW.VN - Dịch vụ di chuyển tiết kiệm, đặt xe 4-7 chỗ liên tỉnh an toàn, nhanh chóng, phục vụ 24/7. Hotline/Zalo tư vấn nhanh: 0917 918 586.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://xenow.vn/">
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            transition: background 0.4s ease;
+            min-height: 100vh;
+            margin: 0;
+            padding: 8px 8px 60px 8px;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        body.tech-blue { background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%) !important; }
+        body.eco-green { background: linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%) !important; }
+        body.modern-gray { background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }
+
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: #ffffff;
+            padding: 12px 15px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+            position: relative;
+            margin-bottom: 8px;
+            box-sizing: border-box;
+            margin-top: 10px;
+        }
+        .welcome-banner {
+            background: #fff8e1;
+            color: #b78103;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 6px 8px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px dashed #ffeeba;
+        }
+
+        .hero-image-box {
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1px solid #e0e0e0;
+            position: relative;
+            background: #000;
+        }
+        .slider-container {
+            position: relative;
+            width: 100%;
+            height: 220px;
+        }
+        .slide-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slide-item.active {
+            opacity: 1;
+            z-index: 2;
+        }
+        .slide-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+            color: #ffffff;
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 16px 8px 18px 8px;
+            box-sizing: border-box;
+            z-index: 5;
+            letter-spacing: 0.3px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+        .slider-dots {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            z-index: 10;
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: background 0.3s, width 0.3s;
+        }
+        .dot.active {
+            background: #ff9800;
+            width: 18px;
+            border-radius: 4px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #0066cc;
+            font-size: 17px;
+            margin: 0 0 2px 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #444;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .features-area {
+            margin-bottom: 10px;
+            padding: 7px 4px;
+            text-align: center;
+            font-size: 11px;
+            color: #008000;
+            font-weight: 600;
+            background: #f4f9f4;
+            border-radius: 6px;
+            border: 1px solid #d4edda;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .admin-panel {
+            display: none;
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            max-height: 540px;
+            overflow-y: auto;
+        }
+        .admin-panel h4 { margin: 0 0 6px 0; font-size: 12px; color: #856404; }
+        .admin-panel label.admin-field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: bold;
+            color: #5c4503;
+            margin-bottom: 2px;
+        }
+        .admin-panel input, .admin-panel select, .admin-panel textarea {
+            padding: 6px; font-size: 12px; margin-bottom: 6px; width: 100%;
+            box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; background: #fff;
+        }
+        .admin-tab-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .admin-tab-btn {
+            flex: 1;
+            padding: 7px 6px;
+            font-size: 11px;
+            font-weight: bold;
+            border: 1px solid #d6c288;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #fff8db;
+            color: #5c4503;
+        }
+        .admin-tab-btn.active {
+            background: #0066cc;
+            color: #fff;
+            border-color: #0066cc;
+        }
+        .cms-box-in-admin {
+            background: #ffffff;
+            border: 1px solid #e0c989;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        .cms-action-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .cms-btn {
+            border: none;
+            border-radius: 5px;
+            padding: 6px 8px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+        }
+        .cms-status-line {
+            font-size: 11px;
+            color: #0056b3;
+            font-weight: bold;
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+        .cms-post-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 6px;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+        }
+        .cms-post-item:last-child { border-bottom: none; }
+        .cms-post-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: bold;
+            color: #333;
+        }
+        .cms-item-btns {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .cms-mini-btn {
+            border: none;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+        }
+        #idxQuillWrap .ql-toolbar.ql-snow {
+            background: #f1f5f9;
+            border-radius: 5px 5px 0 0;
+            padding: 4px;
+        }
+        /* Quill Word-like Font Size Picker & Caption Synchronization */
+        .ql-snow .ql-picker.ql-size {
+            width: 62px;
+        }
+        .ql-snow .ql-picker.ql-size .ql-picker-label::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item::before {
+            content: '13';
+        }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="12px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="12px"]::before { content: '12'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="13px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="13px"]::before { content: '13'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="14px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="14px"]::before { content: '14'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="16px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="16px"]::before { content: '16'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="18px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="18px"]::before { content: '18'; }
+        .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="20px"]::before,
+        .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="20px"]::before { content: '20'; }
+        #idxQuillWrap .ql-container.ql-snow {
+            background: #fff;
+            color: #222;
+            border-radius: 0 0 5px 5px;
+            min-height: 130px;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .theme-buttons { display: flex; gap: 5px; margin-bottom: 8px; }
+        .theme-btn {
+            flex: 1; padding: 6px 3px; font-size: 10px; font-weight: bold;
+            border: 2px solid #ccc; border-radius: 5px; cursor: pointer; text-align: center;
+        }
+        .theme-btn.active { border-color: #d9534f; box-shadow: 0 0 4px rgba(217, 83, 79, 0.5); }
+        .btn-blue { background: #0f4c81; color: white; }
+        .btn-green { background: #2e7d32; color: white; }
+        .btn-gray { background: #ced4da; color: #333; }
+        .btn-save-admin {
+            background: #856404; color: white; border: none; padding: 8px;
+            border-radius: 4px; cursor: pointer; font-size: 12px; width: 100%; font-weight: bold;
+            margin-top: 5px;
+        }
+        .db-status {
+            font-size: 10px; padding: 4px 6px; border-radius: 4px; margin-bottom: 8px; text-align: center; font-weight: bold;
+        }
+        .db-status.online { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .db-status.offline { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .divider { border-top: 1px dashed #d6c288; margin: 8px 0; }
+        .form-group { margin-bottom: 8px; }
+        label { display: block; font-weight: bold; margin-bottom: 2px; font-size: 12px; color: #333; }
+        
+        .map-icon-svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+        input, select {
+            width: 100%; padding: 7px 8px; box-sizing: border-box;
+            border: 1px solid #ccc; border-radius: 6px; font-size: 13px; outline: none; background: #fff;
+        }
+        input:focus, select:focus { border-color: #0066cc; }
+        .datetime-row { display: flex; gap: 8px; }
+        .datetime-row .form-group { flex: 1; margin-bottom: 0; }
+
+        .price-box {
+            background: #eef6fc; padding: 8px 10px; border-radius: 6px;
+            text-align: center; margin-bottom: 10px; border: 1px dashed #bce8f1; margin-top: 8px;
+        }
+        .price-box p { margin: 0; font-size: 11px; color: #555; font-weight: bold; }
+        .price-box h3 { margin: 2px 0 0 0; color: #d9534f; font-size: 20px; }
+        .price-note { font-size: 10px; color: #666; margin-top: 4px; font-style: italic; line-height: 1.3; }
+        
+        .btn-zalo {
+            display: block; background: linear-gradient(135deg, #0068ff, #004ecc); color: white; border: none;
+            width: 100%; padding: 11px; font-size: 14px; font-weight: bold; border-radius: 8px;
+            cursor: pointer; text-align: center; text-decoration: none; box-sizing: border-box;
+            box-shadow: 0 4px 10px rgba(0, 104, 255, 0.3); transition: transform 0.2s;
+        }
+        .btn-zalo:hover { transform: translateY(-1px); }
+
+        .success-box {
+            display: none; background: #f0fdf4; border: 2px solid #22c55e; border-radius: 10px;
+            padding: 16px 14px; text-align: center; margin: 10px 0;
+        }
+        .success-box h3 { color: #15803d; font-size: 16px; margin: 0 0 6px 0; }
+        .success-box p { font-size: 12.5px; color: #374151; margin: 0 0 12px 0; line-height: 1.45; }
+        .success-actions { display: flex; flex-direction: column; gap: 8px; }
+        .btn-call-direct {
+            display: block; background: #e53935; color: white; padding: 10px; font-size: 13.5px;
+            font-weight: bold; border-radius: 8px; text-decoration: none; box-shadow: 0 3px 8px rgba(229, 57, 53, 0.3);
+        }
+        .btn-rebook {
+            background: transparent; border: 1px solid #9ca3af; color: #4b5563; padding: 7px;
+            font-size: 12px; border-radius: 6px; cursor: pointer; margin-top: 4px;
+        }
+
+        .testimonials-section { margin-top: 14px; margin-bottom: 10px; }
+        .section-title {
+            font-size: 12px; font-weight: bold; color: #0066cc; margin-bottom: 6px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .testimonial-box {
+            background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 8px 10px;
+            margin-bottom: 6px; font-size: 11px; color: #555; position: relative;
+        }
+        .testimonial-stars { color: #f39c12; font-size: 12px; margin-bottom: 2px; }
+        .testimonial-text { font-style: italic; margin: 0 0 4px 0; line-height: 1.4; color: #444; }
+        .testimonial-author { font-weight: bold; color: #0066cc; text-align: right; margin: 0; }
+        
+        .btn-open-review {
+            background: #ff9800; color: white; border: none; padding: 4px 8px; font-size: 10px;
+            font-weight: bold; border-radius: 4px; cursor: pointer; text-decoration: none;
+        }
+        
+        .review-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 10001; align-items: center; justify-content: center; padding: 15px; box-sizing: border-box;
+        }
+        .review-modal-content {
+            background: #fff; max-width: 400px; width: 100%; padding: 15px; border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3); position: relative; font-size: 12px;
+        }
+        .star-rating-select {
+            display: flex; gap: 6px; font-size: 20px; cursor: pointer; justify-content: center; margin-bottom: 8px; color: #ccc;
+        }
+        .star-rating-select span.selected { color: #f39c12; }
+
+        .seo-info-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75); z-index: 10000; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box;
+        }
+        .seo-modal-content {
+            background: #fff; width: 100% !important; max-width: 720px !important; height: 92vh !important;
+            max-height: 92vh !important; overflow-y: auto; padding: 34px 14px 20px 14px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative; font-size: 14px; color: #333; line-height: 1.5;
+            box-sizing: border-box; margin: auto;
+        }
+        .close-modal-btn {
+            position: absolute; top: 10px; right: 10px; background: #e53935; color: white; border: none;
+            width: 34px; height: 34px; border-radius: 50%; font-weight: bold; cursor: pointer; font-size: 16px; z-index: 99999;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center;
+        }
+        .close-modal-btn.book-now-mode {
+            background: linear-gradient(135deg, #ff9800, #f57c00) !important; width: auto !important; height: auto !important;
+            padding: 7px 14px !important; border-radius: 18px !important; font-size: 12px !important; font-weight: bold !important;
+            box-shadow: 0 3px 10px rgba(255, 152, 0, 0.4) !important; text-transform: uppercase; letter-spacing: 0.5px;
+            animation: soft-pulse 2s infinite;
+        }
+        @keyframes soft-pulse {
+            0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); }
+        }
+
+        .intro-article-box { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #ccc; }
+        
+        .see-more-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+        .see-more-btn {
+            background: #0066cc; color: white; border: none; padding: 8px 14px; font-size: 12px;
+            font-weight: bold; border-radius: 6px; cursor: pointer; text-decoration: none;
+        }
+        .see-more-btn:hover { background: #004d99; }
+
+        .posts-list-view { display: none; }
+        .back-to-intro-btn {
+            background: #6c757d; color: white; border: none; padding: 6px 12px; border-radius: 6px;
+            font-size: 12px; font-weight: bold; cursor: pointer; margin-bottom: 10px;
+        }
+        .posts-grid { display: flex; flex-direction: column; gap: 8px; }
+        .post-card {
+            background: #fdfdfd; border: 1px solid #e0e0e0; border-radius: 8px; padding: 8px;
+            cursor: pointer; display: flex; gap: 10px; align-items: center; transition: 0.2s; position: relative;
+        }
+        .post-card:hover { border-color: #0066cc; background: #f0f7ff; }
+        .pinned-badge { position: absolute; top: 4px; right: 8px; font-size: 13px; }
+        .post-card img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: #eee; }
+        .post-info h4 { font-size: 12.5px; color: #0066cc; margin: 0 0 3px 0; padding-right: 30px; line-height: 1.35; }
+        .post-info p { font-size: 11.5px; color: #666; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+
+        .pagination { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+        .page-num {
+            padding: 5px 10px; font-size: 12px; font-weight: bold; border: 1px solid #ccc;
+            background: #fff; cursor: pointer; border-radius: 6px; color: #333;
+        }
+        .page-num.active { background: #0066cc; color: white; border-color: #0066cc; }
+
+        /* CLEAN_POST_STYLE_START */
+        .single-post-view { display: none; }
+        .back-to-list-btn { background: #6c757d; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-bottom: 8px; font-weight: bold; }
+
+        #detailContent {
+            font-size: 14px;
+            line-height: 1.48;
+            color: #2c3e50;
+        }
+        #detailContent p {
+            margin: 0 0 7px 0;
+        }
+        #detailContent p:last-child {
+            margin-bottom: 0;
+        }
+        #detailContent p:empty,
+        #detailContent p > br:only-child {
+            display: none;
+        }
+        #detailContent h1,
+        #detailContent h2,
+        #detailContent h3,
+        #detailContent h4 {
+            margin: 10px 0 5px 0;
+            line-height: 1.3;
+            color: #0056b3;
+        }
+        #detailContent ul,
+        #detailContent ol {
+            margin: 4px 0 8px 0;
+            padding-left: 18px;
+        }
+        #detailContent li {
+            margin-bottom: 4px;
+            line-height: 1.45;
+        }
+        #detailContent li:last-child {
+            margin-bottom: 0;
+        }
+        #detailContent img {
+            width: 100% !important; max-width: 100% !important; max-height: 360px !important; object-fit: cover;
+            border-radius: 8px; margin: 8px 0 !important; display: block !important; box-shadow: 0 3px 10px rgba(0,0,0,0.12); box-sizing: border-box;
+        }
+
+        .article-video-box {
+            margin-top: 10px; margin-bottom: 10px; width: 100%; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1); background: #000;
+        }
+        .article-video-box iframe { width: 100%; height: 320px; border: none; display: block; }
+        @media(min-width: 500px) { .article-video-box iframe { height: 380px; } }
+
+        .article-brand-footer {
+            margin-top: 12px; margin-bottom: 4px; padding: 11px 13px; background: #f8f9fa; border: 1px solid #e0e0e0;
+            border-left: 4px solid #0066cc; border-radius: 8px; font-size: 12.5px; line-height: 1.45; color: #333;
+        }
+        .article-brand-footer .abf-title { font-weight: bold; color: #0066cc; font-size: 13px; margin-bottom: 4px; text-transform: uppercase; }
+        .article-brand-footer p { margin: 2px 0; }
+        
+        #detailContent p.img-caption,
+        #detailContent p.ql-img-caption,
+        #detailContent figcaption,
+        #detailContent .caption-xs,
+        #detailContent .caption-sm,
+        #detailContent .caption-md {
+            font-style: italic;
+            color: #64748b;
+            text-align: center !important;
+            line-height: 1.4;
+            margin: -4px 0 12px 0 !important;
+        }
+        #detailContent p.img-caption,
+        #detailContent p.ql-img-caption,
+        #detailContent figcaption,
+        #detailContent .caption-sm {
+            font-size: 13px !important;
+        }
+        #detailContent .caption-xs {
+            font-size: 12px !important;
+        }
+        #detailContent .caption-md {
+            font-size: 14.5px !important;
+        }
+        /* CLEAN_POST_STYLE_END */
+
+        .site-footer {
+            max-width: 480px; width: 100%; background: rgba(255, 255, 255, 0.95); padding: 12px 15px;
+            border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); text-align: center; font-size: 11px; color: #555;
+            box-sizing: border-box; line-height: 1.4; margin-bottom: 20px;
+        }
+        .site-footer p { margin: 2px 0; }
+        .site-footer .brand-title { font-weight: bold; color: #0066cc; font-size: 12px; }
+        
+        .social-icons-row { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 12px; margin-bottom: 4px; }
+        .social-icon-btn {
+            width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            text-decoration: none; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+        .social-icon-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .social-icon-btn svg { width: 18px; height: 18px; fill: white; }
+        .btn-fb { background: #1877f2; }
+        .btn-yt { background: #ff0000; }
+        .btn-tt { background: #000000; }
+
+        .floating-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; align-items: flex-end;
+        }
+        .main-trigger-btn {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: linear-gradient(135deg, #ff9800, #f57c00); color: white; border: none;
+            display: flex; align-items: center; justify-content: center; font-size: 22px;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); outline: none;
+            position: relative; z-index: 2; transition: transform 0.3s ease, background 0.3s ease;
+        }
+        .main-trigger-btn::after {
+            content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            background: rgba(255, 152, 0, 0.5); z-index: -1;
+            animation: pulse-wave 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        @keyframes pulse-wave {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.7); opacity: 0; }
+        }
+
+        .sub-buttons-group {
+            display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+            opacity: 0; visibility: hidden; transform: translateY(15px) scale(0.8);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .floating-container.active .sub-buttons-group { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+        .floating-container.active .main-trigger-btn { background: linear-gradient(135deg, #e53935, #c62828); transform: rotate(45deg); }
+        .floating-container.active .main-trigger-btn::after { display: none; }
+
+        .float-btn {
+            width: 44px; height: 44px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; color: white; text-decoration: none; font-size: 19px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3); border: none; cursor: pointer;
+        }
+        .float-call { background-color: #e53935; }
+        .float-zalo { background-color: #0068ff; }
+        .float-intro { background-color: #007bff; font-size: 18px; }
+        .float-posts { background-color: #28a745; font-size: 17px; }
+
+        @keyframes starPulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.6)); }
+            50% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.6)); }
+        }
+        .ai-star-icon { width: 26px; height: 26px; fill: #ffffff; animation: starPulse 2.2s infinite ease-in-out; }
+
+        .snowflake {
+            position: fixed; top: -10px; color: #ffffff; font-size: 1em; font-family: Arial, sans-serif;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8); user-select: none; z-index: 9999; pointer-events: none;
+            animation-name: snowflakes-fall, snowflakes-shake; animation-duration: 10s, 3s;
+            animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite;
+        }
+        @keyframes snowflakes-fall { 0% { top: -10px; } 100% { top: 100vh; } }
+        @keyframes snowflakes-shake { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(30px); } }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://xenow.vn/#website",
+          "url": "https://xenow.vn/",
+          "name": "XENOW.VN - Dịch Vụ Di Chuyển Tiết Kiệm",
+          "inLanguage": "vi-VN"
+        },
+        {
+          "@type": "AutoRental",
+          "@id": "https://xenow.vn/#business",
+          "name": "Dịch Vụ Di Chuyển Tiết Kiệm - XENOW.VN",
+          "url": "https://xenow.vn/",
+          "telephone": "+84917918586",
+          "email": "xenow.vn@gmail.com",
+          "image": "https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg",
+          "priceRange": "$$",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "8/1A5 Đường Số 9, Phường Hiệp Bình",
+            "addressLocality": "TP. Hồ Chí Minh",
+            "addressCountry": "VN"
+          },
+          "areaServed": [
+            "TP. Hồ Chí Minh",
+            "Vũng Tàu",
+            "Cần Thơ",
+            "Phan Thiết",
+            "Đồng Tháp",
+            "An Giang",
+            "Tây Ninh",
+            "Bình Dương"
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+
+<div class="container" onclick="event.stopPropagation()">
+    <div class="welcome-banner" id="welcomeBannerText">
+        🌟 Xin kính chào Quý khách! Rất hân hạnh được phục vụ.
+    </div>
+
+    <div class="hero-image-box">
+        <div class="slider-container" id="heroSlider">
+            <div class="slide-item active">
+                <img id="slideImg1" src="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg" alt="Xe 7 Chỗ Suzuki XL7 Sang Trọng & Êm Ái">
+                <div class="slide-caption" id="caption1">✨ Xe 7 Chỗ Suzuki XL7 Sang Trọng & Êm Ái</div>
             </div>
-            <div>
-                <label class="block text-sm font-medium mb-1">Đường Dẫn URL (Slug - Tên file)</label>
-                <input type="text" id="post-slug" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="duong-dan-bai-viet">
+            <div class="slide-item">
+                <img id="slideImg2" src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80" alt="Không Gian Nội Thất Rộng Rãi">
+                <div class="slide-caption" id="caption2">🌿 Không Gian Nội Thất Rộng Rãi, Sạch Sớm & Thải Mái Cho Gia Đình</div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium mb-1">Ảnh Đại Diện (Image URL)</label>
-                    <div class="flex space-x-2">
-                        <input type="text" id="post-image" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="https://..." oninput="cleanImageUrl(this)" onblur="cleanImageUrl(this)">
-                        <button type="button" onclick="document.getElementById('thumbnail-file-input').click()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2.5 rounded-lg text-sm font-medium shrink-0 transition">📁 Chọn Ảnh</button>
-                        <input type="file" id="thumbnail-file-input" accept="image/*" class="hidden" onchange="uploadThumbnail(this)">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Trạng Thái Bài Viết</label>
-                    <div class="flex items-center space-x-3 mt-2.5">
-                        <label class="flex items-center space-x-2 cursor-pointer">
-                            <input type="checkbox" id="post-featured" class="w-4 h-4 text-blue-600 bg-slate-900 border-slate-700 rounded focus:ring-blue-500">
-                            <span class="text-sm font-medium text-slate-200">📌 Ghim bài viết này (Featured)</span>
-                        </label>
-                    </div>
-                </div>
+            <div class="slide-item">
+                <img id="slideImg3" src="https://images.unsplash.com/photo-1506015391300-4802dc74de2e?auto=format&fit=crop&w=800&q=80" alt="Đưa Đón Sân Bay & Đi Tỉnh">
+                <div class="slide-caption" id="caption3">🛡️ Đưa Đón Sân Bay & Đi Tỉnh Trọn Gói - Không Lo Hủy Chuyến</div>
+            </div>
+            <div class="slide-item">
+                <img id="slideImg4" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80" alt="Ưu Đãi Gói Du Lịch">
+                <div class="slide-caption" id="caption4">💰 Ưu Đãi Gói Du Lịch 2 Ngày 1 Đêm Siêu Tiết Kiệm</div>
+            </div>
+            <div class="slide-item">
+                <img id="slideImg5" src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80" alt="Đặt Xe Nhanh Trực Tiếp">
+                <div class="slide-caption" id="caption5">📞 Đặt Xe Nhanh Trực Tiếp Cùng Bác Tài: 0917 918 586</div>
+            </div>
+            <div class="slider-dots" id="sliderDots">
+                <span class="dot active" onclick="currentSlide(0)"></span>
+                <span class="dot" onclick="currentSlide(1)"></span>
+                <span class="dot" onclick="currentSlide(2)"></span>
+                <span class="dot" onclick="currentSlide(3)"></span>
+                <span class="dot" onclick="currentSlide(4)"></span>
+            </div>
+        </div>
+    </div>
+
+    <h2 ondblclick="toggleAdmin()">🚗 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</h2>
+    <div class="subtitle">Xe 4 và 7 Chỗ Đời Mới</div>
+    
+    <marquee class="features-area" id="marqueeText" scrollamount="4">
+        🛡️ An toàn &nbsp;|&nbsp; ✨ Xe thơm sạch &nbsp;|&nbsp; 💰 Tiết kiệm 30% &nbsp;|&nbsp; ⏰ Đúng giờ 24/7
+    </marquee>
+
+    <div id="adminPanel" class="admin-panel">
+        <div id="dbStatusBadge" class="db-status offline">⚡ Trạng thái: Đang kết nối Cơ sở dữ liệu đám mây...</div>
+
+        <div class="admin-tab-bar">
+            <button type="button" id="adminTabBtnPost" class="admin-tab-btn active" onclick="switchAdminSubTab('post')">✍️ Tạo Bài Viết</button>
+            <button type="button" id="adminTabBtnConfig" class="admin-tab-btn" onclick="switchAdminSubTab('config')">⚙️ Cấu Hình & Giá</button>
+        </div>
+
+        <div id="adminSubTabPost" class="cms-box-in-admin">
+            <div id="cmsAdminStatus" class="cms-status-line">Đang chuẩn bị danh sách bài viết...</div>
+
+            <input type="hidden" id="cmsEditId" value="">
+            <input type="hidden" id="cmsEditDate" value="">
+
+            <label class="admin-field-label">Tiêu đề bài viết</label>
+            <input type="text" id="cmsPostTitle" oninput="cmsAutoSlugFromTitle()" placeholder="Ví dụ: Thuê Xe 7 Chỗ Sài Gòn Đi Vũng Tàu Trọn Gói">
+
+            <label class="admin-field-label">Đường dẫn URL (Slug)</label>
+            <input type="text" id="cmsPostSlug" placeholder="thue-xe-7-cho-sai-gon-di-vung-tau-tron-goi">
+
+            <label class="admin-field-label">Ảnh đại diện (URL hoặc chọn ảnh)</label>
+            <div style="display:flex; gap:5px; align-items:center;">
+                <input type="text" id="cmsPostImage" oninput="cmsCleanImageField(this)" placeholder="https://..." style="margin-bottom:6px;">
+                <button type="button" class="cms-btn" style="background:#475569; margin-bottom:6px; flex-shrink:0;" onclick="document.getElementById('cmsThumbFile').click()">📁 Ảnh</button>
+                <input type="file" id="cmsThumbFile" accept="image/*" style="display:none;" onchange="cmsCompressThumbFile(this)">
+            </div>
+
+            <label class="admin-field-label">Link Video YouTube</label>
+            <input type="text" id="cmsPostVideo" placeholder="https://youtu.be/... hoặc https://www.youtube.com/watch?v=... hoặc /shorts/...">
+
+            <label class="admin-field-label">Mô tả ngắn</label>
+            <input type="text" id="cmsPostDesc" placeholder="Tóm tắt ngắn gọn nội dung bài viết...">
+
+            <label class="admin-field-label">Nội dung bài viết (gõ <code>[VIDEO]</code> vào vị trí muốn chèn video)</label>
+            <div class="cms-action-row">
+                <button type="button" class="cms-mini-btn" style="background:#0f766e;" onclick="cmsInsertVideoTag()">🎬 Chèn [VIDEO]</button>
+                <button type="button" class="cms-mini-btn" style="background:#0284c7;" onclick="cmsInsertImageUrl()">🔗 Chèn Link Ảnh</button>
+                <button type="button" class="cms-mini-btn" style="background:#059669;" onclick="document.getElementById('cmsBodyImgFile').click()">📁 Chèn Ảnh Máy</button>
+                <button type="button" id="cmsUndoBtn" class="cms-mini-btn" style="background:#d97706;" onclick="cmsUndoContent()">↩ Quay ngược</button>
+                <input type="file" id="cmsBodyImgFile" accept="image/*" style="display:none;" onchange="cmsInsertCompressedBodyImage(this)">
+            </div>
+            <div id="idxQuillWrap">
+                <div id="cmsQuillEditor"></div>
+            </div>
+
+            <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:bold; color:#856404; margin-bottom:6px;">
+                <input type="checkbox" id="cmsPostFeatured" style="width:auto; margin:0;"> Ghim bài viết này lên đầu
+            </label>
+
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="cms-btn" style="flex:2; background:#0066cc; padding:8px;" onclick="savePostInAdmin()">💾 Lưu Bài Viết</button>
+                <button type="button" class="cms-btn" style="flex:1; background:#6c757d; padding:8px;" onclick="resetPostFormInAdmin()">Làm Mới</button>
+            </div>
+
+            <div class="divider"></div>
+            <div style="font-size:11px; font-weight:bold; color:#0066cc; margin-bottom:4px;">📝 Danh sách bài hiện tại (<span id="cmsPostCount">0</span>)</div>
+            <div id="cmsAdminPostsList" style="max-height:160px; overflow-y:auto;"></div>
+        </div>
+
+        <div id="adminSubTabConfig" style="display:none;">
+            <h4>🎨 Giao diện & Màu nền</h4>
+            <div class="theme-buttons">
+                <button type="button" class="theme-btn btn-blue" onclick="selectTheme('tech-blue')">Xanh Dương</button>
+                <button type="button" class="theme-btn btn-green" onclick="selectTheme('eco-green')">Xanh Ngọc</button>
+                <button type="button" class="theme-btn btn-gray" onclick="selectTheme('modern-gray')">Xám Khói</button>
+            </div>
+            <input type="hidden" id="selectedThemeValue" value="tech-blue">
+
+            <div class="divider"></div>
+            <h4>❄️ Hiệu ứng Tuyết Rơi Mùa Đông</h4>
+            <div class="form-group" style="margin-bottom: 6px;">
+                <select id="adminSnowEffect" style="font-weight: bold; color: #0066cc;">
+                    <option value="off">Tắt hiệu ứng tuyết rơi</option>
+                    <option value="on">Bật hiệu ứng tuyết rơi ❄️</option>
+                </select>
+            </div>
+
+            <div class="divider"></div>
+            <h4>🖼️ Cấu hình Link Ảnh & Thông Điệp 5 Slide</h4>
+            <input type="text" id="adminImg1" value="https://i.ibb.co/Y4VSV1W9/ezgif-resized.jpg">
+            <input type="text" id="adminCap1" value="✨ Xe 7 Chỗ Suzuki XL7 Sang Trọng & Êm Ái">
+            <input type="text" id="adminImg2" value="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80">
+            <input type="text" id="adminCap2" value="🌿 Không Gian Nội Thất Rộng Rãi, Sạch Sớm & Thải Mái Cho Gia Đình">
+            <input type="text" id="adminImg3" value="https://images.unsplash.com/photo-1506015391300-4802dc74de2e?auto=format&fit=crop&w=800&q=80">
+            <input type="text" id="adminCap3" value="🛡️ Đưa Đón Sân Bay & Đi Tỉnh Trọn Gói - Không Lo Hủy Chuyến">
+            <input type="text" id="adminImg4" value="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80">
+            <input type="text" id="adminCap4" value="💰 Ưu Đãi Gói Du Lịch 2 Ngày 1 Đêm Siêu Tiết Kiệm">
+            <input type="text" id="adminImg5" value="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80">
+            <input type="text" id="adminCap5" value="📞 Đặt Xe Nhanh Trực Tiếp Cùng Bác Tài: 0917 918 586">
+
+            <div class="divider"></div>
+            <h4>📢 Cấu hình Chữ Chạy Phụ</h4>
+            <input type="text" id="adminMarqueeText" value="🛡️ An toàn &nbsp;|&nbsp; ✨ Xe thơm sạch &nbsp;|&nbsp; 💰 Tiết kiệm 30% &nbsp;|&nbsp; ⏰ Đúng giờ 24/7">
+
+            <div class="divider"></div>
+            <h4>📞 Cấu hình Hotline & Giá cước</h4>
+            <label class="admin-field-label">Số Hotline / Zalo</label>
+            <input type="text" id="adminPhoneInput" value="0917918586">
+
+            <label class="admin-field-label">Phí mở cửa / cước tối thiểu (VNĐ)</label>
+            <input type="number" id="adminBaseFare" value="0" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Đơn giá 1 Km xe 7 chỗ (VNĐ)</label>
+            <input type="number" id="adminRate7" value="15000" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Đơn giá 1 Km xe 4 chỗ (VNĐ)</label>
+            <input type="number" id="adminRate4" value="12000" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Giảm giá lượt về - 2 chiều trong ngày (%)</label>
+            <input type="number" id="adminDiscount" value="30" min="0" max="100" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Giảm giá lượt về - 1 đêm 2 ngày (%) [Mặc định 30]</label>
+            <input type="number" id="adminDiscount1N2D" value="30" min="0" max="100" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Phí gói qua đêm - 1 đêm 2 ngày (VNĐ)</label>
+            <input type="number" id="adminPackage1" value="1500000" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Giảm giá lượt về - 2 đêm 3 ngày (%) [Mặc định 30]</label>
+            <input type="number" id="adminDiscount2N3D" value="30" min="0" max="100" oninput="calculatePrice()">
+
+            <label class="admin-field-label">Phí gói qua đêm - 2 đêm 3 ngày (VNĐ)</label>
+            <input type="number" id="adminPackage2" value="2700000" oninput="calculatePrice()">
+            
+            <div class="divider"></div>
+            <h4>⚙️ Tùy chỉnh khác & Bảo mật</h4>
+            <input type="password" id="adminNewPassword" placeholder="Mật khẩu mới (để trống nếu không đổi)">
+            <button type="button" class="btn-save-admin" onclick="saveAdminConfig()">☁️ LƯU & ĐỒNG BỘ TỚI TẤT CẢ THIẾT BỊ</button>
+        </div>
+    </div>
+
+    <form id="bookingForm">
+        <div class="form-group">
+            <label>Chọn loại xe</label>
+            <select id="carType" onchange="calculatePrice()">
+                <option value="7" selected>🚙 Xe 7 Chỗ (Suzuki XL7)</option>
+                <option value="4">🚘 Xe 4 Chỗ</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Hình thức chuyến đi</label>
+            <select id="tripType" onchange="calculatePrice()">
+                <option value="1" selected>Một chiều (Đi 1 lượt)</option>
+                <option value="2">Hai chiều trong ngày (Giảm 30% lượt về)</option>
+                <option value="3">1 đêm 2 ngày</option>
+                <option value="4">2 đêm 3 ngày</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Tên quý khách hàng</label>
+            <input type="text" id="customerName" placeholder="Nhập tên của bạn" required>
+        </div>
+
+        <div class="form-group">
+            <label>Số điện thoại liên hệ</label>
+            <input type="tel" id="customerPhone" placeholder="Nhập số điện thoại" required>
+        </div>
+
+        <div class="form-group">
+            <label for="pickupLocation" style="display: flex; align-items: center; gap: 6px;">
+                <svg class="map-icon-svg" viewBox="0 0 24 24" fill="#28a745"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                <span>Điểm đón (Xuất phát)</span>
+            </label>
+            <input type="text" id="pickupLocation" placeholder="Nhập địa chỉ đón" required>
+        </div>
+
+        <div class="form-group">
+            <label for="dropoffLocation" style="display: flex; align-items: center; gap: 6px;">
+                <svg class="map-icon-svg" viewBox="0 0 24 24" fill="#dc3545"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                <span>Điểm đến (Nơi cần tới)</span>
+            </label>
+            <input type="text" id="dropoffLocation" placeholder="Nhập địa chỉ đến" required>
+        </div>
+
+        <div class="datetime-row">
+            <div class="form-group"><label>Giờ đón</label><input type="text" id="pickupTime" required></div>
+            <div class="form-group"><label>Ngày đi</label><input type="text" id="pickupDate" required></div>
+        </div>
+
+        <div class="form-group" style="margin-top: 8px;">
+            <label>Gợi ý chọn tuyến đường nhanh (Tùy chọn)</label>
+            <select id="quickRouteSelect" onchange="applyQuickRoute()" style="margin-bottom: 6px; background: #eef6fc; border-color: #0066cc; font-weight: bold; color: #0066cc;">
+                <option value="">-- Chọn tuyến đường nhanh để tự nhảy Km --</option>
+                <option value="100|Sài Gòn|Vũng Tàu">Sài Gòn ⇄ Vũng Tàu (~100 km)</option>
+                <option value="165|Sài Gòn|Cần Thơ">Sài Gòn ⇄ Cần Thơ (~165 km)</option>
+                <option value="140|Sài Gòn|Đồng Tháp">Sài Gòn ⇄ Đồng Tháp (~140 km)</option>
+                <option value="190|Sài Gòn|An Giang">Sài Gòn ⇄ An Giang (~190 km)</option>
+                <option value="200|Sài Gòn|Phan Thiết">Sài Gòn ⇄ Phan Thiết (~200 km)</option>
+                <option value="90|Sài Gòn|Tây Ninh">Sài Gòn ⇄ Tây Ninh (~90 km)</option>
+                <option value="40|Sài Gòn|Bình Dương">Sài Gòn ⇄ Bình Dương (~40 km)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label id="distanceLabel">Quãng đường dự kiến (Km)</label>
+            <input type="number" id="distance" placeholder="Nhập số Km dự kiến" min="0" step="0.1" required oninput="calculatePrice()">
+        </div>
+
+        <div class="price-box" id="priceBox">
+            <p>DỰ KIẾN CƯỚC TRỌN GÓI:</p>
+            <h3 id="totalPrice">0 VNĐ</h3>
+            <div class="price-note" id="priceNote">* Giá cước áp dụng chiều đi/về tiêu chuẩn. Chưa bao gồm phí BOT.</div>
+        </div>
+
+        <button type="button" class="btn-zalo" onclick="submitBooking()">💬 GỬI YÊU CẦU ĐẶT XE QUA ZALO</button>
+
+        <div class="privacy-note" style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 12.5px; color: #6c757d;">
+            <svg style="width: 14px; height: 14px; fill: #28a745; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            <span>Thông tin quý khách được <strong>bảo mật tuyệt đối</strong>.</span>
+        </div>
+    </form>
+
+    <div id="successBox" class="success-box">
+        <h3>✅ Đã ghi nhận thông tin chuyến đi!</h3>
+        <p>Hệ thống đang tự động mở <b>Zalo</b> kèm sẵn nội dung đặt xe. Nếu Zalo chưa tự bật lên, Quý khách bấm nút bên dưới:</p>
+        <div class="success-actions">
+            <a id="successZaloLink" href="#" target="_blank" class="btn-zalo">💬 MỞ ZALO GỬI TIN NHẮN NGAY</a>
+            <a id="successCallLink" href="#" class="btn-call-direct">📞 GỌI TRỰC TIẾP BÁC TÀI</a>
+            <button type="button" class="btn-rebook" onclick="resetBookingForm()">← Đặt thêm chuyến khác</button>
+        </div>
+    </div>
+
+    <div style="max-width: 100%; margin: 14px 0 10px 0; padding: 12px 14px; background: #f8f9fa; border-radius: 10px; border: 1px solid #e0e0e0; box-sizing: border-box;">
+      <div style="display: flex; align-items: center; background: #ffffff; border: 1px solid #dcdcdc; border-radius: 20px; padding: 8px 12px; margin-bottom: 8px;">
+        <svg style="width: 16px; height: 16px; fill: #0066cc; margin-right: 8px; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <span style="flex-grow: 1; color: #333333; font-size: 12.5px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Hôm nay bạn đi đâu? Xem bản đồ định vị...</span>
+      </div>
+      <p style="text-align: center; color: #777777; font-size: 11px; margin: 0 0 8px 0;">Tra cứu quãng đường (Km) trực tiếp trên bản đồ ghim tại xenow.vn</p>
+      <div style="width: 100%; height: 180px; border-radius: 8px; overflow: hidden; border: 1px solid #cccccc;">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.4435777858694!2d106.721469!3d10.853922!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3175276c12345678%3A0xabcdef123456789!2sOC8xQTE1IMSQxrDhu51uZyBT4buRIDksIEhp4buHcCBCw6xucCwgVGjhu6cgxJBjYywgSOG7kyBDaMOtIE1pbmgsIFZpZXRuYW0!5e0!3m2!1svi!2s!4v1700000000000!5m2!1svi!2s" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <div class="testimonials-section">
+        <div class="section-title">
+            <span>⭐ Đánh giá từ khách hàng</span>
+            <button type="button" class="btn-open-review" onclick="openReviewModal()">✍️ Viết đánh giá</button>
+        </div>
+        <div class="testimonial-box">
+            <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+            <p class="testimonial-text">"Xe XL7 chạy êm ru, anh tài xế nhiệt tình hỗ trợ vali tận nhà. Giá tốt hơn taxi công nghệ nhiều!"</p>
+            <p class="testimonial-author">– Anh Minh (Khách đi Vũng Tàu)</p>
+        </div>
+        <div id="dynamicReviewsContainer"></div>
+    </div>
+</div>
+
+<div id="reviewModal" class="review-modal" onclick="closeReviewModal()">
+    <div class="review-modal-content" onclick="event.stopPropagation()">
+        <button type="button" class="close-modal-btn" onclick="closeReviewModal()">✕</button>
+        <h3 style="color: #0066cc; margin-top: 0; text-align: center; font-size: 14px;">✍️ Gửi Đánh Giá Của Bạn</h3>
+        <div class="form-group">
+            <label>Chọn số sao hài lòng:</label>
+            <div class="star-rating-select" id="starRatingSelect">
+                <span onclick="setRating(1)" class="selected">★</span>
+                <span onclick="setRating(2)" class="selected">★</span>
+                <span onclick="setRating(3)" class="selected">★</span>
+                <span onclick="setRating(4)" class="selected">★</span>
+                <span onclick="setRating(5)" class="selected">★</span>
+            </div>
+            <input type="hidden" id="selectedStarCount" value="5">
+        </div>
+        <div class="form-group"><label>Tên bạn:</label><input type="text" id="reviewAuthor" placeholder="" required></div>
+        <div class="form-group"><label>Tuyến đường đi:</label><input type="text" id="reviewRoute" placeholder=""></div>
+        <div class="form-group"><label>Nội dung nhận xét:</label><textarea id="reviewComment" rows="3" style="width:100%; font-size:12px; padding:6px; border:1px solid #ccc; border-radius:4px; box-sizing: border-box;" required></textarea></div>
+        <button type="button" class="btn-zalo" onclick="submitReview()" style="padding: 8px; font-size: 12px; margin-top: 5px;">🚀 GỬI ĐÁNH GIÁ</button>
+    </div>
+</div>
+
+<div id="seoInfoModal" class="seo-info-modal" onclick="closeSeoModal()">
+    <div class="seo-modal-content" onclick="event.stopPropagation()">
+        <button type="button" id="topCornerBtn" class="close-modal-btn" onclick="handleTopCornerClick()">✕</button>
+        
+        <div id="introArticleView" class="intro-article-box" style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #2c3e50; padding: 6px 4px;">
+            <h3 style="color: #0056b3; text-align: center; font-size: 19px; margin: 0 0 4px 0; text-transform: uppercase;">CHÀO MỪNG BẠN ĐẾN VỚI XENOW.VN</h3>
+            <p style="text-align: center; color: #64748b; font-size: 13px; font-style: italic; margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;">Đôi lời tâm tình từ người cầm lái – Đặt xe gia đình trực tuyến, minh bạch và tận tâm</p>
+            
+            <p style="margin: 0 0 8px 0;"><b>Kính gửi Quý khách hàng và Quý gia đình.!</b></p>
+            
+            <p style="margin: 0 0 8px 0;">Giữa nhịp sống hối hả và dòng xe tấp nập ngoài kia, đôi khi điều chúng ta cần cho một chuyến đi không phải là sự phô trương, mà là sự yên tâm tuyệt đối trọn vẹn trên từng cây số.</p>
+            
+            <p style="margin: 0 0 8px 0;">Tôi là <b>Trần Hưng Thiên</b>, người trực tiếp cầm lái chiếc xe gia đình <b>XENOW.VN</b>. Khi viết những dòng này, tôi không nghĩ mình đang giới thiệu một dịch vụ, mà chỉ đơn giản là trải lòng với những người anh, người chị, cô bác đang tìm kiếm một người bạn đồng hành tin cậy cho những chuyến đi xa của gia đình.</p>
+            
+            <p style="margin: 0 0 8px 0;">Tôi hiểu rằng, đằng sau mỗi chuyến xe là một câu chuyện riêng: là chuyến về quê thăm lại đấng sinh thành sau nhiều tháng xa cách, là kỳ nghỉ cuối tuần sum vầy của vợ chồng con cái, hay chuyến đưa đón người thân ra sân bay trong những khung giờ sớm khuya. Người lớn tuổi cần sự êm ái, trẻ nhỏ cần không gian thoáng sạch để ngủ một giấc ngon lành, và hơn hết, ai cũng mong muốn có một người tài xế điềm đạm, đặt sự an toàn lên trên mọi sự vội vã.</p>
+            
+            <p style="margin: 0 0 8px 0;">Đó chính là lý do <b>XENOW.VN</b> được hình thành và giữ gìn bằng tất cả sự tử tế.</p>
+            
+            <p style="margin: 0 0 8px 0; padding: 9px 12px; background-color: #f8fafc; border-left: 3px solid #0056b3; border-radius: 0 6px 6px 0;">Đến với <b>XENOW.VN</b>, mọi thứ đều mộc mạc và chân thật: xe nhà chính chủ 7 chỗ rộng rãi, luôn sạch sẽ, thơm tho trước mỗi chuyến đi. Chúng tôi phục vụ chuyên biệt theo hình thức đặt xe trực tiếp trên website hoặc hợp đồng trọn gói đưa đón tận nơi — giúp gia đình mình hoàn toàn chủ động lộ trình và tận hưởng không gian riêng tư tuyệt đối. Đặc biệt, anh chị chỉ cần thao tác đặt xe là biết ngay giá trọn gói, minh bạch từ đầu, không lo phát sinh chi phí để thoải mái tận hưởng suốt hành trình.</p>
+            
+            <p style="margin: 0 0 8px 0;">Mỗi hành trình đi qua không chỉ là việc đưa anh chị đến nơi về đến chốn, mà còn là cơ hội để tôi được sẻ chia sự tận tâm và đổi lấy sự hài lòng từ nụ cười của Quý khách.</p>
+            
+            <p style="margin: 0 0 8px 0;">Nếu sắp tới gia đình mình có dịp cần xe đưa đón tận nơi, anh chị có thể đặt lịch trực tiếp trên website hoặc liên hệ trực tiếp bất cứ khi nào. Chúng tôi luôn ở đây, sẵn sàng hỗ trợ và đồng hành phục vụ gia đình mình trên mọi nẻo đường.</p>
+            
+            <div style="margin-top: 10px; margin-bottom: 12px; text-align: right;">
+                <p style="margin: 0 0 2px 0; font-style: italic; color: #475569;">Trân trọng.!</p>
+                <p style="margin: 0; font-weight: bold; color: #0056b3; font-size: 15px;">Trần Hưng Thiên – XENOW.VN</p>
+                <p style="margin: 2px 0 0 0; font-size: 12.5px; font-style: italic; color: #64748b;">Đặt xe an toàn – Đi lại như người nhà.</p>
+            </div>
+            <div style="background-color: #f8fafc; border-left: 4px solid #0066cc; border-radius: 6px; padding: 9px 12px; margin-top: 8px; font-size: 12px; line-height: 1.45; color: #334155;">
+                <p style="margin: 0 0 3px 0; font-weight: bold; color: #0066cc; font-size: 12.5px;">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</p>
+                <p style="margin: 0 0 2px 0;">📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
+                <p style="margin: 0 0 2px 0;">✉️ Email: <a href="mailto:xenow.vn@gmail.com" style="color: #0066cc; text-decoration: none; font-weight: bold;">xenow.vn@gmail.com</a></p>
+                <p style="margin: 0 0 2px 0;">🌐 Website: <a href="https://xenow.vn" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: bold;">https://xenow.vn</a></p>
+                <p style="margin: 0;">☎️ Hotline: <b>0917 918 586</b></p>
             </div>
             
-            <!-- 🎬 Ô NHẬP LINK VIDEO YOUTUBE CHO TỪNG BÀI -->
-            <div>
-                <label class="block text-sm font-medium mb-1">🎬 Link Video YouTube (Tùy chọn hiển thị dưới chân bài)</label>
-                <input type="text" id="post-video" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="Ví dụ: https://www.youtube.com/watch?v=xxxxxx hoặc https://youtu.be/xxxxxx">
-                <p class="text-xs text-slate-400 mt-1">💡 Dán link YouTube vào đây để tự động hiển thị video ở cuối bài viết. Bỏ trống nếu không muốn hiện video.</p>
+            <div class="see-more-row" style="margin-top: 12px;">
+                <button type="button" class="see-more-btn" onclick="switchToListPosts()">Xem thêm »</button>
             </div>
+        </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium mb-1">Mô Tả Ngắn (Excerpt)</label>
-                    <textarea id="post-excerpt" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="Tóm tắt ngắn gọn..."></textarea>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Từ Khóa SEO (Keywords)</label>
-                    <input type="text" id="post-keywords" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="thuê xe, sài gòn...">
-                </div>
-            </div>
-            <div>
-                <div class="flex justify-between items-center mb-1">
-                    <label class="block text-sm font-medium">Nội Dung Chi Tiết (Trực Quan)</label>
-                    <div class="flex space-x-2">
-                        <button type="button" onclick="insertImageByLink()" class="bg-slate-700 hover:bg-slate-600 text-blue-400 text-xs px-2.5 py-1 rounded-lg transition font-medium">🔗 Dán Link Ảnh Vào Nội Dung</button>
-                        <button type="button" onclick="document.getElementById('content-file-input').click()" class="bg-slate-700 hover:bg-slate-600 text-emerald-400 text-xs px-2.5 py-1 rounded-lg transition font-medium">📁 Tải Ảnh Trực Tiếp</button>
-                        <input type="file" id="content-file-input" accept="image/*" class="hidden" onchange="uploadContentImage(this)">
-                    </div>
-                </div>
-                <div id="editor-container"></div>
-            </div>
-            <div class="flex space-x-3">
-                <button onclick="publishPost()" id="btn-submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg shadow transition">🚀 Đăng Bài Lên GitHub</button>
-                <button onclick="resetForm()" id="btn-cancel-edit" class="hidden px-5 bg-slate-700 hover:bg-slate-600 text-white font-medium py-3 rounded-lg shadow transition">Hủy Sửa</button>
-            </div>
-            <div id="create-status" class="text-sm font-medium"></div>
-        </section>
+        <div id="postsListView" class="posts-list-view">
+            <button type="button" class="back-to-intro-btn" onclick="switchToIntro()">← Quay lại giới thiệu</button>
+            <h3 style="color: #0066cc; font-size: 14px; margin: 0 0 10px 0;">📖 Tin Tức & Nhật Ký</h3>
+            <div id="postsContainer" class="posts-grid"><p style="text-align: center; color: #777; font-size: 12px;">Đang tải danh sách bài viết...</p></div>
+            <div id="paginationContainer" class="pagination"></div>
+        </div>
 
-        <!-- Tab: Danh Sách Sửa Bài Cũ -->
-        <section id="tab-edit-list" class="hidden space-y-4 bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
-            <div class="flex justify-between items-center">
-                <h2 class="text-lg font-semibold text-blue-400">📝 Danh Sách Bài Viết Đã Đăng</h2>
-                <button onclick="loadArticlesList()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded-lg transition">🔄 Tải Lại Danh Sách</button>
+        <!-- CLEAN_POST_LAYOUT_START -->
+        <div id="singlePostView" class="single-post-view">
+            <button type="button" class="back-to-list-btn" onclick="backToList()">← Quay lại danh sách</button>
+            <h2 id="detailTitle" style="color: #0066cc; font-size: 16px; margin: 4px 0 3px 0; text-align: center;"></h2>
+            <p id="detailDate" style="font-size: 11px; color: #888; font-style: italic; margin: 0 0 8px 0; text-align: center;"></p>
+            <div id="detailContent"></div>
+            <div id="detailVideoContainer"></div>
+            <div class="article-brand-footer">
+                <div class="abf-title">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</div>
+                <p>📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
+                <p>✉️ Email: <a href="mailto:xenow.vn@gmail.com" style="color: #0066cc; text-decoration: none; font-weight: bold;">xenow.vn@gmail.com</a></p>
+                <p>🌐 Website: <a href="https://xenow.vn" target="_blank" style="color: #0066cc; text-decoration: none; font-weight: bold;">https://xenow.vn</a></p>
+                <p>☎️ Hotline: <b>0917 918 586</b></p>
             </div>
-            <div id="articles-container" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
-                <p class="text-sm text-slate-500">Chưa tải danh sách. Vui lòng bấm "Tải Lại Danh Sách".</p>
-            </div>
-        </section>
-
-        <!-- Tab: Cấu Hình -->
-        <section id="tab-settings" class="hidden space-y-4 bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
-            <h2 class="text-lg font-semibold text-blue-400">⚙️ Cấu Hình GitHub</h2>
-            <div>
-                <label class="block text-sm font-medium mb-1">GITHUB PERSONAL ACCESS TOKEN (PAT)</label>
-                <input type="password" id="cfg-token" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="ghp_...">
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium mb-1">CHỦ SỞ HỮU (OWNER)</label>
-                    <input type="text" id="cfg-owner" value="ththie" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">TÊN KHO (REPO)</label>
-                    <input type="text" id="cfg-repo" value="xe-gia-re" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
-                </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium mb-1">NHÁNH (BRANCH)</label>
-                    <input type="text" id="cfg-branch" value="main" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">THƯ MỤC (FOLDER)</label>
-                    <input type="text" id="cfg-folder" value="content" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
-                </div>
-            </div>
-            <div class="flex space-x-3 pt-2">
-                <button onclick="saveSettings()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-lg shadow transition">Lưu Cấu Hình</button>
-                <button onclick="testConnection()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium px-5 py-2.5 rounded-lg shadow transition">Kiểm Tra Kết Nối</button>
-            </div>
-            <div id="settings-status" class="text-sm font-medium"></div>
-        </section>
+        </div>
+        <!-- CLEAN_POST_LAYOUT_END -->
     </div>
+</div>
+<style>
+.btn-yt {
+    animation: spinYoutube 6s linear infinite;
+}
+.btn-yt:hover {
+    animation-play-state: paused;
+}
+@keyframes spinYoutube {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+<footer class="site-footer">
+    <p class="brand-title">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</p>
+    <p>📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
+    <p>✉️ Email: <a href="mailto:xenow.vn@gmail.com" style="color: #0066cc; text-decoration: none; font-weight: bold;">xenow.vn@gmail.com</a></p>
+    <p>🌐 Website: <a href="https://xenow.vn" target="_blank" style="color: #0066cc; text-decoration: none;">https://xenow.vn</a></p>
+    <p>☎️ Hotline tư vấn nhanh: <b id="mainHotlineText">0917 918 586</b></p>
+    <div class="social-icons-row">
+        <a href="https://www.facebook.com/share/r/1KQv2twUNq/" target="_blank" class="social-icon-btn btn-fb"><svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+        <a href="https://youtube.com" target="_blank" class="social-icon-btn btn-yt"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        <a href="https://tiktok.com" target="_blank" class="social-icon-btn btn-tt"><svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></a>
+    </div>
+    <p style="margin: 8px 0 0 0; padding-top: 6px; border-top: 1px dashed #ccc; font-size: 9.5px; line-height: 1.3; color: #666;">© 2026 XENOW.VN • Di Chuyển Tiết Kiệm.</p>
+</footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
-    <script>
-        const quill = new Quill('#editor-container', {
-            theme: 'snow',
-            modules: {
-                toolbar: [
-                    [{ header: [1, 2, 3, false] }],
-                    ['bold', 'italic', 'underline', 'strike'],
-                    ['link', 'image'],
-                    [{ list: 'ordered' }, { list: 'bullet' }],
-                    [{ align: [] }],
-                    ['clean']
-                ]
-            }
-        });
+<div id="floatingButtonsContainer" class="floating-container">
+    <div class="sub-buttons-group">
+        <button type="button" class="float-btn float-intro" onclick="openIntroUrl(); autoCloseMenu();" title="Giới thiệu dịch vụ">📖</button>
+        <button type="button" class="float-btn float-posts" onclick="openSeoModalAndList(); autoCloseMenu();" title="Danh sách bài viết">📚</button>
+        <a href="https://zalo.me/0917918586" id="floatingZaloLink" target="_blank" class="float-btn float-zalo" onclick="autoCloseMenu()" title="Chat Zalo">💬</a>
+        <a href="tel:0917918586" id="floatingCallLink" class="float-btn float-call" onclick="autoCloseMenu()" title="Gọi điện">📞</a>
+    </div>
+    <button type="button" class="main-trigger-btn ai-star-btn" onclick="toggleFloatingMenu(event)" title="Mở menu nhanh">
+        <svg class="ai-star-icon" viewBox="0 0 24 24"><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"/></svg>
+    </button>
+</div>
 
-        function cleanImageUrl(input) {
-            let val = input.value;
-            if (!val) return;
-            if (val.includes('<img') || val.includes('src=')) {
-                let match = val.match(/src=["']([^"']+)["']/);
-                if (match && match[1]) input.value = match[1];
-                else input.value = '';
-            } else if (val.includes('http')) {
-                let matchHttp = val.match(/https?:\/\/[^\s"'<>]+/);
-                if (matchHttp) input.value = matchHttp[0];
-            }
+<script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbznrDDbfbSpRBQYu5-y5NpOJ7u6AaPcmJJdRUeSLIVy-BYwf6DkGJK6c6IVlUxmvmgf/exec";
+    const POSTS_CACHE_KEY = "xenow_posts_store_v1";
+    const LOCAL_POSTS_LOCK_KEY = "xenow_posts_local_lock_v1";
+    let autoCloseTimer = null;
+    let allPosts = [];
+    let rawPostsStore = [];
+    let currentPage = 1;
+    let currentModalMode = 'intro';
+    const postsPerPage = 5;
+    let currentSlideIndex = 0;
+    let slideInterval = null;
+    let cmsQuill = null;
+    let cmsUndoStack = [];
+    let isApplyingUndo = false;
+    let suppressFirebasePostsListener = false;
+
+    function pushCmsUndoSnapshot(html) {
+        if (isApplyingUndo) return;
+        const val = String(html || "");
+        if (cmsUndoStack.length === 0 || cmsUndoStack[cmsUndoStack.length - 1] !== val) {
+            cmsUndoStack.push(val);
+            if (cmsUndoStack.length > 40) cmsUndoStack.shift();
         }
+    }
 
-        function insertImageByLink() {
-            let url = prompt("Dán đường dẫn URL của ảnh vào đây:");
-            if (!url) return;
-            if (url.includes('<img') || url.includes('src=')) {
-                let match = url.match(/src=["']([^"']+)["']/);
-                if (match && match[1]) url = match[1];
-            } else {
-                let matchHttp = url.match(/https?:\/\/[^\s"'<>]+/);
-                if (matchHttp) url = matchHttp[0];
-            }
-            let range = quill.getSelection(true);
-            let index = range ? range.index : quill.getLength();
-            quill.insertEmbed(index, 'image', url.trim());
-            quill.setSelection(index + 1);
-        }
-
-        async function uploadContentImage(input) {
-            if (!input.files || !input.files[0]) return;
-            let file = input.files[0];
-            let token = localStorage.getItem('gh_token');
-            let owner = localStorage.getItem('gh_owner');
-            let repo = localStorage.getItem('gh_repo');
-            let branch = localStorage.getItem('gh_branch');
-            let statusEl = document.getElementById('create-status');
-
-            if (!token) { switchTab('settings'); alert("Vui lòng nhập Token GitHub trước!"); return; }
-
-            statusEl.className = "text-sm font-medium text-yellow-400";
-            statusEl.innerText = "Đang tải ảnh vào nội dung lên GitHub...";
-
-            let reader = new FileReader();
-            reader.onload = async function(e) {
-                let base64Content = e.target.result.split(',')[1];
-                let timestamp = Date.now();
-                let cleanFileName = file.name.toLowerCase().replace(/[^a-z0-9.]/g, '-');
-                let path = `public/images/uploads/${timestamp}-${cleanFileName}`;
-
-                try {
-                    let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-                        method: 'PUT',
-                        headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ message: `Admin: Upload content image ${cleanFileName}`, content: base64Content, branch: branch })
-                    });
-
-                    if (res.ok) {
-                        let imagePath = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}`;
-                        let range = quill.getSelection(true);
-                        let index = range ? range.index : quill.getLength();
-                        quill.insertEmbed(index, 'image', imagePath);
-                        quill.setSelection(index + 1);
-                        statusEl.className = "text-sm font-medium text-green-400";
-                        statusEl.innerText = "🎉 Chèn ảnh vào nội dung thành công!";
-                    } else {
-                        let errJson = await res.json();
-                        statusEl.className = "text-sm font-medium text-red-400";
-                        statusEl.innerText = "Lỗi tải ảnh: " + (errJson.message || '');
-                    }
-                } catch (err) {
-                    statusEl.className = "text-sm font-medium text-red-400";
-                    statusEl.innerText = "Lỗi kết nối khi tải ảnh.";
+    function ensureCmsQuill() {
+        if (!cmsQuill && typeof Quill !== 'undefined' && document.getElementById('cmsQuillEditor')) {
+            const SizeStyle = Quill.import('attributors/style/size');
+            SizeStyle.whitelist = ['12px', '13px', '14px', '16px', '18px', '20px'];
+            Quill.register(SizeStyle, true);
+            cmsQuill = new Quill('#cmsQuillEditor', {
+                theme: 'snow',
+                modules: {
+                    history: { delay: 600, maxStack: 100, userOnly: true },
+                    toolbar: [
+                        [{ header: [1, 2, 3, false] }],
+                        [{ 'size': ['12px', '13px', '14px', '16px', '18px', '20px'] }],
+                        ['bold', 'italic', 'underline'],
+                        [{ 'color': [] }, { 'background': [] }],
+                        ['link', 'image'],
+                        [{ 'align': [] }],
+                        [{ list: 'ordered' }, { list: 'bullet' }],
+                        ['clean']
+                    ]
                 }
-            };
-            reader.readAsDataURL(file);
+            });
+            cmsUndoStack = [cmsQuill.root.innerHTML];
+            cmsQuill.on('text-change', function() {
+                pushCmsUndoSnapshot(cmsQuill.root.innerHTML);
+            });
+        }
+    }
+
+    function cmsUndoContent() {
+        ensureCmsQuill();
+        if (!cmsQuill) return;
+        if (cmsQuill.history && typeof cmsQuill.history.undo === 'function') {
+            const before = cmsQuill.root.innerHTML;
+            cmsQuill.history.undo();
+            if (cmsQuill.root.innerHTML !== before) {
+                document.getElementById('cmsAdminStatus').innerText = "↩ Đã quay ngược thao tác vừa rồi.";
+                return;
+            }
+        }
+        if (cmsUndoStack.length > 1) {
+            isApplyingUndo = true;
+            cmsUndoStack.pop();
+            const prev = cmsUndoStack[cmsUndoStack.length - 1];
+            cmsQuill.root.innerHTML = prev;
+            isApplyingUndo = false;
+            document.getElementById('cmsAdminStatus').innerText = "↩ Đã khôi phục nội dung trước đó.";
+        } else {
+            document.getElementById('cmsAdminStatus').innerText = "Không còn thao tác nào để quay ngược.";
+        }
+    }
+
+    function cmsInsertVideoTag() {
+        ensureCmsQuill();
+        if (!cmsQuill) return;
+        const range = cmsQuill.getSelection(true);
+        const idx = range ? range.index : cmsQuill.getLength();
+        cmsQuill.insertText(idx, '\n[VIDEO]\n', 'user');
+        cmsQuill.setSelection(idx + 9);
+        document.getElementById('cmsAdminStatus').innerText = "Đã chèn thẻ [VIDEO] vào vị trí con trỏ.";
+    }
+
+    function buildVideoEmbedHtml(embedUrl) {
+        if (!embedUrl) return "";
+        return `<div class="article-video-box"><iframe src="${embedUrl}" allowfullscreen loading="lazy"></iframe></div>`;
+    }
+
+    function injectVideoPlaceholders(htmlContent, fallbackVideoUrl) {
+        const defaultEmbed = getYouTubeEmbedUrl(fallbackVideoUrl);
+        let usedInlineTag = false;
+        const output = String(htmlContent || "").replace(/\[VIDEO(?::([^\]]+))?\]/gi, function(_, customUrl) {
+            const targetUrl = customUrl ? customUrl.trim() : fallbackVideoUrl;
+            const embed = getYouTubeEmbedUrl(targetUrl);
+            if (!embed) return "";
+            usedInlineTag = true;
+            return buildVideoEmbedHtml(embed);
+        });
+        return {
+            html: output,
+            usedInlineTag,
+            bottomEmbedUrl: usedInlineTag ? "" : defaultEmbed
+        };
+    }
+
+    function switchAdminSubTab(tabName) {
+        ensureCmsQuill();
+        const isPost = tabName === 'post';
+        document.getElementById('adminSubTabPost').style.display = isPost ? 'block' : 'none';
+        document.getElementById('adminSubTabConfig').style.display = isPost ? 'none' : 'block';
+        document.getElementById('adminTabBtnPost').classList.toggle('active', isPost);
+        document.getElementById('adminTabBtnConfig').classList.toggle('active', !isPost);
+        if (isPost) {
+            renderCmsPostsListInAdmin();
+        }
+    }
+
+    function initSlider() {
+        const slides = document.querySelectorAll('.slide-item');
+        const dots = document.querySelectorAll('.dot');
+        if (slides.length === 0) return;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (dots[i]) dots[i].classList.remove('active');
+            });
+            slides[index].classList.add('active');
+            if (dots[index]) dots[index].classList.add('active');
         }
 
-        document.getElementById('post-title').addEventListener('input', function() {
-            if (document.getElementById('edit-filename').value) return; 
-            let title = this.value;
-            let slug = title.toLowerCase()
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/[đĐ]/g, 'd')
-                .replace(/([^0-9a-z-\s])/g, '')
-                .replace(/(\s+)/g, '-')
-                .replace(/-+/g, '-');
-            document.getElementById('post-slug').value = slug;
+        function nextSlide() {
+            currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+            showSlide(currentSlideIndex);
+        }
+
+        window.currentSlide = function(index) {
+            currentSlideIndex = index;
+            showSlide(currentSlideIndex);
+            resetInterval();
+        }
+
+        function resetInterval() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 3500);
+        }
+        resetInterval();
+    }
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDRaU7w47zX87-N13NFtsCinvz2CNSRD88",
+      authDomain: "xenow-db.firebaseapp.com",
+      databaseURL: "https://xenow-db-default-rtdb.firebaseio.com",
+      projectId: "xenow-db",
+      storageBucket: "xenow-db.firebasestorage.app",
+      messagingSenderId: "566345783430",
+      appId: "1:566345783430:web:01f9eec80c65f784339907"
+    };
+
+    let db = null;
+    try {
+        if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+        db = firebase.database();
+    } catch (e) {}
+
+    function slugify(text) {
+        if (!text) return "";
+        return text.toString().toLowerCase().trim()
+            .replace(/^[\d]{4}-[\d]{2}-[\d]{2}-/, '')
+            .replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, "a")
+            .replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, "e")
+            .replace(/ì|í|ị|ỉ|ĩ/g, "i")
+            .replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, "o")
+            .replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, "u")
+            .replace(/ỳ|ý|ỵ|ỷ|ỹ/g, "y")
+            .replace(/đ/g, "d")
+            .replace(/\s+/g, '-')
+            .replace(/[^\w\-]+/g, '')
+            .replace(/\-\-+/g, '-')
+            .replace(/^-+/, '').replace(/-+$/, '');
+    }
+
+    function cleanMarkdownArtifacts(text) {
+        if (!text || typeof text !== "string") return "";
+        return text
+            .replace(/\\+\*/g, "*")
+            .replace(/\\+#/g, "#")
+            .replace(/\\+`/g, "`")
+            .replace(/\\+([_\-\[\]\(\)!])/g, "$1");
+    }
+
+    function formatArticleHtml(rawContent) {
+        let text = cleanMarkdownArtifacts(rawContent || "").trim();
+        if (!text) return "";
+
+        const hasMarkdownSyntax = /(^|\n)\s*(#{1,4}\s+|[\*\-]\s+)/m.test(text) || /\*\*[^*]+\*\*|`[^`]+`/.test(text);
+        if (hasMarkdownSyntax) {
+            const lines = text.split(/\r?\n/);
+            const out = [];
+            let inList = false;
+
+            const inlineFormat = (s) => s
+                .replace(/`([^`]+)`/g, "$1")
+                .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+            for (let line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) {
+                    if (inList) {
+                        out.push("</ul>");
+                        inList = false;
+                    }
+                    continue;
+                }
+                const headingMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
+                if (headingMatch) {
+                    if (inList) {
+                        out.push("</ul>");
+                        inList = false;
+                    }
+                    const level = Math.min(4, Math.max(2, headingMatch[1].length));
+                    out.push(`<h${level}>${inlineFormat(headingMatch[2])}</h${level}>`);
+                    continue;
+                }
+                const bulletMatch = trimmed.match(/^[\*\-]\s+(.*)$/);
+                if (bulletMatch) {
+                    if (!inList) {
+                        out.push("<ul>");
+                        inList = true;
+                    }
+                    out.push(`<li>${inlineFormat(bulletMatch[1])}</li>`);
+                    continue;
+                }
+                if (inList) {
+                    out.push("</ul>");
+                    inList = false;
+                }
+                out.push(`<p>${inlineFormat(trimmed)}</p>`);
+            }
+            if (inList) out.push("</ul>");
+            text = out.join("");
+        }
+
+        text = text
+            .replace(/<strong>\s*<\/strong>/gi, "")
+            .replace(/<p>(?:\s|<br\s*\/?>|&nbsp;)*<\/p>/gi, "")
+            .replace(/(<\/p>)(?:\s*<br\s*\/?>\s*)+/gi, "$1")
+            .replace(/(<br\s*\/?>\s*){2,}/gi, "<br>");
+
+        // Promote bold standalone lines to h2/h3 where appropriate
+        text = text.replace(
+            /<p><strong>([^<]{8,90})<\/strong><\/p>/gi,
+            function(_, headingText) {
+                const cleanH = headingText.trim();
+                if (/[.!?]$/.test(cleanH)) return `<p><strong>${cleanH}</strong></p>`;
+                return `<h2>${cleanH}</h2>`;
+            }
+        );
+
+        // Auto-tag short centered paragraph right after an image as caption
+        text = text.replace(
+            /(<p[^>]*>\s*<img\b[^>]*>\s*<\/p>)\s*<p([^>]*class="[^"]*ql-align-center[^"]*"[^>]*)>([\s\S]*?)<\/p>/gi,
+            function(_, imgBlock, pAttrs, inner) {
+                const plain = inner.replace(/<[^>]+>/g, "").trim();
+                if (plain.length > 0 && plain.length <= 105 && !/[.!?]$/.test(plain)) {
+                    const nextAttrs = /img-caption/.test(pAttrs) ? pAttrs : pAttrs.replace(/class="/i, 'class="img-caption ');
+                    return `${imgBlock}<p${nextAttrs}>${inner}</p>`;
+                }
+                return `${imgBlock}<p${pAttrs}>${inner}</p>`;
+            }
+        );
+        return text;
+    }
+
+    function cleanUrlTypo(url) {
+        if (!url) return "";
+        let clean = url.trim();
+        const m = clean.match(/https?:\/\/[^\s"'<>]+/);
+        if (m) clean = m[0];
+        return clean.replace(/\.jpgg(\?.*)?$/i, '.jpg$1').replace(/\.pngg(\?.*)?$/i, '.png$1');
+    }
+
+    function normalizePostItem(item) {
+        const rawSlug = item.rawSlug || item.slug || item.id || "";
+        const cleanSlug = shortenSlug(item.slug || rawSlug || item.title || "");
+        const featuredFlag = Boolean(item.featured || item.isFeatured || item.pin);
+        const rawContent = formatArticleHtml(item.content !== undefined ? item.content : (item.body || ""));
+        return {
+            id: item.id || cleanSlug,
+            slug: cleanSlug,
+            rawSlug: rawSlug,
+            title: cleanMarkdownArtifacts(item.title || cleanSlug || "Bài viết"),
+            date: item.date || "",
+            image: cleanUrlTypo(item.image || ""),
+            video: (item.video || "").trim(),
+            description: cleanMarkdownArtifacts(item.description || ""),
+            status: item.status || "published",
+            featured: featuredFlag,
+            isFeatured: featuredFlag,
+            content: rawContent
+        };
+    }
+
+    function findPostIndexInStore(list, targetIdOrSlug, targetTitle = "") {
+        if (!Array.isArray(list)) return -1;
+        const cleanTarget = slugify(targetIdOrSlug || "");
+        const shortTarget = shortenSlug(targetIdOrSlug || "");
+        const cleanTitle = (targetTitle || "").trim().toLowerCase();
+
+        let idx = list.findIndex(p => {
+            if (!p) return false;
+            const candidates = [p.id, p.slug, p.rawSlug, slugify(p.slug), shortenSlug(p.slug)]
+                .filter(Boolean)
+                .map(v => String(v).trim().toLowerCase());
+            return candidates.includes(String(targetIdOrSlug || "").trim().toLowerCase()) ||
+                   (cleanTarget && candidates.includes(cleanTarget)) ||
+                   (shortTarget && candidates.includes(shortTarget));
         });
 
-        function switchTab(tabName) {
-            ['create', 'edit-list', 'settings'].forEach(t => {
-                document.getElementById('tab-' + t).classList.add('hidden');
-                document.getElementById('tab-btn-' + t).className = "px-3.5 py-2 rounded-lg font-medium bg-slate-700 text-slate-300 hover:bg-slate-600 transition";
-            });
-            document.getElementById('tab-' + tabName).classList.remove('hidden');
-            document.getElementById('tab-btn-' + tabName).className = "px-3.5 py-2 rounded-lg font-medium bg-blue-600 text-white transition";
-            if (tabName === 'edit-list') loadArticlesList();
+        if (idx === -1 && cleanTitle) {
+            idx = list.findIndex(p => p && String(p.title || "").trim().toLowerCase() === cleanTitle);
+        }
+        return idx;
+    }
+
+    function mergePostsLists(incomingList, currentList, options = {}) {
+        const preserveLocalFeatured = Boolean(options.preserveLocalFeatured);
+        const map = new Map();
+
+        (Array.isArray(currentList) ? currentList : []).forEach((item) => {
+            if (!item) return;
+            const norm = normalizePostItem(item);
+            const key = (norm.slug || norm.rawSlug || norm.id || norm.title).toLowerCase();
+            if (key) map.set(key, norm);
+        });
+
+        (Array.isArray(incomingList) ? incomingList : []).forEach((item) => {
+            if (!item) return;
+            const norm = normalizePostItem(item);
+            const key = (norm.slug || norm.rawSlug || norm.id || norm.title).toLowerCase();
+            if (!key) return;
+            if (!map.has(key)) {
+                map.set(key, norm);
+            } else {
+                const existing = map.get(key);
+                const keepFeatured = preserveLocalFeatured ? Boolean(existing.featured) : Boolean(norm.featured);
+                map.set(key, {
+                    ...existing,
+                    ...norm,
+                    featured: keepFeatured,
+                    isFeatured: keepFeatured
+                });
+            }
+        });
+
+        return Array.from(map.values());
+    }
+
+    function persistPostsToFirebase(items, statusCallback) {
+        if (!Array.isArray(items)) return Promise.resolve(false);
+        if (!db) {
+            if (statusCallback) statusCallback("Đã lưu trên trình duyệt.");
+            return Promise.resolve(false);
         }
 
-        window.onload = function() {
-            document.getElementById('cfg-token').value = localStorage.getItem('gh_token') || '';
-            document.getElementById('cfg-owner').value = localStorage.getItem('gh_owner') || 'ththie';
-            document.getElementById('cfg-repo').value = localStorage.getItem('gh_repo') || 'xe-gia-re';
-            document.getElementById('cfg-branch').value = localStorage.getItem('gh_branch') || 'main';
-            document.getElementById('cfg-folder').value = localStorage.getItem('gh_folder') || 'content';
+        const payload = {};
+        items.forEach((p, idx) => {
+            const norm = normalizePostItem(p);
+            const safeKey = String(norm.id || norm.slug || `post_${idx}`)
+                .replace(/[.#$/\[\]\s]+/g, '_')
+                .replace(/^_+|_+$/g, '') || `post_${idx}`;
+            payload[safeKey] = {
+                id: norm.id || safeKey,
+                slug: norm.slug || safeKey,
+                rawSlug: norm.rawSlug || norm.slug || safeKey,
+                title: norm.title || "Bài viết",
+                date: norm.date || "",
+                image: norm.image || "",
+                video: norm.video || "",
+                description: norm.description || "",
+                status: norm.status || "published",
+                featured: Boolean(norm.featured),
+                isFeatured: Boolean(norm.featured),
+                content: norm.content || ""
+            };
+        });
+
+        suppressFirebasePostsListener = true;
+        return db.ref('xenow_posts').set(payload)
+            .then(() => {
+                if (statusCallback) statusCallback("✅ Đã lưu & đồng bộ thành công.");
+                return true;
+            })
+            .catch((err) => {
+                const msg = (err && err.message) ? err.message : "Lỗi ghi dữ liệu";
+                if (statusCallback) statusCallback("⚠️ Đã lưu máy, Firebase báo lỗi: " + msg);
+                return false;
+            })
+            .finally(() => {
+                setTimeout(() => { suppressFirebasePostsListener = false; }, 800);
+            });
+    }
+
+    function applyRawPostsList(items, options = {}) {
+        rawPostsStore = Array.isArray(items) ? items.map(normalizePostItem) : [];
+        allPosts = rawPostsStore
+            .filter(item => item && item.status !== 'hidden' && item.status !== 'draft')
+            .map(item => {
+                const rawBody = formatArticleHtml(item.content || item.body || "");
+                const parsedBody = (typeof marked !== 'undefined' && !/<[a-z][\s\S]*>/i.test(rawBody))
+                    ? marked.parse(rawBody)
+                    : rawBody;
+                return {
+                    ...item,
+                    isFeatured: Boolean(item.featured || item.isFeatured || item.pin),
+                    body: parsedBody
+                };
+            });
+
+        allPosts.sort((a, b) => {
+            if (a.isFeatured && !b.isFeatured) return -1;
+            if (!a.isFeatured && b.isFeatured) return 1;
+            return String(b.date || "").localeCompare(String(a.date || ""));
+        });
+
+        try {
+            localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(rawPostsStore));
+            if (options.markLocalEdit) {
+                localStorage.setItem(LOCAL_POSTS_LOCK_KEY, String(Date.now()));
+            }
+        } catch (e) {}
+
+        if (options.syncFirebase && db) {
+            persistPostsToFirebase(rawPostsStore);
+        }
+
+        renderPostsPage(1);
+        renderCmsPostsListInAdmin();
+        checkUrlAndOpenPost();
+    }
+
+    window.onload = function() {
+        loadSavedConfig();
+        loadDecapArticles();
+        initSlider();
+        
+        let now = new Date();
+        document.getElementById('pickupTime').value = String(now.getHours()).padStart(2, '0') + 'h' + String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('pickupDate').value = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
+        document.getElementById('quickRouteSelect').value = "";
+        document.getElementById('distance').value = "";
+        document.getElementById('adminBaseFare').value = "0";
+        calculatePrice();
+        initRealtimeDatabase();
+
+        document.addEventListener('click', function() {
+            if (autoCloseTimer) clearTimeout(autoCloseTimer);
+            document.getElementById('floatingButtonsContainer').classList.remove('active');
+        });
+    };
+
+    async function loadDecapArticles() {
+        const statusEl = document.getElementById('cmsAdminStatus');
+        let baseList = [];
+
+        const cachedRaw = localStorage.getItem(POSTS_CACHE_KEY);
+        if (cachedRaw) {
+            try {
+                const cachedArr = JSON.parse(cachedRaw);
+                if (Array.isArray(cachedArr) && cachedArr.length > 0) {
+                    baseList = mergePostsLists(cachedArr, baseList);
+                }
+            } catch (e) {}
+        }
+
+        try {
+            const jsonRes = await fetch(`posts.json?v=${Date.now()}`);
+            if (jsonRes.ok) {
+                const jsonList = await jsonRes.json();
+                if (Array.isArray(jsonList) && jsonList.length > 0) {
+                    const hasLocalLock = Boolean(localStorage.getItem(LOCAL_POSTS_LOCK_KEY));
+                    baseList = mergePostsLists(jsonList, baseList, { preserveLocalFeatured: hasLocalLock });
+                }
+            }
+        } catch (e) {}
+
+        if (baseList.length > 0) {
+            applyRawPostsList(baseList, { syncFirebase: false });
+            if (statusEl) statusEl.innerText = `Đang hiển thị ${baseList.length} bài viết.`;
+        } else {
+            renderPostsPage(1);
+            if (statusEl) statusEl.innerText = "Sẵn sàng tạo hoặc chỉnh sửa bài viết.";
+        }
+    }
+
+    function cmsAutoSlugFromTitle() {
+        if (document.getElementById('cmsEditId').value) return;
+        document.getElementById('cmsPostSlug').value = slugify(document.getElementById('cmsPostTitle').value);
+    }
+
+    function cmsCleanImageField(el) {
+        el.value = cleanUrlTypo(el.value);
+    }
+
+    function cmsCompressImageFile(file, maxW, quality, done) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const scale = img.width > maxW ? maxW / img.width : 1;
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                done(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function cmsCompressThumbFile(input) {
+        if (!input.files || !input.files[0]) return;
+        cmsCompressImageFile(input.files[0], 900, 0.75, (dataUrl) => {
+            document.getElementById('cmsPostImage').value = dataUrl;
+            document.getElementById('cmsAdminStatus').innerText = "Đã chọn ảnh đại diện cho bài viết.";
+        });
+    }
+
+    function cmsInsertImageUrl() {
+        ensureCmsQuill();
+        const raw = prompt("Dán link ảnh vào đây:");
+        if (!raw || !cmsQuill) return;
+        const url = cleanUrlTypo(raw);
+        const range = cmsQuill.getSelection(true);
+        const idx = range ? range.index : cmsQuill.getLength();
+        cmsQuill.insertEmbed(idx, 'image', url);
+        cmsQuill.setSelection(idx + 1);
+    }
+
+    function cmsInsertCompressedBodyImage(input) {
+        ensureCmsQuill();
+        if (!input.files || !input.files[0] || !cmsQuill) return;
+        cmsCompressImageFile(input.files[0], 850, 0.72, (dataUrl) => {
+            const range = cmsQuill.getSelection(true);
+            const idx = range ? range.index : cmsQuill.getLength();
+            cmsQuill.insertEmbed(idx, 'image', dataUrl);
+            cmsQuill.setSelection(idx + 1);
+        });
+    }
+
+    function savePostInAdmin() {
+        ensureCmsQuill();
+        const title = cleanMarkdownArtifacts(document.getElementById('cmsPostTitle').value.trim());
+        const slugInput = document.getElementById('cmsPostSlug').value.trim();
+        const editId = document.getElementById('cmsEditId').value.trim();
+        const editDate = document.getElementById('cmsEditDate').value.trim();
+        const statusEl = document.getElementById('cmsAdminStatus');
+
+        if (!title) {
+            alert("Vui lòng nhập tiêu đề bài viết!");
+            return;
+        }
+
+        const nextList = [...rawPostsStore];
+        const existingIdx = findPostIndexInStore(nextList, editId || slugInput || title, title);
+        const existingPost = existingIdx > -1 ? nextList[existingIdx] : null;
+
+        const finalId = existingPost ? (existingPost.id || existingPost.slug || slugify(slugInput || title)) : slugify(slugInput || title);
+        const finalSlug = existingPost ? (existingPost.slug || shortenSlug(slugInput || title)) : shortenSlug(slugInput || title);
+        const today = new Date().toISOString().split('T')[0];
+
+        const imgEl = document.getElementById('cmsPostImage');
+        cmsCleanImageField(imgEl);
+        const isFeatured = Boolean(document.getElementById('cmsPostFeatured').checked);
+        const cleanBody = formatArticleHtml(cmsQuill ? cmsQuill.root.innerHTML : "");
+
+        const updatedItem = normalizePostItem({
+            ...(existingPost || {}),
+            id: finalId,
+            slug: finalSlug,
+            rawSlug: existingPost ? (existingPost.rawSlug || finalSlug) : finalSlug,
+            title: title,
+            date: editDate || (existingPost && existingPost.date) || today,
+            image: imgEl.value.trim(),
+            video: document.getElementById('cmsPostVideo').value.trim(),
+            description: cleanMarkdownArtifacts(document.getElementById('cmsPostDesc').value.trim()),
+            featured: isFeatured,
+            isFeatured: isFeatured,
+            status: (existingPost && existingPost.status) || 'published',
+            content: cleanBody
+        });
+
+        if (existingIdx > -1) {
+            nextList[existingIdx] = updatedItem;
+        } else {
+            nextList.unshift(updatedItem);
+        }
+
+        applyRawPostsList(nextList, { syncFirebase: false, markLocalEdit: true });
+        persistPostsToFirebase(nextList, (msg) => {
+            if (statusEl) statusEl.innerText = msg;
+        });
+        resetPostFormInAdmin();
+    }
+
+    function toggleFeaturedQuickInAdmin(id) {
+        const statusEl = document.getElementById('cmsAdminStatus');
+        const nextList = [...rawPostsStore];
+        const idx = findPostIndexInStore(nextList, id);
+        if (idx === -1) {
+            if (statusEl) statusEl.innerText = "⚠️ Không tìm thấy bài viết để đổi ghim.";
+            return;
+        }
+
+        const nextPin = !Boolean(nextList[idx].featured || nextList[idx].isFeatured);
+        nextList[idx] = {
+            ...nextList[idx],
+            featured: nextPin,
+            isFeatured: nextPin
         };
 
-        function saveSettings() {
-            localStorage.setItem('gh_token', document.getElementById('cfg-token').value.trim());
-            localStorage.setItem('gh_owner', document.getElementById('cfg-owner').value.trim());
-            localStorage.setItem('gh_repo', document.getElementById('cfg-repo').value.trim());
-            localStorage.setItem('gh_branch', document.getElementById('cfg-branch').value.trim());
-            localStorage.setItem('gh_folder', document.getElementById('cfg-folder').value.trim());
+        applyRawPostsList(nextList, { syncFirebase: false, markLocalEdit: true });
+        persistPostsToFirebase(nextList, (msg) => {
+            if (statusEl) {
+                statusEl.innerText = (nextPin ? "📌 Đã ghim lên đầu — " : "Đã gỡ ghim — ") + msg;
+            }
+        });
+    }
+
+    function editPostInAdmin(id) {
+        ensureCmsQuill();
+        const idx = findPostIndexInStore(rawPostsStore, id);
+        const p = idx > -1 ? rawPostsStore[idx] : null;
+        if (!p) {
+            alert("Không tìm thấy dữ liệu bài viết để sửa!");
+            return;
         }
 
-        async function testConnection() {
-            saveSettings();
-            let token = localStorage.getItem('gh_token');
-            let owner = localStorage.getItem('gh_owner');
-            let repo = localStorage.getItem('gh_repo');
-            let status = document.getElementById('settings-status');
-            if (!token) { status.className = "text-sm font-medium text-red-400"; status.innerText = "Vui lòng nhập Token!"; return; }
+        const storeKey = p.id || p.slug || p.rawSlug || "";
+        document.getElementById('cmsEditId').value = storeKey;
+        document.getElementById('cmsEditDate').value = p.date || "";
+        document.getElementById('cmsPostTitle').value = cleanMarkdownArtifacts(p.title || "");
+        document.getElementById('cmsPostSlug').value = p.slug || slugify(p.title || "");
+        document.getElementById('cmsPostImage').value = p.image || "";
+        document.getElementById('cmsPostVideo').value = p.video || "";
+        document.getElementById('cmsPostDesc').value = cleanMarkdownArtifacts(p.description || "");
+        document.getElementById('cmsPostFeatured').checked = Boolean(p.featured || p.isFeatured);
+        if (cmsQuill) {
+            const loadedHtml = formatArticleHtml(p.content || p.body || "");
+            cmsQuill.root.innerHTML = loadedHtml;
+            cmsUndoStack = [loadedHtml];
+        }
+        switchAdminSubTab('post');
+        const statusEl = document.getElementById('cmsAdminStatus');
+        if (statusEl) statusEl.innerText = `Đang sửa: "${p.title}" — chỉnh xong bấm Lưu Bài Viết.`;
+    }
 
-            status.className = "text-sm font-medium text-yellow-400";
-            status.innerText = "Đang kiểm tra kết nối...";
+    function deletePostInAdmin(id) {
+        if (!confirm("Xóa bài viết này khỏi danh sách?")) return;
+        const statusEl = document.getElementById('cmsAdminStatus');
+        const idx = findPostIndexInStore(rawPostsStore, id);
+        if (idx === -1) return;
+        const nextList = rawPostsStore.filter((_, i) => i !== idx);
+        applyRawPostsList(nextList, { syncFirebase: false, markLocalEdit: true });
+        persistPostsToFirebase(nextList, (msg) => {
+            if (statusEl) statusEl.innerText = "Đã xóa bài — " + msg;
+        });
+    }
 
-            try {
-                let res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: { 'Authorization': `token ${token}` } });
-                if (res.ok) {
-                    status.className = "text-sm font-medium text-green-400";
-                    status.innerText = "Kết nối GitHub thành công!";
+    function resetPostFormInAdmin() {
+        ensureCmsQuill();
+        document.getElementById('cmsEditId').value = "";
+        document.getElementById('cmsEditDate').value = "";
+        document.getElementById('cmsPostTitle').value = "";
+        document.getElementById('cmsPostSlug').value = "";
+        document.getElementById('cmsPostImage').value = "";
+        document.getElementById('cmsPostVideo').value = "";
+        document.getElementById('cmsPostDesc').value = "";
+        document.getElementById('cmsPostFeatured').checked = false;
+        if (cmsQuill) {
+            cmsQuill.root.innerHTML = "";
+            cmsUndoStack = [""];
+        }
+    }
+
+    function renderCmsPostsListInAdmin() {
+        const listBox = document.getElementById('cmsAdminPostsList');
+        const countEl = document.getElementById('cmsPostCount');
+        if (countEl) countEl.innerText = rawPostsStore.length;
+        if (!listBox) return;
+
+        if (!rawPostsStore.length) {
+            listBox.innerHTML = `<div style="font-size:11px; color:#777; padding:4px;">Chưa có bài viết nào.</div>`;
+            return;
+        }
+
+        listBox.innerHTML = rawPostsStore.map(p => {
+            const pid = encodeURIComponent(p.id || p.slug || p.rawSlug || "");
+            const pinned = Boolean(p.featured || p.isFeatured);
+            return `
+                <div class="cms-post-item">
+                    <span class="cms-post-title">${pinned ? '📌 ' : ''}${p.title || p.slug}</span>
+                    <span class="cms-item-btns">
+                        <button type="button" class="cms-mini-btn" style="background:#059669;" onclick="toggleFeaturedQuickInAdmin(decodeURIComponent('${pid}'))">Ghim</button>
+                        <button type="button" class="cms-mini-btn" style="background:#0066cc;" onclick="editPostInAdmin(decodeURIComponent('${pid}'))">Sửa</button>
+                        <button type="button" class="cms-mini-btn" style="background:#dc2626;" onclick="deletePostInAdmin(decodeURIComponent('${pid}'))">Xóa</button>
+                    </span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderPostsPage(page) {
+        currentPage = page;
+        const container = document.getElementById('postsContainer');
+        const pagination = document.getElementById('paginationContainer');
+        if (!container) return;
+
+        if (!allPosts || allPosts.length === 0) {
+            container.innerHTML = `<p style="text-align: center; color: #777; font-size: 12px;">Chưa có bài viết nào.</p>`;
+            if (pagination) pagination.innerHTML = "";
+            return;
+        }
+
+        const start = (page - 1) * postsPerPage;
+        const pageItems = allPosts.slice(start, start + postsPerPage);
+        let html = "";
+        pageItems.forEach((post) => {
+            let pinnedBadge = post.isFeatured ? `<span class="pinned-badge">📌</span>` : "";
+            html += `
+                <div class="post-card" onclick="viewSinglePost('${post.slug}')">
+                    ${pinnedBadge}
+                    <img src="${post.image || 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=100'}" alt="XENOW.VN">
+                    <div class="post-info">
+                        <h4>${post.title || 'Bài viết'}</h4>
+                        <p>${post.description || 'Xem chi tiết...'}</p>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        if (pagination) {
+            let totalPages = Math.ceil(allPosts.length / postsPerPage);
+            let pagHtml = "";
+            for (let i = 1; i <= totalPages; i++) {
+                pagHtml += `<button class="page-num ${i === page ? 'active' : ''}" onclick="renderPostsPage(${i})">${i}</button>`;
+            }
+            pagination.innerHTML = pagHtml;
+        }
+    }
+
+    function updateCornerButtonUI(mode) {
+        currentModalMode = mode;
+        const btn = document.getElementById('topCornerBtn');
+        if (!btn) return;
+        if (mode === 'post') {
+            btn.className = "close-modal-btn book-now-mode";
+            btn.innerHTML = "⚡ ĐẶT XE";
+        } else {
+            btn.className = "close-modal-btn";
+            btn.innerHTML = "✕";
+        }
+    }
+
+    function handleTopCornerClick() {
+        if (currentModalMode === 'post') {
+            closeSeoModal();
+            document.getElementById('bookingForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else { closeSeoModal(); }
+    }
+
+    function getYouTubeEmbedUrl(url) {
+        if (!url) return "";
+        let videoId = "";
+        if (url.includes('/shorts/')) videoId = url.split('/shorts/')[1].split('?')[0].split('/')[0];
+        else if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split('?')[0];
+        else if (url.includes('watch?v=')) videoId = url.split('watch?v=')[1].split('&')[0];
+        else if (url.includes('embed/')) videoId = url.split('embed/')[1].split('?')[0];
+        return videoId ? `https://www.youtube.com/embed/${videoId}` : "";
+    }
+
+    const SLUG_NOISE_PHRASES = [
+        "-nhap-km-hien-gia-tu-dong",
+        "-hien-gia-tu-dong",
+        "-nhap-km",
+        "-giai-phap-tu-xenowvn",
+        "-nhu-xe-nha-tai-xenowvn",
+        "-sang-trong-tiet-kiem-30",
+        "-dua-don-tan-noi"
+    ];
+    function shortenSlug(text) {
+        let s = slugify(text);
+        SLUG_NOISE_PHRASES.forEach(p => { s = s.replace(p, "-"); });
+        s = s.replace(/\-\-+/g, "-").replace(/^-+|-+$/g, "");
+        if (s.length > 75) {
+            let cut = s.slice(0, 75);
+            if (cut.includes("-")) cut = cut.slice(0, cut.lastIndexOf("-"));
+            s = cut.replace(/^-+|-+$/g, "") || s.slice(0, 75).replace(/^-+|-+$/g, "");
+        }
+        return s;
+    }
+    function getCleanPostPath(slug) {
+        const cleanSlug = shortenSlug(slug);
+        return cleanSlug ? `/${cleanSlug}/` : "/";
+    }
+
+    function viewSinglePost(slug) {
+        const post = allPosts.find(p => p.slug === slug || p.rawSlug === slug || encodeURIComponent(p.rawSlug) === slug);
+        if (!post) return;
+
+        const cleanPath = getCleanPostPath(post.slug);
+        const fullCleanUrl = "https://xenow.vn" + cleanPath;
+        try {
+            window.history.pushState({ postSlug: post.slug }, "", cleanPath);
+        } catch (e) {}
+
+        document.title = post.title + " - XENOW.VN";
+        document.getElementById('ogTitle').setAttribute('content', post.title);
+        document.getElementById('ogUrl').setAttribute('content', fullCleanUrl);
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute('href', fullCleanUrl);
+        if (post.image) document.getElementById('ogImage').setAttribute('content', post.image);
+        if (post.description) {
+            document.getElementById('ogDesc').setAttribute('content', post.description);
+            document.getElementById('metaDesc').setAttribute('content', post.description);
+        }
+
+        document.getElementById('introArticleView').style.display = 'none';
+        document.getElementById('postsListView').style.display = 'none';
+        document.getElementById('seoInfoModal').style.display = 'flex';
+        document.getElementById('singlePostView').style.display = 'block';
+        
+        document.getElementById('detailTitle').innerText = post.title;
+        document.getElementById('detailDate').innerText = post.date ? ("📅 Ngày đăng: " + post.date) : "";
+        const injected = injectVideoPlaceholders(formatArticleHtml(post.body), post.video);
+        document.getElementById('detailContent').innerHTML = injected.html;
+
+        let videoContainer = document.getElementById('detailVideoContainer');
+        if (injected.bottomEmbedUrl) {
+            videoContainer.innerHTML = buildVideoEmbedHtml(injected.bottomEmbedUrl);
+            videoContainer.style.display = 'block';
+        } else { videoContainer.innerHTML = ""; videoContainer.style.display = 'none'; }
+        updateCornerButtonUI('post');
+    }
+
+    function openIntroUrl() {
+        document.title = "Giới Thiệu Dịch Vụ - XENOW.VN";
+        document.getElementById('seoInfoModal').style.display = 'flex';
+        switchToIntro();
+    }
+
+    function openSeoModalAndList() {
+        document.title = "Danh Sách Bài Viết - XENOW.VN";
+        document.getElementById('seoInfoModal').style.display = 'flex';
+        switchToListPosts();
+    }
+
+    function checkUrlAndOpenPost() {
+        const urlParams = new URLSearchParams(window.location.search);
+        let slug = urlParams.get('p');
+        const cleanPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+        if (!slug && cleanPath && cleanPath !== 'index.html' && cleanPath !== 'index-3.html') {
+            const parts = cleanPath.split('/');
+            slug = decodeURIComponent(parts[parts.length - 1]);
+        }
+        if (slug === 'gioi-thieu') { openIntroUrl(); return; }
+        if (slug === 'bai-viet') { openSeoModalAndList(); return; }
+        if (slug && allPosts.length > 0) {
+            const targetShort = shortenSlug(slug);
+            const matchedPost = allPosts.find(p =>
+                p.slug === slug ||
+                p.rawSlug === slug ||
+                slugify(p.slug) === slugify(slug) ||
+                shortenSlug(p.slug) === targetShort
+            );
+            if (matchedPost) viewSinglePost(matchedPost.slug);
+        }
+    }
+
+    function backToList() {
+        try { window.history.pushState({}, "", "/"); } catch (e) {}
+        document.title = "Danh Sách Bài Viết - XENOW.VN";
+        document.getElementById('ogUrl').setAttribute('content', "https://xenow.vn/");
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute('href', "https://xenow.vn/");
+        document.getElementById('singlePostView').style.display = 'none';
+        document.getElementById('postsListView').style.display = 'block';
+        updateCornerButtonUI('list');
+    }
+
+    function switchToListPosts() {
+        document.getElementById('introArticleView').style.display = 'none';
+        document.getElementById('postsListView').style.display = 'block';
+        document.getElementById('singlePostView').style.display = 'none';
+        updateCornerButtonUI('list');
+    }
+
+    function switchToIntro() {
+        document.getElementById('postsListView').style.display = 'none';
+        document.getElementById('introArticleView').style.display = 'block';
+        document.getElementById('singlePostView').style.display = 'none';
+        updateCornerButtonUI('intro');
+    }
+
+    function closeSeoModal() {
+        try { window.history.pushState({}, "", "/"); } catch (e) {}
+        document.title = "XENOW.VN - Di Chuyển Tiết Kiệm";
+        document.getElementById('ogUrl').setAttribute('content', "https://xenow.vn/");
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute('href', "https://xenow.vn/");
+        document.getElementById('seoInfoModal').style.display = 'none';
+    }
+
+    function applyQuickRoute() {
+        const val = document.getElementById('quickRouteSelect').value;
+        if (val) {
+            const parts = val.split('|');
+            document.getElementById('distance').value = parts[0];
+            if (parts[1]) document.getElementById('pickupLocation').value = parts[1];
+            if (parts[2]) document.getElementById('dropoffLocation').value = parts[2];
+            calculatePrice();
+        }
+    }
+
+    function initRealtimeDatabase() {
+        if (!db) return;
+        const badge = document.getElementById('dbStatusBadge');
+        db.ref('.info/connected').on('value', (snap) => {
+            if (badge) {
+                if (snap.val() === true) {
+                    badge.className = "db-status online";
+                    badge.innerText = "🟢 Trạng thái: Đã kết nối Realtime Database";
                 } else {
-                    status.className = "text-sm font-medium text-red-400";
-                    status.innerText = "Lỗi kết nối: Sai Token hoặc sai tên kho!";
+                    badge.className = "db-status offline";
+                    badge.innerText = "⚡ Trạng thái: Đang dùng cấu hình cục bộ";
                 }
-            } catch (err) {
-                status.className = "text-sm font-medium text-red-400";
-                status.innerText = "Lỗi mạng!";
             }
-        }
-
-        async function loadArticlesList() {
-            saveSettings();
-            let token = localStorage.getItem('gh_token');
-            let owner = localStorage.getItem('gh_owner');
-            let repo = localStorage.getItem('gh_repo');
-            let branch = localStorage.getItem('gh_branch');
-            let folder = localStorage.getItem('gh_folder') || 'content';
-            let container = document.getElementById('articles-container');
-
-            if (!token) { container.innerHTML = "<p class='text-sm text-red-400'>Vui lòng nhập Token ở phần Cấu Hình trước!</p>"; return; }
-            container.innerHTML = "<p class='text-sm text-yellow-400'>Đang tải danh sách bài viết...</p>";
-
-            try {
-                let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${folder}?ref=${branch}`, { headers: { 'Authorization': `token ${token}` } });
-                if (!res.ok) throw new Error("Không thể đọc thư mục bài viết");
-
-                let files = await res.json();
-                let mdFiles = files.filter(f => f.name.endsWith('.md')).sort().reverse();
-                if (mdFiles.length === 0) { container.innerHTML = "<p class='text-sm text-slate-400'>Chưa có bài viết nào.</p>"; return; }
-
-                let html = '';
-                for (let file of mdFiles) {
-                    html += `
-                        <div class="flex justify-between items-center bg-slate-900 p-3 rounded-lg border border-slate-700 hover:border-blue-500 transition">
-                            <div class="truncate mr-3"><p class="text-sm font-semibold text-slate-200 truncate">${file.name}</p></div>
-                            <button onclick="editArticle('${file.path}', '${file.name}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded font-medium shrink-0 transition">✏️ Chỉnh Sửa</button>
-                        </div>
-                    `;
-                }
-                container.innerHTML = html;
-            } catch (err) {
-                container.innerHTML = `<p class='text-sm text-red-400'>Lỗi tải danh sách: ${err.message}</p>`;
+        });
+        db.ref('xenow_config').on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data) updateUIFromData(data);
+        });
+        db.ref('xenow_posts').on('value', (snapshot) => {
+            if (suppressFirebasePostsListener) return;
+            const val = snapshot.val();
+            if (!val) return;
+            const fbList = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+            if (fbList.length > 0) {
+                const hasLocalLock = Boolean(localStorage.getItem(LOCAL_POSTS_LOCK_KEY));
+                const merged = mergePostsLists(fbList, rawPostsStore, { preserveLocalFeatured: hasLocalLock });
+                applyRawPostsList(merged, { syncFirebase: false });
             }
+        });
+        db.ref('xenow_reviews').on('value', (snapshot) => {
+            renderDynamicReviews(snapshot.val());
+        });
+    }
+
+    function renderDynamicReviews(reviewsData) {
+        let container = document.getElementById('dynamicReviewsContainer');
+        if (!reviewsData) { container.innerHTML = ""; return; }
+        let html = "";
+        let keys = Object.keys(reviewsData).reverse();
+        keys.forEach(key => {
+            let r = reviewsData[key];
+            let stars = "★".repeat(parseInt(r.rating) || 5) + "☆".repeat(5 - (parseInt(r.rating) || 5));
+            let routeText = r.route ? ` (Khách đi ${r.route})` : "";
+            html += `<div class="testimonial-box"><div class="testimonial-stars">${stars}</div><p class="testimonial-text">"${r.comment}"</p><p class="testimonial-author">– ${r.author}${routeText}</p></div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function openReviewModal() { document.getElementById('reviewModal').style.display = 'flex'; }
+    function closeReviewModal() { document.getElementById('reviewModal').style.display = 'none'; }
+
+    function setRating(stars) {
+        document.getElementById('selectedStarCount').value = stars;
+        document.querySelectorAll('#starRatingSelect span').forEach((span, idx) => {
+            if (idx < stars) span.classList.add('selected');
+            else span.classList.remove('selected');
+        });
+    }
+
+    function submitReview() {
+        let author = document.getElementById('reviewAuthor').value.trim();
+        let route = document.getElementById('reviewRoute').value.trim();
+        let comment = document.getElementById('reviewComment').value.trim();
+        let rating = document.getElementById('selectedStarCount').value;
+
+        if (!author || !comment) { alert("Vui lòng điền tên và nội dung đánh giá!"); return; }
+        if (db) {
+            db.ref('xenow_reviews').push({
+                author,
+                route,
+                comment,
+                rating,
+                createdAt: new Date().toISOString()
+            }).then(() => {
+                alert("🎉 Cảm ơn bạn đã gửi đánh giá!");
+                document.getElementById('reviewAuthor').value = "";
+                document.getElementById('reviewRoute').value = "";
+                document.getElementById('reviewComment').value = "";
+                closeReviewModal();
+            });
         }
+    }
 
-        async function editArticle(path, filename) {
-            let token = localStorage.getItem('gh_token');
-            let owner = localStorage.getItem('gh_owner');
-            let repo = localStorage.getItem('gh_repo');
-            let branch = localStorage.getItem('gh_branch');
-            let statusEl = document.getElementById('create-status');
-
-            statusEl.className = "text-sm font-medium text-yellow-400";
-            statusEl.innerText = `Đang tải nội dung file ${filename}...`;
-
-            try {
-                let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}`, { headers: { 'Authorization': `token ${token}` } });
-                if (!res.ok) throw new Error("Không tải được nội dung file");
-
-                let fileData = await res.json();
-                let content = decodeURIComponent(escape(atob(fileData.content)));
-
-                let parts = content.split('---');
-                if (parts.length >= 3) {
-                    let frontmatter = parts[1];
-                    let bodyHtml = parts.slice(2).join('---').trim();
-
-                    let titleMatch = frontmatter.match(/title:\s*"([^"]*)"/);
-                    let imageMatch = frontmatter.match(/image:\s*"([^"]*)"/);
-                    let featuredMatch = frontmatter.match(/featured:\s*(true|false)/i);
-                    let descMatch = frontmatter.match(/description:\s*"([^"]*)"/);
-                    let kwMatch = frontmatter.match(/keywords:\s*"([^"]*)"/);
-                    let videoMatch = frontmatter.match(/video:\s*"([^"]*)"/);
-
-                    document.getElementById('post-title').value = titleMatch ? titleMatch[1] : '';
-                    document.getElementById('post-slug').value = filename.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
-                    
-                    let imgField = document.getElementById('post-image');
-                    imgField.value = imageMatch ? imageMatch[1] : '';
-                    cleanImageUrl(imgField);
-                    
-                    document.getElementById('post-video').value = videoMatch ? videoMatch[1] : '';
-                    document.getElementById('post-featured').checked = featuredMatch ? (featuredMatch[1].toLowerCase() === 'true') : false;
-                    document.getElementById('post-excerpt').value = descMatch ? descMatch[1] : '';
-                    document.getElementById('post-keywords').value = kwMatch ? kwMatch[1] : '';
-                    quill.root.innerHTML = bodyHtml;
-
-                    document.getElementById('edit-filename').value = filename;
-                    document.getElementById('form-heading').innerText = "✏️ Đang Chỉnh Sửa Bài Viết: " + filename;
-                    document.getElementById('btn-submit').innerText = "💾 Lưu Lại Thay Đổi";
-                    document.getElementById('btn-cancel-edit').classList.remove('hidden');
-
-                    statusEl.innerText = "";
-                    switchTab('create');
-                } else {
-                    throw new Error("Cấu trúc file Markdown không hợp lệ");
-                }
-            } catch (err) {
-                statusEl.className = "text-sm font-medium text-red-400";
-                statusEl.innerText = "Lỗi tải bài viết: " + err.message;
+    function toggleSnowEffect(status) {
+        let existingFlakes = document.querySelectorAll('.snowflake');
+        if (status === 'on' && existingFlakes.length === 0) {
+            const flakeIcons = ['❄', '❅', '❆', '•'];
+            for (let i = 0; i < 15; i++) {
+                let flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.innerHTML = flakeIcons[Math.floor(Math.random() * flakeIcons.length)];
+                flake.style.left = `${Math.random() * 100}vw`;
+                flake.style.animationDelay = `${Math.random() * 10}s, ${Math.random() * 5}s`;
+                flake.style.animationDuration = `${7 + Math.random() * 8}s, 3s`;
+                flake.style.fontSize = `${10 + Math.random() * 14}px`;
+                flake.style.opacity = Math.random() * 0.7 + 0.3;
+                document.body.appendChild(flake);
             }
+        } else if (status === 'off') {
+            existingFlakes.forEach(f => f.remove());
+        }
+    }
+
+    function updateUIFromData(data) {
+        if (data.theme) {
+            applyThemeInstant(data.theme);
+            document.getElementById('selectedThemeValue').value = data.theme;
+            localStorage.setItem('cfg_theme', data.theme);
+        }
+        let snowStatus = data.snowEffect || 'off';
+        document.getElementById('adminSnowEffect').value = snowStatus;
+        toggleSnowEffect(snowStatus);
+
+        const activeEl = document.activeElement;
+        const defaultDisc = data.discount !== undefined ? data.discount : 30;
+        if (data.baseFare !== undefined && activeEl.id !== 'adminBaseFare') document.getElementById('adminBaseFare').value = data.baseFare;
+        if (data.rate7 !== undefined && activeEl.id !== 'adminRate7') document.getElementById('adminRate7').value = data.rate7;
+        if (data.rate4 !== undefined && activeEl.id !== 'adminRate4') document.getElementById('adminRate4').value = data.rate4;
+        if (data.discount !== undefined && activeEl.id !== 'adminDiscount') document.getElementById('adminDiscount').value = data.discount;
+        if (activeEl.id !== 'adminDiscount1N2D') {
+            document.getElementById('adminDiscount1N2D').value = (data.discount1N2D !== undefined) ? data.discount1N2D : defaultDisc;
+        }
+        if (activeEl.id !== 'adminDiscount2N3D') {
+            document.getElementById('adminDiscount2N3D').value = (data.discount2N3D !== undefined) ? data.discount2N3D : defaultDisc;
+        }
+        if (data.package1 !== undefined && activeEl.id !== 'adminPackage1') document.getElementById('adminPackage1').value = data.package1;
+        if (data.package2 !== undefined && activeEl.id !== 'adminPackage2') document.getElementById('adminPackage2').value = data.package2;
+        
+        let phone = data.phone || "0917918586";
+        if (activeEl.id !== 'adminPhoneInput') document.getElementById('adminPhoneInput').value = phone;
+        document.getElementById('mainHotlineText').innerText = phone;
+        document.getElementById('floatingCallLink').href = `tel:${phone}`;
+        document.getElementById('floatingZaloLink').href = `https://zalo.me/${phone}`;
+
+        let marquee = data.marquee || "🛡️ An toàn &nbsp;|&nbsp; ✨ Xe thơm sạch &nbsp;|&nbsp; 💰 Tiết kiệm 30% &nbsp;|&nbsp; ⏰ Đúng giờ 24/7";
+        if (activeEl.id !== 'adminMarqueeText') document.getElementById('adminMarqueeText').value = marquee;
+        document.getElementById('marqueeText').innerHTML = marquee;
+
+        for(let i=1; i<=5; i++) {
+            if (data['img' + i]) { document.getElementById('adminImg' + i).value = data['img' + i]; document.getElementById('slideImg' + i).src = data['img' + i]; }
+            if (data['cap' + i]) { document.getElementById('adminCap' + i).value = data['cap' + i]; document.getElementById('caption' + i).innerText = data['cap' + i]; }
+        }
+        if (data.admin_password) localStorage.setItem('admin_password', data.admin_password);
+        calculatePrice();
+    }
+
+    function applyThemeInstant(themeName) {
+        document.body.className = themeName;
+        let bgCode = "linear-gradient(135deg, #0f4c81 0%, #1b262c 100%)";
+        if (themeName === 'eco-green') bgCode = "linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%)";
+        if (themeName === 'modern-gray') bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+        let instantStyle = document.getElementById('instant-theme-style');
+        if (instantStyle) instantStyle.innerHTML = `body { background: ${bgCode} !important; }`;
+    }
+
+    function calculatePrice() {
+        let carType = parseInt(document.getElementById('carType').value);
+        let tripType = parseInt(document.getElementById('tripType').value);
+        let rawDistance = document.getElementById('distance').value.trim();
+        let distance = parseFloat(rawDistance);
+        let baseFare = parseFloat(document.getElementById('adminBaseFare').value) || 0;
+        let rate7 = parseFloat(document.getElementById('adminRate7').value) || 0;
+        let rate4 = parseFloat(document.getElementById('adminRate4').value) || 0;
+        let discountPercent = parseFloat(document.getElementById('adminDiscount').value) || 0;
+        let discount1N2D = parseFloat(document.getElementById('adminDiscount1N2D').value);
+        if (isNaN(discount1N2D)) discount1N2D = discountPercent;
+        let discount2N3D = parseFloat(document.getElementById('adminDiscount2N3D').value);
+        if (isNaN(discount2N3D)) discount2N3D = discountPercent;
+        let pkg1Fee = parseFloat(document.getElementById('adminPackage1').value) || 0;
+        let pkg2Fee = parseFloat(document.getElementById('adminPackage2').value) || 0;
+
+        let distanceLabel = document.getElementById('distanceLabel');
+        if (tripType === 2 || tripType === 3 || tripType === 4) {
+            distanceLabel.innerText = "Quãng đường 1 chiều (Km)";
+        } else {
+            distanceLabel.innerText = "Quãng đường dự kiến (Km)";
         }
 
-        function resetForm() {
-            document.getElementById('edit-filename').value = '';
-            document.getElementById('post-title').value = '';
-            document.getElementById('post-slug').value = '';
-            document.getElementById('post-image').value = '';
-            document.getElementById('post-video').value = '';
-            document.getElementById('post-featured').checked = false;
-            document.getElementById('post-excerpt').value = '';
-            document.getElementById('post-keywords').value = '';
-            quill.root.innerHTML = '';
-
-            document.getElementById('form-heading').innerText = "✍️ Soạn và Đăng Bài Viết Mới";
-            document.getElementById('btn-submit').innerText = "🚀 Đăng Bài Lên GitHub";
-            document.getElementById('btn-cancel-edit').classList.add('hidden');
-            document.getElementById('create-status').innerText = "";
+        if (rawDistance === "" || isNaN(distance) || distance <= 0) {
+            document.getElementById('totalPrice').innerText = (baseFare > 0 ? baseFare.toLocaleString('vi-VN') : "0") + " VNĐ";
+            document.getElementById('priceNote').innerHTML = "* Giá cước áp dụng chiều đi/về tiêu chuẩn. Chưa bao gồm phí BOT.";
+            return;
         }
 
-        async function uploadThumbnail(input) {
-            if (!input.files || !input.files[0]) return;
-            let file = input.files[0];
-            let token = localStorage.getItem('gh_token');
-            let owner = localStorage.getItem('gh_owner');
-            let repo = localStorage.getItem('gh_repo');
-            let branch = localStorage.getItem('gh_branch');
-            let statusEl = document.getElementById('create-status');
+        let ratePerKm = (carType === 7) ? rate7 : rate4;
+        let calculatedPrice = distance * ratePerKm;
+        let basePrice = (calculatedPrice < baseFare) ? baseFare : calculatedPrice;
 
-            if (!token) { switchTab('settings'); alert("Vui lòng nhập Token GitHub trước!"); return; }
+        let finalPrice = basePrice;
+        let noteHTML = "* Giá cước áp dụng chiều đi/về tiêu chuẩn. Chưa bao gồm phí BOT.";
 
-            statusEl.className = "text-sm font-medium text-yellow-400";
-            statusEl.innerText = "Đang tải ảnh đại diện lên GitHub...";
-
-            let reader = new FileReader();
-            reader.onload = async function(e) {
-                let base64Content = e.target.result.split(',')[1];
-                let timestamp = Date.now();
-                let cleanFileName = file.name.toLowerCase().replace(/[^a-z0-9.]/g, '-');
-                let path = `public/images/uploads/${timestamp}-${cleanFileName}`;
-
-                try {
-                    let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-                        method: 'PUT',
-                        headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ message: `Admin: Upload thumbnail ${cleanFileName}`, content: base64Content, branch: branch })
-                    });
-
-                    if (res.ok) {
-                        let imagePath = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}`;
-                        document.getElementById('post-image').value = imagePath;
-                        statusEl.className = "text-sm font-medium text-green-400";
-                        statusEl.innerText = "🎉 Tải ảnh đại diện thành công!";
-                    } else {
-                        let errJson = await res.json();
-                        statusEl.className = "text-sm font-medium text-red-400";
-                        statusEl.innerText = "Lỗi tải ảnh: " + (errJson.message || '');
-                    }
-                } catch (err) {
-                    statusEl.className = "text-sm font-medium text-red-400";
-                    statusEl.innerText = "Lỗi kết nối khi tải ảnh.";
-                }
-            };
-            reader.readAsDataURL(file);
+        if (tripType === 2) {
+            let returnDiscount = basePrice * (discountPercent / 100);
+            finalPrice = Math.round(basePrice + (basePrice - returnDiscount));
+            noteHTML = `* Đã tính 2 chiều, giảm ${discountPercent}% chiều về.`;
+        } else if (tripType === 3) {
+            let returnDiscount1N2D = basePrice * (discount1N2D / 100);
+            finalPrice = Math.round(basePrice + (basePrice - returnDiscount1N2D) + pkg1Fee);
+            noteHTML = `* Đã tính 2 chiều (giảm ${discount1N2D}% chiều về) + gói 1 đêm 2 ngày (+${pkg1Fee.toLocaleString('vi-VN')} VNĐ).`;
+        } else if (tripType === 4) {
+            let returnDiscount2N3D = basePrice * (discount2N3D / 100);
+            finalPrice = Math.round(basePrice + (basePrice - returnDiscount2N3D) + pkg2Fee);
+            noteHTML = `* Đã tính 2 chiều (giảm ${discount2N3D}% chiều về) + gói 2 đêm 3 ngày (+${pkg2Fee.toLocaleString('vi-VN')} VNĐ).`;
         }
 
-        async function publishPost() {
-            saveSettings();
-            let token = localStorage.getItem('gh_token');
-            let owner = localStorage.getItem('gh_owner');
-            let repo = localStorage.getItem('gh_repo');
-            let branch = localStorage.getItem('gh_branch');
-            let folder = localStorage.getItem('gh_folder').trim();
-            
-            let title = document.getElementById('post-title').value.trim();
-            let slug = document.getElementById('post-slug').value.trim();
-            let imageField = document.getElementById('post-image');
-            cleanImageUrl(imageField);
-            let image = imageField.value.trim();
-            let video = document.getElementById('post-video').value.trim();
+        document.getElementById('totalPrice').innerText = finalPrice.toLocaleString('vi-VN') + " VNĐ";
+        document.getElementById('priceNote').innerHTML = noteHTML;
+    }
 
-            let featured = document.getElementById('post-featured').checked;
-            let excerpt = document.getElementById('post-excerpt').value.trim();
-            let keywords = document.getElementById('post-keywords').value.trim();
-            let htmlContent = quill.root.innerHTML;
-            let editingFile = document.getElementById('edit-filename').value;
-            let statusEl = document.getElementById('create-status');
-
-            if (!token) { switchTab('settings'); alert("Vui lòng nhập Token GitHub!"); return; }
-            if (!title || !slug) { statusEl.className = "text-sm font-medium text-red-400"; statusEl.innerText = "Vui lòng điền tiêu đề và slug!"; return; }
-
-            statusEl.className = "text-sm font-medium text-yellow-400";
-            statusEl.innerText = "Đang lưu bài viết lên GitHub...";
-
-            let dateStr = new Date().toISOString().split('T')[0];
-            let filename = editingFile ? editingFile : `${dateStr}-${slug}.md`;
-            let path = `${folder}/${filename}`;
-
-            let fileContent = `---
-title: "${title}"
-date: "${dateStr}"
-image: "${image}"
-video: "${video}"
-featured: ${featured}
-description: "${excerpt}"
-keywords: "${keywords}"
----
-
-${htmlContent}`;
-
-            let contentEncoded = btoa(unescape(encodeURIComponent(fileContent)));
-
-            try {
-                let sha = '';
-                let checkRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}`, { headers: { 'Authorization': `token ${token}` } });
-                if (checkRes.ok) {
-                    let fileData = await checkRes.json();
-                    sha = fileData.sha;
-                }
-
-                let bodyData = { message: `Admin: Update/Create post ${filename}`, content: contentEncoded, branch: branch };
-                if (sha) bodyData.sha = sha;
-
-                let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-                    method: 'PUT',
-                    headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify(bodyData)
-                });
-
-                if (res.ok) {
-                    statusEl.className = "text-sm font-medium text-green-400";
-                    statusEl.innerText = "🎉 Cập nhật bài viết thành công!";
-                    if (!editingFile) resetForm();
-                } else {
-                    let errJson = await res.json();
-                    statusEl.className = "text-sm font-medium text-red-400";
-                    statusEl.innerText = "Lỗi từ GitHub: " + (errJson.message || '');
-                }
-            } catch (err) {
-                statusEl.className = "text-sm font-medium text-red-400";
-                statusEl.innerText = "Lỗi kết nối mạng: " + err.message;
-            }
+    function toggleAdmin() {
+        let pass = prompt("Nhập mật khẩu quản trị:");
+        if (pass === null) return;
+        let validPass = localStorage.getItem('admin_password') || "123456";
+        if (pass === validPass) {
+            let panel = document.getElementById('adminPanel');
+            let willOpen = (panel.style.display !== 'block');
+            panel.style.display = willOpen ? 'block' : 'none';
+            if (willOpen) switchAdminSubTab('post');
+        } else {
+            alert("Mật khẩu sai!");
         }
-    </script>
+    }
+
+    function saveAdminConfig() {
+        let currentTheme = document.getElementById('selectedThemeValue').value;
+        let snowStatus = document.getElementById('adminSnowEffect').value;
+        let discVal = parseFloat(document.getElementById('adminDiscount').value) || 0;
+        let disc1N2DVal = parseFloat(document.getElementById('adminDiscount1N2D').value);
+        if (isNaN(disc1N2DVal)) disc1N2DVal = discVal;
+        let disc2N3DVal = parseFloat(document.getElementById('adminDiscount2N3D').value);
+        if (isNaN(disc2N3DVal)) disc2N3DVal = discVal;
+
+        let configData = {
+            theme: currentTheme,
+            snowEffect: snowStatus,
+            baseFare: parseFloat(document.getElementById('adminBaseFare').value) || 0,
+            rate7: parseFloat(document.getElementById('adminRate7').value) || 0,
+            rate4: parseFloat(document.getElementById('adminRate4').value) || 0,
+            discount: discVal,
+            discount1N2D: disc1N2DVal,
+            discount2N3D: disc2N3DVal,
+            package1: parseFloat(document.getElementById('adminPackage1').value) || 0,
+            package2: parseFloat(document.getElementById('adminPackage2').value) || 0,
+            phone: document.getElementById('adminPhoneInput').value.trim(),
+            marquee: document.getElementById('adminMarqueeText').value.trim(),
+            updatedAt: new Date().toISOString()
+        };
+
+        for(let i=1; i<=5; i++) {
+            configData['img' + i] = document.getElementById('adminImg' + i).value.trim();
+            configData['cap' + i] = document.getElementById('adminCap' + i).value.trim();
+        }
+        let newPass = document.getElementById('adminNewPassword').value.trim();
+        configData.admin_password = newPass ? newPass : (localStorage.getItem('admin_password') || "123456");
+
+        applyThemeInstant(currentTheme);
+        localStorage.setItem('cfg_theme', currentTheme);
+        toggleSnowEffect(snowStatus);
+        localStorage.setItem('cfg_snow', snowStatus);
+        calculatePrice();
+
+        if (db) {
+            db.ref('xenow_config').set(configData).then(() => { alert("☁️ ĐÃ LƯU & ĐỒNG BỘ THÀNH CÔNG!"); });
+        }
+        document.getElementById('adminNewPassword').value = "";
+        document.getElementById('adminPanel').style.display = 'none';
+    }
+
+    function loadSavedConfig() {
+        let theme = localStorage.getItem('cfg_theme') || 'tech-blue';
+        applyThemeInstant(theme);
+        document.getElementById('selectedThemeValue').value = theme;
+        let snowStatus = localStorage.getItem('cfg_snow') || 'off';
+        document.getElementById('adminSnowEffect').value = snowStatus;
+        toggleSnowEffect(snowStatus);
+    }
+
+    function selectTheme(t) {
+        document.getElementById('selectedThemeValue').value = t;
+        applyThemeInstant(t);
+        localStorage.setItem('cfg_theme', t);
+    }
+
+    function toggleFloatingMenu(event) {
+        event.stopPropagation();
+        let container = document.getElementById('floatingButtonsContainer');
+        container.classList.toggle('active');
+        if (autoCloseTimer) clearTimeout(autoCloseTimer);
+        if (container.classList.contains('active')) {
+            autoCloseTimer = setTimeout(() => { container.classList.remove('active'); }, 5000);
+        }
+    }
+
+    function autoCloseMenu() {
+        if (autoCloseTimer) clearTimeout(autoCloseTimer);
+        document.getElementById('floatingButtonsContainer').classList.remove('active');
+    }
+
+    function submitBooking() {
+        let name = document.getElementById('customerName').value.trim();
+        let phone = document.getElementById('customerPhone').value.trim();
+        let pickup = document.getElementById('pickupLocation').value.trim();
+        let dropoff = document.getElementById('dropoffLocation').value.trim();
+        let time = document.getElementById('pickupTime').value.trim();
+        let date = document.getElementById('pickupDate').value.trim();
+        let distance = document.getElementById('distance').value.trim();
+        let currentPhone = (document.getElementById('adminPhoneInput').value.trim() || "0917918586").replace(/\s+/g, '');
+
+        const hasRouteOrKm = Boolean(pickup || dropoff || (distance && parseFloat(distance) > 0));
+        if (!name && !phone && !hasRouteOrKm) {
+            alert("Quý khách vui lòng nhập Tên, Số điện thoại và chọn tuyến đường hoặc nhập Điểm đón, Điểm đến, số Km trước khi gửi yêu cầu đặt xe.");
+            document.getElementById('customerName').focus();
+            return;
+        }
+        if (!name) {
+            alert("Vui lòng nhập Tên quý khách hàng!");
+            document.getElementById('customerName').focus();
+            return;
+        }
+        if (!phone) {
+            alert("Vui lòng nhập Số điện thoại liên hệ!");
+            document.getElementById('customerPhone').focus();
+            return;
+        }
+        if (!pickup || !dropoff || !distance || parseFloat(distance) <= 0) {
+            alert("Vui lòng chọn tuyến đường nhanh hoặc điền đủ Điểm đón, Điểm đến và Km!");
+            if (!pickup) document.getElementById('pickupLocation').focus();
+            else if (!dropoff) document.getElementById('dropoffLocation').focus();
+            else document.getElementById('distance').focus();
+            return;
+        }
+
+        let carTypeText = document.getElementById('carType').value === '7' ? "Xe 7 Chỗ" : "Xe 4 Chỗ";
+        let tripTypeSelect = document.getElementById('tripType');
+        let tripTypeText = tripTypeSelect.options[tripTypeSelect.selectedIndex].text;
+        let priceText = document.getElementById('totalPrice').innerText;
+
+        let message = `🚗 YÊU CẦU ĐẶT XE XENOW.VN\n\n` +
+                    `• Loại xe: ${carTypeText}\n` +
+                    `• Hình thức: ${tripTypeText}\n` +
+                    `• Khách hàng: ${name}\n` +
+                    `• SĐT: ${phone}\n` +
+                    `• Đón: ${pickup}\n` +
+                    `• Đến: ${dropoff}\n` +
+                    `• Thời gian: ${time} - Ngày ${date}\n` +
+                    `• Quãng đường: ${distance} Km\n` +
+                    `• Dự kiến: ${priceText}\n\n` +
+                    `Nhờ nhà xe xác nhận giúp nhé!`;
+
+        if (WEB_APP_URL) {
+            let params = new URLSearchParams({ carType: carTypeText, tripType: tripTypeText, customerName: name, customerPhone: phone, pickupLocation: pickup, dropoffLocation: dropoff, pickupTime: time, pickupDate: date, distance: distance, totalPrice: priceText });
+            let sendBeacon = new Image();
+            sendBeacon.src = WEB_APP_URL + "?" + params.toString();
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(message).catch(() => {});
+        }
+
+        let zaloDirectUrl = `https://zalo.me/${currentPhone}?text=${encodeURIComponent(message)}`;
+        document.getElementById('successZaloLink').href = zaloDirectUrl;
+        document.getElementById('successCallLink').href = `tel:${currentPhone}`;
+        document.getElementById('bookingForm').style.display = 'none';
+        document.getElementById('successBox').style.display = 'block';
+
+        window.location.href = zaloDirectUrl;
+    }
+
+    function resetBookingForm() {
+        document.getElementById('successBox').style.display = 'none';
+        document.getElementById('bookingForm').style.display = 'block';
+    }
+</script>
 </body>
 </html>
