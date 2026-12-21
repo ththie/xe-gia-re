@@ -125,6 +125,30 @@ h1#detailTitle {
 #detailContent p {
     margin: 0 0 8px 0;
 }
+#detailContent p.img-caption,
+#detailContent p.ql-img-caption,
+#detailContent figcaption,
+#detailContent .caption-xs,
+#detailContent .caption-sm,
+#detailContent .caption-md {
+    font-style: italic;
+    color: #64748b;
+    text-align: center !important;
+    line-height: 1.4;
+    margin: -4px 0 12px 0 !important;
+}
+#detailContent p.img-caption,
+#detailContent p.ql-img-caption,
+#detailContent figcaption,
+#detailContent .caption-sm {
+    font-size: 13px !important;
+}
+#detailContent .caption-xs {
+    font-size: 12px !important;
+}
+#detailContent .caption-md {
+    font-size: 14.5px !important;
+}
 #detailContent img {
     width: 100% !important;
     max-width: 100% !important;
@@ -415,38 +439,72 @@ def polish_article_seo_html(content_html: str, title_text: str) -> str:
             return re.sub(r'\balt\s*=\s*(["\']).*?\1', f'alt="{safe_alt}"', tag, count=1, flags=re.IGNORECASE)
         return tag[:-1] + f' alt="{safe_alt}">'
 
+    cleaned = re.sub(r"<strong>\s*</strong>", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"<p><strong>([^<]{8,90})</strong></p>",
+        lambda m: m.group(0) if re.search(r"[.!?]$", m.group(1).strip()) else f"<h2>{m.group(1).strip()}</h2>",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    def _upgrade_caption(match: re.Match) -> str:
+        img_block, p_attrs, inner = match.group(1), match.group(2), match.group(3)
+        plain = re.sub(r"<[^>]+>", "", inner).strip()
+        if plain and len(plain) <= 105 and not re.search(r"[.!?]$", plain):
+            if "img-caption" not in p_attrs:
+                p_attrs = re.sub(r'class="', 'class="img-caption ', p_attrs, count=1)
+        return f"{img_block}<p{p_attrs}>{inner}</p>"
+    cleaned = re.sub(
+        r'(<p[^>]*>\s*<img\b[^>]*>\s*</p>)\s*<p([^>]*class="[^"]*ql-align-center[^"]*"[^>]*)>([\s\S]*?)</p>',
+        _upgrade_caption,
+        cleaned,
+        flags=re.IGNORECASE,
+    )
     return re.sub(r"<img\b[^>]*>", _fix_img_alt, cleaned, flags=re.IGNORECASE)
 
 
 def build_post_schema_script(post: dict, raw_title: str, desc_raw: str, canonical: str) -> str:
     published = post.get("date") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     modified = post.get("updatedAt") or post.get("dateModified") or published
+    graph = [
+        {
+            "@type": "Article",
+            "headline": raw_title,
+            "description": desc_raw[:160],
+            "image": [post.get("image") or DEFAULT_IMAGE],
+            "datePublished": published,
+            "dateModified": modified,
+            "author": {"@type": "Person", "name": "Trần Hưng Thiên"},
+            "publisher": {
+                "@type": "Organization",
+                "name": "XENOW.VN - Dịch Vụ Di Chuyển Tiết Kiệm",
+                "url": BASE_URL,
+            },
+            "mainEntityOfPage": canonical,
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": f"{BASE_URL}/"},
+                {"@type": "ListItem", "position": 2, "name": raw_title, "item": canonical},
+            ],
+        },
+    ]
+    video_url = (post.get("video") or "").strip()
+    content_blob = str(post.get("content") or post.get("body") or "")
+    yt_match = re.search(r"(?:youtu\.be/|youtube\.com/(?:watch\?v=|shorts/|embed/))([a-zA-Z0-9_-]{11})", video_url or content_blob)
+    if yt_match:
+        vid = yt_match.group(1)
+        graph.append({
+            "@type": "VideoObject",
+            "name": raw_title,
+            "description": desc_raw[:160],
+            "thumbnailUrl": [post.get("image") or f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"],
+            "uploadDate": published,
+            "embedUrl": f"https://www.youtube.com/embed/{vid}",
+        })
     schema_obj = {
         "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "Article",
-                "headline": raw_title,
-                "description": desc_raw[:160],
-                "image": [post.get("image") or DEFAULT_IMAGE],
-                "datePublished": published,
-                "dateModified": modified,
-                "author": {"@type": "Person", "name": "Trần Hưng Thiên"},
-                "publisher": {
-                    "@type": "Organization",
-                    "name": "XENOW.VN - Dịch Vụ Di Chuyển Tiết Kiệm",
-                    "url": BASE_URL,
-                },
-                "mainEntityOfPage": canonical,
-            },
-            {
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": f"{BASE_URL}/"},
-                    {"@type": "ListItem", "position": 2, "name": raw_title, "item": canonical},
-                ],
-            },
-        ],
+        "@graph": graph,
     }
     schema_json = json.dumps(schema_obj, ensure_ascii=False).replace("</", "<\\/")
     return f'<script type="application/ld+json">{schema_json}</script>'
