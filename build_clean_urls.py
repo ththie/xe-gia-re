@@ -12,6 +12,9 @@ PHONE_DISPLAY = "0917 918 586"
 PHONE_RAW = "0917918586"
 MAX_SLUG_LEN = 75
 
+THEME_COLOR = "#cbd5e1"
+BG_GRADIENT = "linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%)"
+
 NOISE_PHRASES = [
     "-nhap-km-hien-gia-tu-dong",
     "-hien-gia-tu-dong",
@@ -22,62 +25,57 @@ NOISE_PHRASES = [
     "-dua-don-tan-noi",
 ]
 
-STANDALONE_POST_CSS = """
-html, body {
+STANDALONE_POST_CSS = f"""
+html, body {{
     overflow-x: hidden !important;
     max-width: 100% !important;
     box-sizing: border-box;
-}
-*, *::before, *::after {
+}}
+*, *::before, *::after {{
     box-sizing: border-box;
-}
-body {
+}}
+body,
+body.tech-blue,
+body.eco-green,
+body.modern-gray {{
     font-family: Arial, sans-serif;
     margin: 0;
     padding: 12px;
     min-height: 100vh;
-    background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%);
+    background: {BG_GRADIENT} !important;
     color: #333;
-}
-body.tech-blue {
-    background: linear-gradient(135deg, #0f4c81 0%, #1b262c 100%) !important;
-}
-body.eco-green {
-    background: linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%) !important;
-}
-body.modern-gray {
-    background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important;
-}
-.post-content a, .article-brand-footer a { color: #0d6efd; text-decoration: underline; }
-.post-page-shell {
+}}
+.post-content a, .article-brand-footer a {{ color: #0d6efd; text-decoration: underline; }}
+.post-page-shell {{
     width: 100%;
     max-width: 720px;
     margin: 10px auto 30px auto;
     background: #fff;
     border-radius: 12px;
     padding: 18px 16px 24px 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+    border: 1px solid rgba(148, 163, 184, 0.35);
     overflow-wrap: anywhere;
     word-break: break-word;
-}
-.post-top-actions {
+}}
+.post-top-actions {{
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
     margin-bottom: 14px;
-}
-.btn-home-link {
-    background: #e2e8f0;
-    color: #0f172a;
+}}
+.btn-home-link {{
+    background: #475569;
+    color: #fff;
     text-decoration: none;
     padding: 7px 12px;
     border-radius: 8px;
     font-weight: bold;
     font-size: 12.5px;
-}
-.btn-book-link {
+}}
+.btn-book-link {{
     background: linear-gradient(135deg, #ff9800, #f57c00);
     color: #fff;
     text-decoration: none;
@@ -85,72 +83,72 @@ body.modern-gray {
     border-radius: 16px;
     font-weight: bold;
     font-size: 12px;
-}
-h1#detailTitle {
+}}
+h1#detailTitle {{
     color: #0066cc;
     font-size: 18px;
     line-height: 1.35;
     margin: 6px 0 4px 0;
     text-align: center;
-}
-.single-post-view {
+}}
+.single-post-view {{
     display: block !important;
-}
-.back-to-list-btn {
+}}
+.back-to-list-btn {{
     display: none;
-}
-#detailContent, #detailContent p, #detailContent div, #detailContent a {
+}}
+#detailContent, #detailContent p, #detailContent div, #detailContent a {{
     max-width: 100% !important;
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
     line-height: 1.38;
-}
+}}
 #detailContent .ql-align-center,
 #detailContent p.ql-align-center,
 #detailContent h1.ql-align-center,
 #detailContent h2.ql-align-center,
 #detailContent h3.ql-align-center,
-#detailContent div.ql-align-center {
+#detailContent div.ql-align-center {{
     text-align: center !important;
-}
+}}
 #detailContent .ql-align-right,
 #detailContent p.ql-align-right,
-#detailContent div.ql-align-right {
+#detailContent div.ql-align-right {{
     text-align: right !important;
-}
+}}
 #detailContent .ql-align-justify,
 #detailContent p.ql-align-justify,
-#detailContent div.ql-align-justify {
+#detailContent div.ql-align-justify {{
     text-align: justify !important;
-}
-#detailContent p {
+}}
+#detailContent p {{
     margin: 0 0 4px 0;
-}
+}}
 #detailContent p.img-caption,
 #detailContent p.ql-img-caption,
 #detailContent figcaption,
 #detailContent .caption-xs,
 #detailContent .caption-sm,
-#detailContent .caption-md {
+#detailContent .caption-md {{
     font-style: italic;
     color: #64748b;
     text-align: center !important;
     line-height: 1.4;
     margin: -4px 0 8px 0 !important;
-}
+}}
 #detailContent p.img-caption,
 #detailContent p.ql-img-caption,
 #detailContent figcaption,
-#detailContent .caption-sm {
+#detailContent .caption-sm {{
     font-size: 13px !important;
-}
-#detailContent .caption-xs {
+}}
+#detailContent .caption-xs {{
     font-size: 12px !important;
-}
-#detailContent .caption-md {
+}}
+#detailContent .caption-md {{
     font-size: 14.5px !important;
-}
-#detailContent img {
+}}
+#detailContent img {{
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
@@ -159,26 +157,26 @@ h1#detailTitle {
     border-radius: 8px;
     margin: 12px 0 !important;
     display: block !important;
-}
-.article-video-box {
+}}
+.article-video-box {{
     margin: 16px 0;
     width: 100%;
     max-width: 100%;
     border-radius: 8px;
     overflow: hidden;
     background: #000;
-}
-.article-video-box iframe {
+}}
+.article-video-box iframe {{
     width: 100% !important;
     max-width: 100% !important;
     height: 260px;
     border: 0;
     display: block;
-}
-@media (min-width: 500px) {
-    .article-video-box iframe { height: 380px; }
-}
-.article-brand-footer {
+}}
+@media (min-width: 500px) {{
+    .article-video-box iframe {{ height: 380px; }}
+}}
+.article-brand-footer {{
     margin-top: 18px;
     padding: 14px;
     background: #f8f9fa;
@@ -188,20 +186,20 @@ h1#detailTitle {
     font-size: 13px;
     line-height: 1.55;
     color: #333;
-}
-.article-brand-footer .abf-title {
+}}
+.article-brand-footer .abf-title {{
     font-weight: bold;
     color: #0066cc;
     font-size: 14px;
     margin-bottom: 6px;
-}
-.post-cta-btns {
+}}
+.post-cta-btns {{
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
     margin-top: 12px;
-}
-.post-btn-zalo {
+}}
+.post-btn-zalo {{
     background: #0068ff;
     color: #fff;
     text-decoration: none;
@@ -209,8 +207,8 @@ h1#detailTitle {
     border-radius: 8px;
     font-weight: bold;
     font-size: 13px;
-}
-.post-btn-call {
+}}
+.post-btn-call {{
     background: #e53935;
     color: #fff;
     text-decoration: none;
@@ -218,7 +216,7 @@ h1#detailTitle {
     border-radius: 8px;
     font-weight: bold;
     font-size: 13px;
-}
+}}
 """
 
 FALLBACK_LAYOUT = """
@@ -337,7 +335,6 @@ def inject_video_placeholders(content_html: str, default_video_url: str) -> tupl
 
     updated_html = re.sub(r"\[VIDEO(?::([^\]]+))?\]", _replace_tag, content_html or "", flags=re.IGNORECASE)
 
-    # Convert standalone YouTube/Shorts URLs in paragraphs to embeds
     def _replace_url_paragraph(match: re.Match) -> str:
         nonlocal used_inline
         embed_url = get_youtube_embed(match.group(1))
@@ -381,7 +378,6 @@ def render_markdown_to_html(raw_body: str) -> str:
     has_html = bool(re.search(r"<[a-z][\s\S]*>", cleaned, re.IGNORECASE))
 
     if has_html:
-        # Clean stray markdown headings inside HTML blocks, then convert inline **bold**
         cleaned = re.sub(
             r"<p[^>]*>\s*#{1,6}\s*([^<]+?)\s*</p>",
             r"<h2>\1</h2>",
@@ -428,7 +424,6 @@ def polish_article_seo_html(content_html: str, title_text: str) -> str:
     cleaned = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", content_html or "")
     cleaned = re.sub(r"<p>(?:\s|&nbsp;|<br\s*/?>)*</p>", "", cleaned, flags=re.IGNORECASE)
 
-    # Remove duplicate leading H1/H2 that repeats the page title
     title_norm = _normalize_compare_text(title_text)
     head_match = re.match(r"^\s*<(h[12])\b[^>]*>([\s\S]*?)</\1>\s*", cleaned, flags=re.IGNORECASE)
     if head_match and title_norm:
@@ -453,6 +448,7 @@ def polish_article_seo_html(content_html: str, title_text: str) -> str:
         cleaned,
         flags=re.IGNORECASE,
     )
+
     def _upgrade_caption(match: re.Match) -> str:
         img_block, p_attrs, inner = match.group(1), match.group(2), match.group(3)
         plain = re.sub(r"<[^>]+>", "", inner).strip()
@@ -460,6 +456,7 @@ def polish_article_seo_html(content_html: str, title_text: str) -> str:
             if "img-caption" not in p_attrs:
                 p_attrs = re.sub(r'class="', 'class="img-caption ', p_attrs, count=1)
         return f"{img_block}<p{p_attrs}>{inner}</p>"
+
     cleaned = re.sub(
         r'(<p[^>]*>\s*<img\b[^>]*>\s*</p>)\s*<p([^>]*class="[^"]*ql-align-center[^"]*"[^>]*)>([\s\S]*?)</p>',
         _upgrade_caption,
@@ -700,13 +697,13 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     <meta property="og:description" content="{desc}">
     <meta property="og:image" content="{image}">
     {build_post_schema_script(post, raw_title, desc_raw, canonical)}
-    <meta name="theme-color" content="#e9ecef">
+    <meta name="theme-color" content="{THEME_COLOR}">
     <style id="instant-theme-style">
-        body {{ background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }}
+        body {{ background: {BG_GRADIENT} !important; }}
     </style>
     <script>
         (function() {{
-            var bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
+            var bgCode = "{BG_GRADIENT}";
             var st = document.getElementById('instant-theme-style');
             if (st) st.innerHTML = "body {{ background: " + bgCode + " !important; }}";
             document.documentElement.className = 'modern-gray';
