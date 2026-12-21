@@ -26,10 +26,21 @@ NOISE_PHRASES = [
 ]
 
 STANDALONE_POST_CSS = f"""
-html, body {{
+html,
+html.modern-gray,
+body,
+body.tech-blue,
+body.eco-green,
+body.modern-gray {{
     overflow-x: hidden !important;
     max-width: 100% !important;
     box-sizing: border-box;
+    min-height: 100vh;
+    background-color: {THEME_COLOR} !important;
+    background-image: {BG_GRADIENT} !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
 }}
 *, *::before, *::after {{
     box-sizing: border-box;
@@ -41,8 +52,6 @@ body.modern-gray {{
     font-family: Arial, sans-serif;
     margin: 0;
     padding: 12px;
-    min-height: 100vh;
-    background: {BG_GRADIENT} !important;
     color: #333;
 }}
 .post-content a, .article-brand-footer a {{ color: #0d6efd; text-decoration: underline; }}
@@ -699,13 +708,20 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     {build_post_schema_script(post, raw_title, desc_raw, canonical)}
     <meta name="theme-color" content="{THEME_COLOR}">
     <style id="instant-theme-style">
-        body {{ background: {BG_GRADIENT} !important; }}
+        html, body {{
+            background-color: {THEME_COLOR} !important;
+            background-image: {BG_GRADIENT} !important;
+            background-attachment: fixed !important;
+            background-repeat: no-repeat !important;
+            background-size: cover !important;
+            min-height: 100vh;
+        }}
     </style>
     <script>
         (function() {{
             var bgCode = "{BG_GRADIENT}";
             var st = document.getElementById('instant-theme-style');
-            if (st) st.innerHTML = "body {{ background: " + bgCode + " !important; }}";
+            if (st) st.innerHTML = "html, body {{ background-color: {THEME_COLOR} !important; background-image: " + bgCode + " !important; background-attachment: fixed !important; background-repeat: no-repeat !important; background-size: cover !important; min-height: 100vh; }}";
             document.documentElement.className = 'modern-gray';
             if (document.body) document.body.className = 'modern-gray';
         }})();
