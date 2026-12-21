@@ -16,13 +16,20 @@
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Thuê Xe 7 Chỗ Sài Gòn Đi Vũng Tàu 2 Ngày 1 Đêm Trọn Gói, Đón Tận Nơi", "description": "Dịch vụ thuê xe 7 chỗ Suzuki XL7 Sài Gòn đi Vũng Tàu 2 ngày 1 đêm có tài xế riêng. Đón trả tận nhà, xe đời mới sạch sẽ không say xe, chủ động lịch trình tham qu", "image": ["https://i.ibb.co/BH1PK1kv/IMG-20261213-110653.jpg"], "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Trần Hưng Thiên"}, "publisher": {"@type": "Organization", "name": "XENOW.VN - Dịch Vụ Di Chuyển Tiết Kiệm", "url": "https://xenow.vn"}, "mainEntityOfPage": "https://xenow.vn/thue-xe-7-cho-sai-gon-di-vung-tau-2-ngay-1-dem-tron-goi-don-tan-noi-xe-7/"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://xenow.vn/"}, {"@type": "ListItem", "position": 2, "name": "Thuê Xe 7 Chỗ Sài Gòn Đi Vũng Tàu 2 Ngày 1 Đêm Trọn Gói, Đón Tận Nơi", "item": "https://xenow.vn/thue-xe-7-cho-sai-gon-di-vung-tau-2-ngay-1-dem-tron-goi-don-tan-noi-xe-7/"}]}, {"@type": "VideoObject", "name": "Thuê Xe 7 Chỗ Sài Gòn Đi Vũng Tàu 2 Ngày 1 Đêm Trọn Gói, Đón Tận Nơi", "description": "Dịch vụ thuê xe 7 chỗ Suzuki XL7 Sài Gòn đi Vũng Tàu 2 ngày 1 đêm có tài xế riêng. Đón trả tận nhà, xe đời mới sạch sẽ không say xe, chủ động lịch trình tham qu", "thumbnailUrl": ["https://i.ibb.co/BH1PK1kv/IMG-20261213-110653.jpg"], "uploadDate": "2026-12-11", "embedUrl": "https://www.youtube.com/embed/7lAuqGCsb_A"}]}</script>
     <meta name="theme-color" content="#ced4da">
     <style id="instant-theme-style">
-        body { background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important; }
+        html, body {
+            background-color: #ced4da !important;
+            background-image: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important;
+            background-attachment: fixed !important;
+            background-repeat: no-repeat !important;
+            background-size: cover !important;
+            min-height: 100vh;
+        }
     </style>
     <script>
         (function() {
             var bgCode = "linear-gradient(135deg, #e9ecef 0%, #ced4da 100%)";
             var st = document.getElementById('instant-theme-style');
-            if (st) st.innerHTML = "body { background: " + bgCode + " !important; }";
+            if (st) st.innerHTML = "html, body { background-color: #ced4da !important; background-image: " + bgCode + " !important; background-attachment: fixed !important; background-repeat: no-repeat !important; background-size: cover !important; min-height: 100vh; }";
             document.documentElement.className = 'modern-gray';
             if (document.body) document.body.className = 'modern-gray';
         })();
@@ -110,10 +117,21 @@
             font-size: 14.5px !important;
         }
 
-html, body {
+html,
+html.modern-gray,
+body,
+body.tech-blue,
+body.eco-green,
+body.modern-gray {
     overflow-x: hidden !important;
     max-width: 100% !important;
     box-sizing: border-box;
+    min-height: 100vh;
+    background-color: #ced4da !important;
+    background-image: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
 }
 *, *::before, *::after {
     box-sizing: border-box;
@@ -125,8 +143,6 @@ body.modern-gray {
     font-family: Arial, sans-serif;
     margin: 0;
     padding: 12px;
-    min-height: 100vh;
-    background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%) !important;
     color: #333;
 }
 .post-content a, .article-brand-footer a { color: #0d6efd; text-decoration: underline; }
