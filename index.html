@@ -451,6 +451,42 @@
             box-shadow: 0 3px 10px rgba(255, 152, 0, 0.4) !important; text-transform: uppercase; letter-spacing: 0.5px;
             animation: soft-pulse 2s infinite;
         }
+                @keyframes lensPulse {
+            0%, 100% { transform: scale(1); opacity: 0.92; }
+            50% { transform: scale(1.14); opacity: 1; }
+        }
+        .guide-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 15px;
+            border-radius: 20px;
+            background: #fff;
+            border: 1px solid #b6d4fe;
+            color: #0066cc;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 102, 204, 0.08);
+            font-family: inherit;
+            transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .guide-pill-btn:hover {
+            background: #f0f7ff;
+            border-color: #0066cc;
+            box-shadow: 0 3px 10px rgba(0, 102, 204, 0.16);
+        }
+        .guide-pill-btn .cam-icon {
+            font-size: 15px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            animation: lensPulse 2.4s ease-in-out infinite;
+        }
+        .guide-pill-btn:hover .cam-icon {
+            animation-play-state: paused;
+        }
         @keyframes soft-pulse {
             0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); }
         }
@@ -587,7 +623,12 @@
         .social-icon-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
         .social-icon-btn svg { width: 18px; height: 18px; fill: white; }
         .btn-fb { background: #1877f2; }
-        .btn-yt { background: #ff0000; }
+        @keyframes ytSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .btn-yt { background: #ff0000; animation: ytSpin 4s linear infinite; }
+        .btn-yt:hover { animation-play-state: paused; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
         .btn-tt { background: #000000; }
 
         .floating-container {
@@ -865,13 +906,9 @@
     </div>
 
     <div style="text-align:center; margin: 10px 0 14px;">
-        <button type="button" onclick="openGuideVideoModal()"
-           style="display:inline-flex; align-items:center; gap:7px; padding:7px 15px; border-radius:20px; background:#fff; border:1px solid #d9d9d9; color:#333; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.06); font-family:inherit;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="6" width="14" height="12" rx="2" ry="2"></rect>
-                <path d="M16 10l5-3v10l-5-3z"></path>
-            </svg>
-            Xem hướng dẫn đặt xe (1 phút)
+        <button type="button" class="guide-pill-btn" onclick="openGuideVideoModal()">
+            <span class="cam-icon" aria-hidden="true">🎥</span>
+            <span>Xem hướng dẫn đặt xe (1 phút)</span>
         </button>
     </div>
 
