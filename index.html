@@ -487,98 +487,86 @@
         .guide-pill-btn:hover .cam-icon {
             animation-play-state: paused;
         }
-        .guide-video-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
+  .guide-video-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    z-index: 10002;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px;
+    box-sizing: border-box;
+}
 
-            z-index: 10002;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            box-sizing: border-box;
-        }
-        .guide-video-card {
-            width: 100%;
-            max-width: 344px;
-            border-radius: 20px;
-            overflow: hidden;
-            animation: guideCardIn 0.22s ease-out;
-        }
-        @keyframes guideCardIn {
-            from { opacity: 0; transform: translateY(10px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .guide-video-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 11px 14px;
-            background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
-            border-bottom: 1px solid #dbeafe;
-        }
-        .guide-video-title {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #0056b3;
-            letter-spacing: 0.1px;
-        }
-        .guide-video-close {
-            width: 30px;
-            height: 30px;
-            border-radius: 999px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #334155;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-        }
-        .guide-video-close:hover {
-            background: #fee2e2;
-            border-color: #fca5a5;
-            color: #b91c1c;
-        }
-        .guide-video-stage {
-            padding: 10px;
-        background: linear-gradient(135deg, #e9ecef 0%, #ced4da 100%);
-        }
-        .guide-video-frame-wrap {
-            width: 100%;
-            aspect-ratio: 9 / 16;
-            border-radius: 14px;
-            overflow: hidden;
-            border: 1px solid rgba(148, 163, 184, 0.28);
-            background: transparent;
-        }
-        .guide-video-frame-wrap iframe {
-            width: 100%;
-            height: 100%;
-            border: 0;
-            border-radius: 14px;
-            display: block;
-        }
+.guide-video-card {
+    width: 100%;
+    max-width: 268px;
+    background: rgba(248, 249, 250, 0.72);
+    border-radius: 16px;
+    border: 1px solid #ced4da;
+    box-shadow: 0 12px 28px rgba(33, 37, 41, 0.14);
+    overflow: hidden;
+    animation: guideCardIn 0.22s ease-out;
+}
+
+.guide-video-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    background: rgba(233, 236, 239, 0.85);
+    border-bottom: 1px solid #ced4da;
+}
+
+.guide-video-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #343a40;
+    letter-spacing: 0.1px;
+}
+
+.guide-video-stage {
+    padding: 6px;
+    background: transparent;
+}
+
+.guide-video-frame-wrap {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid #adb5bd;
+    box-shadow: 0 0 0 2px rgba(206, 212, 218, 0.65);
+    background: transparent;
+}
+
+.guide-video-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 12px;
+    display: block;
+}
         .guide-video-footer {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
             padding: 9px 14px 11px;
-            background: #ffffff;
-            border-top: 1px solid #f1f5f9;
+            background: rgba(248, 249, 250, 0.72);
+            border-top: 1px solid #ced4da;
             font-size: 11.5px;
             color: #64748b;
         }
         .guide-video-ext {
-            color: #0066cc;
+            color: #495057;
             font-weight: 700;
             text-decoration: none;
             white-space: nowrap;
