@@ -782,7 +782,56 @@
 
     
 
-    </style>
+    
+/* XENOW_SCROLL_NAV_START */
+#xenowScrollNav {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    width: 24px;
+    border-radius: 0 7px 7px 0;
+    border: 1px solid rgba(100, 116, 139, 0.35);
+    border-left: none;
+    background: rgba(241, 245, 249, 0.94);
+    overflow: hidden;
+    box-shadow: 2px 3px 10px rgba(15, 23, 42, 0.14);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#xenowScrollNav.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+.xn-scroll-btn {
+    width: 24px;
+    height: 28px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+.xn-scroll-btn + .xn-scroll-btn {
+    border-top: 1px solid rgba(100, 116, 139, 0.25);
+}
+.xn-scroll-btn:active {
+    background: rgba(0, 102, 204, 0.14);
+    color: #0066cc;
+}
+/* XENOW_SCROLL_NAV_END */
+</style>
 
     <script type="application/ld+json">
     {
@@ -2601,7 +2650,112 @@
     }
 </script>
 
+<!-- XENOW_SCROLL_NAV_START -->
+<div id="xenowScrollNav" aria-label="Điều hướng cuộn trang">
+  <button type="button" id="xnBtnUp" class="xn-scroll-btn" aria-label="Cuộn lên đầu trang">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+  <button type="button" id="xnBtnDown" class="xn-scroll-btn" aria-label="Cuộn xuống cuối trang">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+</div>
+<script>
+(function () {
+  var nav = document.getElementById("xenowScrollNav");
+  var btnUp = document.getElementById("xnBtnUp");
+  var btnDown = document.getElementById("xnBtnDown");
+  if (!nav || !btnUp || !btnDown) return;
 
-<style id="hide-scroll-nav">#xenowScrollNav, .xn-scroll-btn { display: none !important; visibility: hidden !important; }</style>
+  var hideTimer = null;
+  var IDLE_MS = 1400;
+
+  function getActiveScrollTarget() {
+    var modal = document.getElementById("seoInfoModal");
+    if (modal && window.getComputedStyle(modal).display !== "none") {
+      var content = modal.querySelector(".seo-modal-content");
+      if (content) {
+        return {
+          el: content,
+          top: content.scrollTop,
+          height: content.scrollHeight,
+          client: content.clientHeight,
+          toTop: function () { content.scrollTo({ top: 0, behavior: "smooth" }); },
+          toBottom: function () { content.scrollTo({ top: content.scrollHeight, behavior: "smooth" }); }
+        };
+      }
+    }
+    var docEl = document.documentElement;
+    var body = document.body;
+    var top = window.scrollY || window.pageYOffset || docEl.scrollTop || body.scrollTop || 0;
+    var height = Math.max(docEl.scrollHeight, body.scrollHeight);
+    var client = window.innerHeight || docEl.clientHeight;
+    return {
+      el: window,
+      top: top,
+      height: height,
+      client: client,
+      toTop: function () { window.scrollTo({ top: 0, behavior: "smooth" }); },
+      toBottom: function () { window.scrollTo({ top: height, behavior: "smooth" }); }
+    };
+  }
+
+  function syncButtonStates(t) {
+    var maxScroll = Math.max(0, t.height - t.client);
+    btnUp.style.opacity = t.top > 24 ? "1" : "0.35";
+    btnDown.style.opacity = t.top < maxScroll - 24 ? "1" : "0.35";
+  }
+
+  function showNavTemporarily() {
+    var t = getActiveScrollTarget();
+    if (t.height <= t.client + 40) {
+      nav.classList.remove("is-visible");
+      return;
+    }
+    syncButtonStates(t);
+    nav.classList.add("is-visible");
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () {
+      nav.classList.remove("is-visible");
+    }, IDLE_MS);
+  }
+
+  btnUp.addEventListener("click", function (e) {
+    e.stopPropagation();
+    getActiveScrollTarget().toTop();
+    showNavTemporarily();
+  });
+
+  btnDown.addEventListener("click", function (e) {
+    e.stopPropagation();
+    getActiveScrollTarget().toBottom();
+    showNavTemporarily();
+  });
+
+  window.addEventListener("scroll", showNavTemporarily, { passive: true });
+  window.addEventListener("touchmove", showNavTemporarily, { passive: true });
+  window.addEventListener("wheel", showNavTemporarily, { passive: true });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var modal = document.getElementById("seoInfoModal");
+    if (modal) {
+      var content = modal.querySelector(".seo-modal-content");
+      if (content) {
+        content.addEventListener("scroll", showNavTemporarily, { passive: true });
+        content.addEventListener("touchmove", showNavTemporarily, { passive: true });
+      }
+      var obs = new MutationObserver(function () {
+        if (window.getComputedStyle(modal).display !== "none") {
+          setTimeout(showNavTemporarily, 80);
+        } else {
+          nav.classList.remove("is-visible");
+        }
+      });
+      obs.observe(modal, { attributes: true, attributeFilter: ["style", "class"] });
+    }
+  });
+})();
+</script>
+<!-- XENOW_SCROLL_NAV_END -->
+
 </body>
 </html>
