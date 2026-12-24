@@ -106,7 +106,6 @@ h1#detailTitle {{
 .back-to-list-btn {{
     display: none;
 }}
-}
 .article-video-box {{
     margin: 16px 0;
     width: 100%;
