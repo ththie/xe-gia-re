@@ -789,7 +789,7 @@
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 9998;
+    z-index: 100001;
     display: flex;
     flex-direction: column;
     width: 24px;
@@ -2735,24 +2735,38 @@
   window.addEventListener("touchmove", showNavTemporarily, { passive: true });
   window.addEventListener("wheel", showNavTemporarily, { passive: true });
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function bindModalScrollListeners() {
     var modal = document.getElementById("seoInfoModal");
-    if (modal) {
-      var content = modal.querySelector(".seo-modal-content");
-      if (content) {
-        content.addEventListener("scroll", showNavTemporarily, { passive: true });
-        content.addEventListener("touchmove", showNavTemporarily, { passive: true });
-      }
-      var obs = new MutationObserver(function () {
-        if (window.getComputedStyle(modal).display !== "none") {
-          setTimeout(showNavTemporarily, 80);
-        } else {
-          nav.classList.remove("is-visible");
-        }
-      });
-      obs.observe(modal, { attributes: true, attributeFilter: ["style", "class"] });
+    if (!modal || modal.dataset.xnScrollBound === "1") return;
+    modal.dataset.xnScrollBound = "1";
+    var content = modal.querySelector(".seo-modal-content");
+    if (content) {
+      content.addEventListener("scroll", showNavTemporarily, { passive: true });
+      content.addEventListener("touchmove", showNavTemporarily, { passive: true });
+      content.addEventListener("wheel", showNavTemporarily, { passive: true });
     }
-  });
+    var obs = new MutationObserver(function () {
+      if (window.getComputedStyle(modal).display !== "none") {
+        setTimeout(showNavTemporarily, 90);
+      } else {
+        nav.classList.remove("is-visible");
+      }
+    });
+    obs.observe(modal, { attributes: true, attributeFilter: ["style", "class"] });
+  }
+
+  // Bắt luôn cả trường hợp script nằm cuối body (DOMContentLoaded có thể đã qua hoặc chưa)
+  bindModalScrollListeners();
+  document.addEventListener("DOMContentLoaded", bindModalScrollListeners);
+
+  // Dự phòng khi mở bài viết qua click/URL
+  document.addEventListener("click", function () {
+    var modal = document.getElementById("seoInfoModal");
+    if (modal && window.getComputedStyle(modal).display !== "none") {
+      bindModalScrollListeners();
+      setTimeout(showNavTemporarily, 140);
+    }
+  }, true);
 })();
 </script>
 <!-- XENOW_SCROLL_NAV_END -->
