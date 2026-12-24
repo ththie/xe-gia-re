@@ -61,8 +61,8 @@ body.modern-gray {{
     margin: 10px auto 30px auto;
     background: #ffffff;
     border-radius: 12px;
-    padding: 18px 16px 24px 34px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.14);
+    padding: 20px 16px 24px 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
     border: 1px solid rgba(148, 163, 184, 0.35);
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -92,6 +92,22 @@ body.modern-gray {{
     border-radius: 16px;
     font-weight: bold;
     font-size: 12px;
+}}
+#detailContent {{
+    font-size: 14px;
+    line-height: 1.5;
+    color: #2c3e50;
+}}
+#detailContent p {{
+    margin: 0 0 8px 0;
+}}
+#detailContent img {{
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    border-radius: 8px;
+    margin: 8px 0 !important;
+    display: block !important;
 }}
 h1#detailTitle {{
     color: #0066cc;
@@ -515,17 +531,19 @@ STANDALONE_SCROLL_NAV_CSS = """
     z-index: 100001;
     display: flex;
     flex-direction: column;
-    width: 18px;
-    border-radius: 0 6px 6px 0;
-    border: 1px solid rgba(100, 116, 139, 0.32);
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    border-radius: 0 8px 8px 0;
+    border: 1px solid rgba(100, 116, 139, 0.35);
     border-left: none;
-    background: rgba(241, 245, 249, 0.92);
+    background: rgba(241, 245, 249, 0.94);
     overflow: hidden;
-    box-shadow: 1px 2px 7px rgba(15, 23, 42, 0.12);
+    box-shadow: 2px 3px 10px rgba(15, 23, 42, 0.14);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.45s ease, visibility 0.45s ease;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 #xenowScrollNav.is-visible {
     opacity: 1;
@@ -533,8 +551,8 @@ STANDALONE_SCROLL_NAV_CSS = """
     pointer-events: auto;
 }
 .xn-scroll-btn {
-    width: 18px;
-    height: 22px;
+    width: 24px;
+    height: 28px;
     border: none;
     border-radius: 0;
     background: transparent;
@@ -544,10 +562,18 @@ STANDALONE_SCROLL_NAV_CSS = """
     justify-content: center;
     cursor: pointer;
     padding: 0;
+    margin: 0;
+    line-height: 1;
     -webkit-tap-highlight-color: transparent;
 }
+.xn-scroll-btn svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+    flex-shrink: 0;
+}
 .xn-scroll-btn + .xn-scroll-btn {
-    border-top: 1px solid rgba(100, 116, 139, 0.22);
+    border-top: 1px solid rgba(100, 116, 139, 0.25);
 }
 .xn-scroll-btn:active {
     background: rgba(0, 102, 204, 0.14);
@@ -558,10 +584,10 @@ STANDALONE_SCROLL_NAV_CSS = """
 STANDALONE_SCROLL_NAV_JS = """
 <div id="xenowScrollNav" aria-label="Điều hướng cuộn trang">
   <button type="button" id="xnBtnUp" class="xn-scroll-btn" aria-label="Cuộn lên đầu trang">
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
   </button>
   <button type="button" id="xnBtnDown" class="xn-scroll-btn" aria-label="Cuộn xuống cuối trang">
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   </button>
 </div>
 <script>
