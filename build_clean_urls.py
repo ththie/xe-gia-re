@@ -106,67 +106,7 @@ h1#detailTitle {{
 .back-to-list-btn {{
     display: none;
 }}
-#detailContent, #detailContent p, #detailContent div, #detailContent a {{
-    max-width: 100% !important;
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
-    line-height: 1.38;
-}}
-#detailContent .ql-align-center,
-#detailContent p.ql-align-center,
-#detailContent h1.ql-align-center,
-#detailContent h2.ql-align-center,
-#detailContent h3.ql-align-center,
-#detailContent div.ql-align-center {{
-    text-align: center !important;
-}}
-#detailContent .ql-align-right,
-#detailContent p.ql-align-right,
-#detailContent div.ql-align-right {{
-    text-align: right !important;
-}}
-#detailContent .ql-align-justify,
-#detailContent p.ql-align-justify,
-#detailContent div.ql-align-justify {{
-    text-align: justify !important;
-}}
-#detailContent p {{
-    margin: 0 0 4px 0;
-}}
-#detailContent p.img-caption,
-#detailContent p.ql-img-caption,
-#detailContent figcaption,
-#detailContent .caption-xs,
-#detailContent .caption-sm,
-#detailContent .caption-md {{
-    font-style: italic;
-    color: #64748b;
-    text-align: center !important;
-    line-height: 1.4;
-    margin: -4px 0 8px 0 !important;
-}}
-#detailContent p.img-caption,
-#detailContent p.ql-img-caption,
-#detailContent figcaption,
-#detailContent .caption-sm {{
-    font-size: 13px !important;
-}}
-#detailContent .caption-xs {{
-    font-size: 12px !important;
-}}
-#detailContent .caption-md {{
-    font-size: 14.5px !important;
-}}
-#detailContent img {{
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    max-height: 420px;
-    object-fit: cover;
-    border-radius: 8px;
-    margin: 12px 0 !important;
-    display: block !important;
-}}
+}
 .article-video-box {{
     margin: 16px 0;
     width: 100%;
@@ -392,18 +332,7 @@ def render_markdown_to_html(raw_body: str) -> str:
     has_html = bool(re.search(r"<[a-z][\s\S]*>", cleaned, re.IGNORECASE))
 
     if has_html:
-        cleaned = re.sub(
-            r"<p[^>]*>\s*#{1,6}\s*([^<]+?)\s*</p>",
-            r"<h2>\1</h2>",
-            cleaned,
-            flags=re.IGNORECASE,
-        )
-        cleaned = re.sub(
-            r"(^|\n)\s*#{1,6}\s+([^\n<]+)",
-            r"\1<h2>\2</h2>",
-            cleaned,
-        )
-        return _convert_inline_markdown_outside_tags(cleaned)
+        return cleaned
 
     try:
         import markdown
@@ -435,50 +364,8 @@ def _normalize_compare_text(text: str) -> str:
 
 
 def polish_article_seo_html(content_html: str, title_text: str) -> str:
-    cleaned = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", content_html or "")
-    cleaned = re.sub(r"<p>(?:\s|&nbsp;|<br\s*/?>)*</p>", "", cleaned, flags=re.IGNORECASE)
-
-    title_norm = _normalize_compare_text(title_text)
-    head_match = re.match(r"^\s*<(h[12])\b[^>]*>([\s\S]*?)</\1>\s*", cleaned, flags=re.IGNORECASE)
-    if head_match and title_norm:
-        head_norm = _normalize_compare_text(head_match.group(2))
-        if head_norm == title_norm or (len(head_norm) > 15 and head_norm in title_norm):
-            cleaned = cleaned[head_match.end():]
-
-    def _fix_img_alt(match: re.Match) -> str:
-        tag = match.group(0)
-        alt_match = re.search(r'\balt\s*=\s*(["\'])(.*?)\1', tag, flags=re.IGNORECASE)
-        if alt_match and alt_match.group(2).strip():
-            return tag
-        safe_alt = html_lib.escape(f"{title_text} - XENOW.VN")
-        if alt_match:
-            return re.sub(r'\balt\s*=\s*(["\']).*?\1', f'alt="{safe_alt}"', tag, count=1, flags=re.IGNORECASE)
-        return tag[:-1] + f' alt="{safe_alt}">'
-
-    cleaned = re.sub(r"<strong>\s*</strong>", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(
-        r"<p><strong>([^<]{8,90})</strong></p>",
-        lambda m: m.group(0) if re.search(r"[.!?]$", m.group(1).strip()) else f"<h2>{m.group(1).strip()}</h2>",
-        cleaned,
-        flags=re.IGNORECASE,
-    )
-
-    def _upgrade_caption(match: re.Match) -> str:
-        img_block, p_attrs, inner = match.group(1), match.group(2), match.group(3)
-        plain = re.sub(r"<[^>]+>", "", inner).strip()
-        if plain and len(plain) <= 105 and not re.search(r"[.!?]$", plain):
-            if "img-caption" not in p_attrs:
-                p_attrs = re.sub(r'class="', 'class="img-caption ', p_attrs, count=1)
-        return f"{img_block}<p{p_attrs}>{inner}</p>"
-
-    cleaned = re.sub(
-        r'(<p[^>]*>\s*<img\b[^>]*>\s*</p>)\s*<p([^>]*class="[^"]*ql-align-center[^"]*"[^>]*)>([\s\S]*?)</p>',
-        _upgrade_caption,
-        cleaned,
-        flags=re.IGNORECASE,
-    )
-    return re.sub(r"<img\b[^>]*>", _fix_img_alt, cleaned, flags=re.IGNORECASE)
-
+    # Giữ nguyên nội dung bài viết theo bản gốc (chỉ bỏ ký tự zero-width ẩn)
+    return re.sub(r"[\u200b\u200c\u200d\ufeff]", "", content_html or "")
 
 def build_post_schema_script(post: dict, raw_title: str, desc_raw: str, canonical: str) -> str:
     published = post.get("date") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -863,7 +750,6 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
         <a class="btn-book-link" href="/#bookingForm">⚡ Đặt xe ngay</a>
     </div>
     {inner_post_html}
-    {cta_html}
 </div>
 """
 
