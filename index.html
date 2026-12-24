@@ -785,21 +785,27 @@
             top: 50%;
             transform: translateY(-50%);
             z-index: 10005;
-            display: flex;
+            display: none;
             flex-direction: column;
             background: rgba(255, 255, 255, 0.94);
-            border: 1px solid rgba(15, 23, 42, 0.16);
+            border: 1px solid rgba(15, 23, 42, 0.14);
             border-left: none;
-            border-radius: 0 8px 8px 0;
-            box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 0 6px 6px 0;
+            box-shadow: 1px 2px 8px rgba(0, 0, 0, 0.09);
             overflow: hidden;
             opacity: 0.94;
             transition: opacity 0.28s ease;
         }
+        #xenowScrollNav.is-visible {
+            display: flex;
+        }
+        #xenowScrollNav.is-hidden {
+            display: none !important;
+        }
         #xenowScrollNav.is-active,
         #xenowScrollNav:hover,
         #xenowScrollNav:focus-within {
-            opacity: 0.95;
+            opacity: 0.96;
         }
         .xn-scroll-btn {
             width: 22px;
@@ -824,8 +830,8 @@
 
     
         @media (max-width: 600px) {
-            .container { padding-left: 28px; }
-            .seo-modal-content { padding-left: 30px !important; }
+            .container { padding-left: 24px; }
+            .seo-modal-content { padding-left: 26px !important; }
         }
     
     </style>
@@ -2225,6 +2231,7 @@
         document.getElementById('postsListView').style.display = 'block';
         document.getElementById('singlePostView').style.display = 'none';
         updateCornerButtonUI('list');
+        window.dispatchEvent(new Event('resize'));
     }
 
     function switchToIntro() {
@@ -2689,10 +2696,15 @@
 
   function updateNav() {
     var t = getScrollTargets();
-    var atTop = t.y <= 40;
-    var atBottom = t.max <= 40 || t.y >= t.max - 40;
-    btnUp.classList.toggle("is-visible", !atTop);
-    btnDown.classList.toggle("is-visible", !atBottom);
+    var hasScroll = t.max > 80;
+    var showUp = hasScroll && t.y > 40;
+    var showDown = hasScroll && t.y < t.max - 40;
+    btnUp.classList.toggle("is-visible", showUp);
+    btnDown.classList.toggle("is-visible", showDown);
+    var anyBtn = showUp || showDown;
+    nav.classList.toggle("is-visible", anyBtn);
+    nav.classList.toggle("is-hidden", !anyBtn);
+    if (!anyBtn) return;
     nav.classList.add("is-active");
     clearTimeout(hideTimer);
     hideTimer = setTimeout(function () { nav.classList.remove("is-active"); }, 1500);
