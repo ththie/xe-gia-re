@@ -61,7 +61,7 @@ body.modern-gray {{
     margin: 10px auto 30px auto;
     background: #ffffff;
     border-radius: 12px;
-    padding: 18px 16px 24px 16px;
+    padding: 18px 16px 24px 34px;
     box-shadow: 0 5px 25px rgba(0, 0, 0, 0.14);
     border: 1px solid rgba(148, 163, 184, 0.35);
     overflow-wrap: anywhere;
@@ -614,6 +614,72 @@ def load_posts() -> list:
     return items
 
 
+
+STANDALONE_SCROLL_NAV_CSS = """
+#xenowScrollNav {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    opacity: 0.12;
+    transition: opacity 0.28s ease;
+}
+#xenowScrollNav.is-active,
+#xenowScrollNav:hover,
+#xenowScrollNav:focus-within { opacity: 0.95; }
+.xn-scroll-btn {
+    width: 22px; height: 26px; padding: 0; border: none; background: transparent;
+    color: #0f172a; display: none; align-items: center; justify-content: center; cursor: pointer;
+}
+.xn-scroll-btn.is-visible { display: inline-flex; }
+.xn-scroll-btn + .xn-scroll-btn.is-visible { border-top: 1px solid rgba(15, 23, 42, 0.1); }
+"""
+
+STANDALONE_SCROLL_NAV_JS = """
+<div id="xenowScrollNav" aria-label="Điều hướng cuộn trang">
+  <button type="button" id="xnBtnUp" class="xn-scroll-btn" aria-label="Cuộn lên đầu trang">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+  <button type="button" id="xnBtnDown" class="xn-scroll-btn" aria-label="Cuộn xuống cuối trang">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+</div>
+<script>
+(function () {
+  var nav = document.getElementById("xenowScrollNav");
+  var btnUp = document.getElementById("xnBtnUp");
+  var btnDown = document.getElementById("xnBtnDown");
+  if (!nav || !btnUp || !btnDown) return;
+  var hideTimer = null;
+  function updateNav() {
+    var y = window.scrollY || window.pageYOffset || 0;
+    var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    var hasScroll = max > 40;
+    btnUp.classList.toggle("is-visible", hasScroll && y > 40);
+    btnDown.classList.toggle("is-visible", hasScroll && y < max - 40);
+    nav.classList.add("is-active");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { nav.classList.remove("is-active"); }, 1500);
+  }
+  btnUp.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  btnDown.addEventListener("click", function () { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }); });
+  window.addEventListener("scroll", updateNav, { passive: true });
+  window.addEventListener("resize", updateNav);
+  updateNav();
+})();
+</script>
+"""
+
+
 def render_post_page(post: dict, extracted_style: str, extracted_layout: str) -> str:
     slug = shorten_slug(post.get("slug") or post.get("title") or "")
     raw_title = clean_raw_escapes(post.get("title") or "Bài viết - XENOW.VN")
@@ -630,7 +696,7 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
     polished_html = polish_article_seo_html(raw_html, raw_title)
     content_html, video_block = inject_video_placeholders(polished_html, post.get("video") or "")
     date_text = f"📅 Ngày đăng: {date_str}" if date_str else ""
-    combined_css = f"{extracted_style}\n{STANDALONE_POST_CSS}".strip()
+    combined_css = f"{extracted_style}\n{STANDALONE_POST_CSS}\n{STANDALONE_SCROLL_NAV_CSS}".strip()
 
     if "__TITLE__" in extracted_layout:
         inner_post_html = (
@@ -732,6 +798,7 @@ def render_post_page(post: dict, extracted_style: str, extracted_layout: str) ->
 </head>
 <body>
 {body_html}
+{STANDALONE_SCROLL_NAV_JS}
 </body>
 </html>
 """
