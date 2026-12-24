@@ -778,62 +778,10 @@
         @keyframes snowflakes-fall { 0% { top: -10px; } 100% { top: 100vh; } }
         @keyframes snowflakes-shake { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(30px); } }
 
-        /* XENOW_SCROLL_NAV_START */
-        #xenowScrollNav {
-            position: fixed;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 10005;
-            display: none;
-            flex-direction: column;
-            background: rgba(255, 255, 255, 0.94);
-            border: 1px solid rgba(15, 23, 42, 0.14);
-            border-left: none;
-            border-radius: 0 6px 6px 0;
-            box-shadow: 1px 2px 8px rgba(0, 0, 0, 0.09);
-            overflow: hidden;
-            opacity: 0.94;
-            transition: opacity 0.28s ease;
-        }
-        #xenowScrollNav.is-visible {
-            display: flex;
-        }
-        #xenowScrollNav.is-hidden {
-            display: none !important;
-        }
-        #xenowScrollNav.is-active,
-        #xenowScrollNav:hover,
-        #xenowScrollNav:focus-within {
-            opacity: 0.96;
-        }
-        .xn-scroll-btn {
-            width: 22px;
-            height: 26px;
-            padding: 0;
-            border: none;
-            background: transparent;
-            color: #0f172a;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .xn-scroll-btn.is-visible {
-            display: inline-flex;
-        }
-        .xn-scroll-btn + .xn-scroll-btn.is-visible {
-            border-top: 1px solid rgba(15, 23, 42, 0.1);
-        }
-        /* XENOW_SCROLL_NAV_END */
+        
 
     
-        @media (max-width: 600px) {
-            .container { padding-left: 24px; }
-            .seo-modal-content { padding-left: 26px !important; }
-        }
-    
+
     </style>
 
     <script type="application/ld+json">
@@ -2653,79 +2601,7 @@
     }
 </script>
 
-<!-- XENOW_SCROLL_NAV_START -->
-<div id="xenowScrollNav" aria-label="Điều hướng cuộn trang">
-  <button type="button" id="xnBtnUp" class="xn-scroll-btn" aria-label="Cuộn lên đầu trang">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-  </button>
-  <button type="button" id="xnBtnDown" class="xn-scroll-btn" aria-label="Cuộn xuống cuối trang">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-  </button>
-</div>
-<script>
-(function () {
-  var nav = document.getElementById("xenowScrollNav");
-  var btnUp = document.getElementById("xnBtnUp");
-  var btnDown = document.getElementById("xnBtnDown");
-  if (!nav || !btnUp || !btnDown) return;
-  var hideTimer = null;
 
-  function getScrollTargets() {
-    var modal = document.getElementById("seoInfoModal");
-    if (modal && window.getComputedStyle(modal).display !== "none") {
-      var content = modal.querySelector(".seo-modal-content");
-      if (content && content.scrollHeight > content.clientHeight + 60) {
-        return {
-          y: content.scrollTop,
-          max: content.scrollHeight - content.clientHeight,
-          scrollToTop: function () { content.scrollTo({ top: 0, behavior: "smooth" }); },
-          scrollToBottom: function () { content.scrollTo({ top: content.scrollHeight, behavior: "smooth" }); }
-        };
-      }
-    }
-    var docEl = document.documentElement;
-    var y = window.scrollY || window.pageYOffset || 0;
-    var max = Math.max(0, docEl.scrollHeight - window.innerHeight);
-    return {
-      y: y,
-      max: max,
-      scrollToTop: function () { window.scrollTo({ top: 0, behavior: "smooth" }); },
-      scrollToBottom: function () { window.scrollTo({ top: docEl.scrollHeight, behavior: "smooth" }); }
-    };
-  }
-
-  function updateNav() {
-    var t = getScrollTargets();
-    var hasScroll = t.max > 80;
-    var showUp = hasScroll && t.y > 40;
-    var showDown = hasScroll && t.y < t.max - 40;
-    btnUp.classList.toggle("is-visible", showUp);
-    btnDown.classList.toggle("is-visible", showDown);
-    var anyBtn = showUp || showDown;
-    nav.classList.toggle("is-visible", anyBtn);
-    nav.classList.toggle("is-hidden", !anyBtn);
-    if (!anyBtn) return;
-    nav.classList.add("is-active");
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(function () { nav.classList.remove("is-active"); }, 1500);
-  }
-
-  btnUp.addEventListener("click", function (e) {
-    e.stopPropagation();
-    getScrollTargets().scrollToTop();
-  });
-  btnDown.addEventListener("click", function (e) {
-    e.stopPropagation();
-    getScrollTargets().scrollToBottom();
-  });
-
-  window.addEventListener("scroll", updateNav, { passive: true });
-  window.addEventListener("resize", updateNav);
-  document.addEventListener("scroll", updateNav, true);
-  updateNav();
-})();
-</script>
-<!-- XENOW_SCROLL_NAV_END -->
-
+<style id="hide-scroll-nav">#xenowScrollNav, .xn-scroll-btn { display: none !important; visibility: hidden !important; }</style>
 </body>
 </html>
