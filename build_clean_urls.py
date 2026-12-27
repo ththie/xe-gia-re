@@ -527,7 +527,10 @@ STANDALONE_SCROLL_NAV_CSS = """
     position: fixed;
     left: 0;
     top: 50%;
-    transform: translateY(-50%);
+    transform: translate3d(0, -50%, 0);
+    will-change: opacity;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
     z-index: 100001;
     display: flex;
     flex-direction: column;
@@ -564,6 +567,7 @@ STANDALONE_SCROLL_NAV_CSS = """
     padding: 0;
     margin: 0;
     line-height: 1;
+    transition: opacity 0.2s ease, background 0.15s ease, color 0.15s ease;
     -webkit-tap-highlight-color: transparent;
 }
 .xn-scroll-btn svg {
@@ -598,6 +602,9 @@ STANDALONE_SCROLL_NAV_JS = """
   if (!nav || !btnUp || !btnDown) return;
 
   var hideTimer = null;
+  var rafId = null;
+  var lastUpOpacity = "";
+  var lastDownOpacity = "";
   var IDLE_MS = 1400;
 
   function getActiveScrollTarget() {
@@ -632,35 +639,54 @@ STANDALONE_SCROLL_NAV_JS = """
 
   function syncButtonStates(t) {
     var maxScroll = Math.max(0, t.height - t.client);
-    btnUp.style.opacity = t.top > 24 ? "1" : "0.35";
-    btnDown.style.opacity = t.top < maxScroll - 24 ? "1" : "0.35";
+    var nextUp = t.top < maxScroll - 24 ? "1" : "0.35";
+    var nextDown = t.top > 24 ? "1" : "0.35";
+    if (nextUp !== lastUpOpacity) {
+      btnUp.style.opacity = nextUp;
+      lastUpOpacity = nextUp;
+    }
+    if (nextDown !== lastDownOpacity) {
+      btnDown.style.opacity = nextDown;
+      lastDownOpacity = nextDown;
+    }
   }
 
-  function showNavTemporarily() {
+  function runShowNav() {
+    rafId = null;
     var t = getActiveScrollTarget();
     if (t.height <= t.client + 40) {
       nav.classList.remove("is-visible");
       return;
     }
     syncButtonStates(t);
-    nav.classList.add("is-visible");
+    if (!nav.classList.contains("is-visible")) {
+      nav.classList.add("is-visible");
+    }
     if (hideTimer) clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
       nav.classList.remove("is-visible");
     }, IDLE_MS);
   }
 
+  function showNavTemporarily() {
+    if (rafId !== null) return;
+    rafId = window.requestAnimationFrame(runShowNav);
+  }
+
   btnUp.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    getActiveScrollTarget().toBottom();
+    showNavTemporarily();
+  });
+
+  btnDown.addEventListener("click", function (e) {
+    e.preventDefault();
     e.stopPropagation();
     getActiveScrollTarget().toTop();
     showNavTemporarily();
   });
 
-  btnDown.addEventListener("click", function (e) {
-    e.stopPropagation();
-    getActiveScrollTarget().toBottom();
-    showNavTemporarily();
-  });
 
   window.addEventListener("scroll", showNavTemporarily, { passive: true });
   window.addEventListener("touchmove", showNavTemporarily, { passive: true });
@@ -686,11 +712,9 @@ STANDALONE_SCROLL_NAV_JS = """
     obs.observe(modal, { attributes: true, attributeFilter: ["style", "class"] });
   }
 
-  // Bắt luôn cả trường hợp script nằm cuối body (DOMContentLoaded có thể đã qua hoặc chưa)
   bindModalScrollListeners();
   document.addEventListener("DOMContentLoaded", bindModalScrollListeners);
 
-  // Dự phòng khi mở bài viết qua click/URL
   document.addEventListener("click", function () {
     var modal = document.getElementById("seoInfoModal");
     if (modal && window.getComputedStyle(modal).display !== "none") {
