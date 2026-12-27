@@ -788,12 +788,17 @@
     position: fixed;
     left: 0;
     top: 50%;
-    transform: translateY(-50%);
+    transform: translate3d(0, -50%, 0);
+    will-change: opacity;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
     z-index: 100001;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     width: 24px;
-    border-radius: 0 7px 7px 0;
+    border-radius: 0 8px 8px 0;
     border: 1px solid rgba(100, 116, 139, 0.35);
     border-left: none;
     background: rgba(241, 245, 249, 0.94);
@@ -802,7 +807,7 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.45s ease, visibility 0.45s ease;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 #xenowScrollNav.is-visible {
     opacity: 1;
@@ -821,7 +826,16 @@
     justify-content: center;
     cursor: pointer;
     padding: 0;
+    margin: 0;
+    line-height: 1;
+    transition: opacity 0.2s ease, background 0.15s ease, color 0.15s ease;
     -webkit-tap-highlight-color: transparent;
+}
+.xn-scroll-btn svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+    flex-shrink: 0;
 }
 .xn-scroll-btn + .xn-scroll-btn {
     border-top: 1px solid rgba(100, 116, 139, 0.25);
@@ -2653,10 +2667,10 @@
 <!-- XENOW_SCROLL_NAV_START -->
 <div id="xenowScrollNav" aria-label="Điều hướng cuộn trang">
   <button type="button" id="xnBtnUp" class="xn-scroll-btn" aria-label="Cuộn lên đầu trang">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
   </button>
   <button type="button" id="xnBtnDown" class="xn-scroll-btn" aria-label="Cuộn xuống cuối trang">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
   </button>
 </div>
 <script>
@@ -2667,6 +2681,9 @@
   if (!nav || !btnUp || !btnDown) return;
 
   var hideTimer = null;
+  var rafId = null;
+  var lastUpOpacity = "";
+  var lastDownOpacity = "";
   var IDLE_MS = 1400;
 
   function getActiveScrollTarget() {
@@ -2701,33 +2718,51 @@
 
   function syncButtonStates(t) {
     var maxScroll = Math.max(0, t.height - t.client);
-    btnUp.style.opacity = t.top > 24 ? "1" : "0.35";
-    btnDown.style.opacity = t.top < maxScroll - 24 ? "1" : "0.35";
+    var nextUp = t.top < maxScroll - 24 ? "1" : "0.35";
+    var nextDown = t.top > 24 ? "1" : "0.35";
+    if (nextUp !== lastUpOpacity) {
+      btnUp.style.opacity = nextUp;
+      lastUpOpacity = nextUp;
+    }
+    if (nextDown !== lastDownOpacity) {
+      btnDown.style.opacity = nextDown;
+      lastDownOpacity = nextDown;
+    }
   }
 
-  function showNavTemporarily() {
+  function runShowNav() {
+    rafId = null;
     var t = getActiveScrollTarget();
     if (t.height <= t.client + 40) {
       nav.classList.remove("is-visible");
       return;
     }
     syncButtonStates(t);
-    nav.classList.add("is-visible");
+    if (!nav.classList.contains("is-visible")) {
+      nav.classList.add("is-visible");
+    }
     if (hideTimer) clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
       nav.classList.remove("is-visible");
     }, IDLE_MS);
   }
 
+  function showNavTemporarily() {
+    if (rafId !== null) return;
+    rafId = window.requestAnimationFrame(runShowNav);
+  }
+
   btnUp.addEventListener("click", function (e) {
+    e.preventDefault();
     e.stopPropagation();
-    getActiveScrollTarget().toTop();
+    getActiveScrollTarget().toBottom();
     showNavTemporarily();
   });
 
   btnDown.addEventListener("click", function (e) {
+    e.preventDefault();
     e.stopPropagation();
-    getActiveScrollTarget().toBottom();
+    getActiveScrollTarget().toTop();
     showNavTemporarily();
   });
 
@@ -2755,11 +2790,9 @@
     obs.observe(modal, { attributes: true, attributeFilter: ["style", "class"] });
   }
 
-  // Bắt luôn cả trường hợp script nằm cuối body (DOMContentLoaded có thể đã qua hoặc chưa)
   bindModalScrollListeners();
   document.addEventListener("DOMContentLoaded", bindModalScrollListeners);
 
-  // Dự phòng khi mở bài viết qua click/URL
   document.addEventListener("click", function () {
     var modal = document.getElementById("seoInfoModal");
     if (modal && window.getComputedStyle(modal).display !== "none") {
