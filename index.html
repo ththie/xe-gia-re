@@ -381,10 +381,10 @@
         .btn-zalo:hover { transform: translateY(-1px); }
 
         .success-box {
-            display: none; background: #f0fdf4; border: 2px solid #22c55e; border-radius: 10px;
+            display: none; background: #eff6ff; border: 2px solid #22c55e; border-radius: 10px;
             padding: 16px 14px; text-align: center; margin: 10px 0;
         }
-        .success-box h3 { color: #15803d; font-size: 16px; margin: 0 0 6px 0; }
+        .success-box h3 { color: #004ecc; font-size: 16px; margin: 0 0 6px 0; }
         .success-box p { font-size: 12.5px; color: #374151; margin: 0 0 12px 0; line-height: 1.45; }
         .success-actions { display: flex; flex-direction: column; gap: 8px; }
         .btn-call-direct {
@@ -783,15 +783,204 @@
     
 
     
+
+        /* CHARITY_TAB_START */
+        .charity-tab-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin: 8px 0 10px 0;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #93c5fd;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            color: #004ecc;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 102, 204, 0.14);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .charity-tab-btn:hover {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            transform: translateY(-1px);
+        }
+        .charity-float-pill {
+            position: fixed;
+            left: 16px;
+            bottom: 20px;
+            z-index: 9999;
+            display: inline-flex;
+            align-items: center;
+            gap: 0;
+            height: 50px;
+            padding: 0 11px 0 5px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: rgba(255, 255, 255, 0.96);
+            color: #0066cc;
+            box-shadow: 0 5px 18px rgba(15, 23, 42, 0.18);
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            max-width: 138px;
+            transition: max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1), gap 0.28s ease, padding 0.28s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .charity-float-pill.is-expanded {
+            max-width: 268px;
+            gap: 8px;
+            padding: 0 16px 0 5px;
+            border-color: #0066cc;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+        }
+        .charity-pill-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #0066cc;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .charity-pill-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: 0.1px;
+        }
+        .charity-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.22);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            z-index: 10003;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+        .charity-modal-card {
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 15px 14px 16px 14px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.36);
+            border: 1.5px solid #94a3b8;
+            position: relative;
+            box-sizing: border-box;
+            font-size: 12.5px;
+            line-height: 1.42;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
+        .charity-badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-bottom: 5px;
+            letter-spacing: 0.2px;
+        }
+        .charity-card-box {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-left: 3.5px solid #0066cc;
+            border-radius: 8px;
+            padding: 9px 11px;
+            margin: 8px 0;
+            font-size: 12px;
+            color: #1e293b;
+        }
+        .charity-card-box ul {
+            margin: 6px 0 0 0;
+            padding-left: 18px;
+        }
+        .charity-card-box li {
+            margin-bottom: 4px;
+        }
+        .charity-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .charity-btn-zalo {
+            flex: 1;
+            min-width: 145px;
+            text-align: center;
+            text-decoration: none;
+            background: #005bb5;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid #004494;
+        }
+        .charity-btn-call {
+            flex: 1;
+            min-width: 145px;
+            text-align: center;
+            text-decoration: none;
+            background: #dc2626;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid #b91c1c;
+        }
+        .charity-quick-form {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .charity-quick-form .form-group {
+            margin-bottom: 7px;
+        }
+        .charity-submit-btn {
+            width: 100%;
+            border: 1px solid #004494;
+            border-radius: 8px;
+            padding: 9px 12px;
+            background: #005bb5;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+                .charity-modal-card label { font-size: 11.5px; color: #1e293b; font-weight: 700; }
+        .charity-modal-card input { border-color: #94a3b8; color: #0f172a; font-size: 12.5px; }
+        .charity-modal-card input::placeholder { color: #64748b; opacity: 1; }
+        /* CHARITY_TAB_END */
+
 /* XENOW_SCROLL_NAV_START */
 #xenowScrollNav {
     position: fixed;
     left: 0;
     top: 50%;
     transform: translate3d(0, -50%, 0);
-    will-change: opacity;
+    will-change: opacity, transform;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
+    contain: layout style paint;
     z-index: 100001;
     display: flex;
     flex-direction: column;
@@ -807,7 +996,7 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
+    transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s ease;
 }
 #xenowScrollNav.is-visible {
     opacity: 1;
@@ -1070,6 +1259,7 @@
             <span>Xem hướng dẫn đặt xe (1 phút)</span>
         </button>
     </div>
+    
 
     <form id="bookingForm">
         <div class="form-group">
@@ -1296,6 +1486,54 @@
     </div>
 </div>
 
+<!-- CHARITY_MODAL_START -->
+<div id="charityModal" class="charity-modal" onclick="closeCharityModal()">
+    <div class="charity-modal-card" onclick="event.stopPropagation()">
+        <button type="button" class="close-modal-btn" onclick="closeCharityModal()" aria-label="Đóng tab thiện nguyện">✕</button>
+        <div style="text-align:center;">
+            <span class="charity-badge">💙 CHUYẾN XE 0 ĐỒNG • XENOW.VN</span>
+            <h3 style="margin: 2px 0 3px 0; color: #0f172a; font-size: 16px; font-weight: 700;">Chở Người Lớn Tuổi &amp; Khuyết Tật</h3>
+            <p style="margin: 0; font-size: 11.5px; color: #334155; font-weight: 600;">Miễn phí 100% • Bác tài Trần Hưng Thiên (0917 918 586)</p>
+        </div>
+
+        <div class="charity-card-box">
+            <b style="color:#005bb5;">Phạm vi hỗ trợ:</b>
+            <ul>
+                <li>Người cao tuổi neo đơn, khuyết tật đi khám/tái khám, lấy thuốc.</li>
+                <li>Ưu tiên nội thành TP.HCM (Hiệp Bình, Thủ Đức &amp; BV lân cận) theo lịch trống.</li>
+                <li>Hỗ trợ lên xuống xe, xếp gọn xe lăn gấp (vừa cốp 7 chỗ).</li>
+            </ul>
+        </div>
+
+        <div class="charity-quick-form">
+            <div style="font-weight:700; color:#005bb5; font-size:12px; margin-bottom:6px;">📝 Đăng ký nhanh (0đ)</div>
+            <div class="form-group">
+                <label>Người đi / người thân</label>
+                <input type="text" id="charityName" placeholder="VD: Cô Lan / Anh Minh">
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại</label>
+                <input type="tel" id="charityPhone" placeholder="Nhập SĐT xác nhận">
+            </div>
+            <div class="form-group">
+                <label>Đón &amp; Bệnh viện</label>
+                <input type="text" id="charityRoute" placeholder="VD: Hiệp Bình → BV Nhân Dân Gia Định">
+            </div>
+            <div class="form-group">
+                <label>Ngày giờ &amp; xe lăn</label>
+                <input type="text" id="charityNote" placeholder="VD: 7h30 sáng mai, 1 xe lăn gấp">
+            </div>
+            <button type="button" class="charity-submit-btn" onclick="submitCharityRequest()">💬 Gửi đăng ký Zalo (Miễn phí)</button>
+        </div>
+
+        <div class="charity-actions">
+            <a id="charityZaloLink" href="https://zalo.me/0917918586" target="_blank" rel="noopener" class="charity-btn-zalo">💬 Zalo Thiện Nguyện</a>
+            <a id="charityCallLink" href="tel:0917918586" class="charity-btn-call">📞 Gọi 0917 918 586</a>
+        </div>
+    </div>
+</div>
+<!-- CHARITY_MODAL_END -->
+
 <footer class="site-footer">
     <p class="brand-title">🚙 DỊCH VỤ DI CHUYỂN TIẾT KIỆM</p>
     <p>📍 Địa chỉ: 8/1A5 Đ Số 9, P. Hiệp Bình, TP. HCM</p>
@@ -1309,6 +1547,11 @@
     </div>
     <p style="margin: 8px 0 0 0; padding-top: 6px; border-top: 1px dashed #ccc; font-size: 9.5px; line-height: 1.3; color: #666;">© 2026 XENOW.VN • Di Chuyển Tiết Kiệm.</p>
 </footer>
+
+<button type="button" id="charityFloatPill" class="charity-float-pill" onclick="openCharityModal()" aria-label="Đặt xe thiện nguyện">
+    <span class="charity-pill-icon" aria-hidden="true">☰</span>
+    <span id="charityPillLabel" class="charity-pill-label">Đặt xe</span>
+</button>
 
 <div id="floatingButtonsContainer" class="floating-container">
     <div class="sub-buttons-group">
@@ -2656,6 +2899,74 @@
         modal.style.display = 'flex';
     }
 
+
+    function getActiveHotlinePhone() {
+        const inp = document.getElementById('adminPhoneInput');
+        const raw = (inp && inp.value ? inp.value : '0917918586').replace(/\s+/g, '');
+        return raw || '0917918586';
+    }
+    let charityPillCollapseTimer = null;
+    let lastCharityScrollY = window.scrollY || 0;
+
+    function expandCharityPillTemporarily() {
+        const pill = document.getElementById('charityFloatPill');
+        const label = document.getElementById('charityPillLabel');
+        if (!pill || !label) return;
+        label.textContent = 'Đặt xe thiện nguyện';
+        pill.classList.add('is-expanded');
+        if (charityPillCollapseTimer) clearTimeout(charityPillCollapseTimer);
+        charityPillCollapseTimer = setTimeout(() => {
+            pill.classList.remove('is-expanded');
+            label.textContent = 'Đặt xe';
+        }, 2600);
+    }
+
+    function openCharityModal() {
+        const phone = getActiveHotlinePhone();
+        const z = document.getElementById('charityZaloLink');
+        const c = document.getElementById('charityCallLink');
+        if (z) z.href = `https://zalo.me/${phone}`;
+        if (c) c.href = `tel:${phone}`;
+        const m = document.getElementById('charityModal');
+        if (m) m.style.display = 'flex';
+    }
+
+    (function initCharityScrollPill() {
+        const onScroll = () => {
+            const curY = window.scrollY || window.pageYOffset || 0;
+            if (Math.abs(curY - lastCharityScrollY) > 12) {
+                lastCharityScrollY = curY;
+                expandCharityPillTemporarily();
+            }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('touchmove', onScroll, { passive: true });
+    })();
+    function closeCharityModal() {
+        const m = document.getElementById('charityModal');
+        if (m) m.style.display = 'none';
+    }
+    function submitCharityRequest() {
+        const name = (document.getElementById('charityName').value || '').trim();
+        const phone = (document.getElementById('charityPhone').value || '').trim();
+        const route = (document.getElementById('charityRoute').value || '').trim();
+        const note = (document.getElementById('charityNote').value || '').trim();
+        if (!name || !phone || !route) {
+            alert("Vui lòng nhập tên, số điện thoại và tuyến đi khám để nhà xe sắp xếp nhé!");
+            return;
+        }
+        const hotPhone = getActiveHotlinePhone();
+        const msg = `💚 ĐĂNG KÝ CHUYẾN XE THIỆN NGUYỆN (0 ĐỒNG) - XENOW.VN\n` +
+                    `• Người liên hệ: ${name}\n` +
+                    `• SĐT: ${phone}\n` +
+                    `• Tuyến khám: ${route}\n` +
+                    `• Ghi chú / xe lăn: ${note || 'Không'}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).catch(() => {});
+        }
+        window.open(`https://zalo.me/${hotPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
     function closeGuideVideoModal() {
         const modal = document.getElementById('guideVideoModal');
         const iframe = document.getElementById('guideVideoIframe');
@@ -2682,9 +2993,54 @@
 
   var hideTimer = null;
   var rafId = null;
+  var animRafId = null;
   var lastUpOpacity = "";
   var lastDownOpacity = "";
   var IDLE_MS = 1400;
+
+  function cancelSmoothAnim() {
+    if (animRafId !== null) {
+      window.cancelAnimationFrame(animRafId);
+      animRafId = null;
+    }
+  }
+
+  function smoothScrollElementTo(el, targetTop, isWindow) {
+    cancelSmoothAnim();
+    var startTop = isWindow
+      ? (window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0)
+      : el.scrollTop;
+    var delta = targetTop - startTop;
+    if (Math.abs(delta) < 2) return;
+
+    var duration = Math.min(520, Math.max(220, Math.abs(delta) * 0.18));
+    var startTime = null;
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function step(now) {
+      if (startTime === null) startTime = now;
+      var elapsed = now - startTime;
+      var progress = Math.min(1, elapsed / duration);
+      var nextTop = startTop + delta * easeOutCubic(progress);
+
+      if (isWindow) {
+        window.scrollTo(0, nextTop);
+      } else {
+        el.scrollTop = nextTop;
+      }
+
+      if (progress < 1) {
+        animRafId = window.requestAnimationFrame(step);
+      } else {
+        animRafId = null;
+      }
+    }
+
+    animRafId = window.requestAnimationFrame(step);
+  }
 
   function getActiveScrollTarget() {
     var modal = document.getElementById("seoInfoModal");
@@ -2692,12 +3048,13 @@
       var content = modal.querySelector(".seo-modal-content");
       if (content) {
         return {
+          isWindow: false,
           el: content,
           top: content.scrollTop,
           height: content.scrollHeight,
           client: content.clientHeight,
-          toTop: function () { content.scrollTo({ top: 0, behavior: "smooth" }); },
-          toBottom: function () { content.scrollTo({ top: content.scrollHeight, behavior: "smooth" }); }
+          toTop: function () { smoothScrollElementTo(content, 0, false); },
+          toBottom: function () { smoothScrollElementTo(content, Math.max(0, content.scrollHeight - content.clientHeight), false); }
         };
       }
     }
@@ -2707,12 +3064,13 @@
     var height = Math.max(docEl.scrollHeight, body.scrollHeight);
     var client = window.innerHeight || docEl.clientHeight;
     return {
+      isWindow: true,
       el: window,
       top: top,
       height: height,
       client: client,
-      toTop: function () { window.scrollTo({ top: 0, behavior: "smooth" }); },
-      toBottom: function () { window.scrollTo({ top: height, behavior: "smooth" }); }
+      toTop: function () { smoothScrollElementTo(window, 0, true); },
+      toBottom: function () { smoothScrollElementTo(window, Math.max(0, height - client), true); }
     };
   }
 
@@ -2751,6 +3109,9 @@
     if (rafId !== null) return;
     rafId = window.requestAnimationFrame(runShowNav);
   }
+
+  btnUp.addEventListener("pointerdown", function () { cancelSmoothAnim(); }, { passive: true });
+  btnDown.addEventListener("pointerdown", function () { cancelSmoothAnim(); }, { passive: true });
 
   btnUp.addEventListener("click", function (e) {
     e.preventDefault();
